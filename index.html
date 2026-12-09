@@ -378,14 +378,26 @@ table.pl td:nth-child(2),table.pl th:nth-child(2),table.ha td:nth-child(2),table
 .legs li{display:flex;flex-direction:column;padding-left:12px;border-left:3px solid var(--line);font-size:14px}
 .legs li small{color:var(--soft);font-size:12px}.legs li.w{border-left-color:var(--win)}.legs li.l{border-left-color:var(--loss)}
 header.top{padding-top:env(safe-area-inset-top,0px)}
+.acct{display:flex;align-items:center;gap:6px;flex:none}.acct[hidden]{display:none}
+.acct .av{width:22px;height:22px;border-radius:50%;background:var(--acc);color:#0a0e13;display:grid;place-items:center;font:800 12px Inter,sans-serif}
+.acct:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sip{width:min(460px,100%)}.sif{display:flex;flex-direction:column;gap:10px}
+.sif label{font-size:13px;color:var(--soft);font-weight:600}
+.sif input{min-height:48px;border-radius:12px;font-size:16px;width:100%}
+.sif input.code{letter-spacing:.35em;font-size:22px;text-align:center;font-variant-numeric:tabular-nums}
+.sif .chip.on{min-height:46px}.sim{font-size:14px;color:var(--soft);margin:0;line-height:1.45}.sim b{color:var(--ink)}
+.sie{color:var(--loss);font-size:14px;margin:0}.sio{color:var(--win);font-size:14px;margin:0}
+.lnk{background:none;border:0;color:var(--acc);font:600 14px Inter,sans-serif;cursor:pointer;padding:6px 0;text-align:left}
+@media(max-width:600px){.acct{padding:6px 10px}.acct .lb{display:none}}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <header class="top">
  <div class="wrap bar">
   <a class="logo" href="#home" aria-label="Matchday HQ home"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 27 6v9c0 7-5 11.5-12 13C8 26.5 3 22 3 15V6z" fill="#18212b" stroke="#c7f25a" stroke-width="1.6"/><circle cx="15" cy="14.5" r="6.2" fill="#eef3f6"/><path d="M15 10.6l2.6 1.9-1 3h-3.2l-1-3z" fill="#0a0e13"/><path d="M15 8.3v2.3M17.6 12.5l2.3-.8M16.6 15.5l1.5 2.1M13.4 15.5l-1.5 2.1M12.4 12.5l-2.3-.8" stroke="#0a0e13" stroke-width="1"/></svg>Matchday<b>HQ</b></a>
   <nav class="main" id="nav" aria-label="Sections"></nav>
-  <span class="upd" id="upd"></span><button class="chip hbtn" id="myteams" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>My teams</button>
+  <span class="upd" id="upd"></span><button class="chip hbtn" id="myteams" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>My teams</button><button class="chip acct" id="acct" hidden aria-haspopup="dialog"><span class="av" aria-hidden="true">?</span><span class="lb">Sign in</span></button>
  </div>
  <div class="ticker" aria-label="Scores ticker"><div class="track" id="ticker"></div></div>
 </header>
@@ -664,7 +676,7 @@ function streaks(team,G){
 let bLg='all',bDay='week',bTeam='',bVenue='all',bSort='rate',bPropLg='pl';
 const PKEY='mhq-picks';
 function loadPicks(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}}catch(e){return {}}}
-function savePicks(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}}
+function savePicks(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}cloudDirty()}
 let picks=loadPicks();
 const fid=f=>(f.ko||f.date).slice(0,10)+'|'+f.home+'|'+f.away;
 function pickRecord(){
@@ -705,7 +717,7 @@ const decOdds=o=>o>0?1+o/100:1+100/(-o);
 /* ---------- prop picks: player, game and team props on a slip, graded from results ---------- */
 const PRKEY='mhq-props';
 function loadProps(){try{return JSON.parse(localStorage.getItem(PRKEY)||'{}')||{}}catch(e){return {}}}
-function saveProps(){try{localStorage.setItem(PRKEY,JSON.stringify(props))}catch(e){}}
+function saveProps(){try{localStorage.setItem(PRKEY,JSON.stringify(props))}catch(e){}cloudDirty()}
 let props=loadProps(),CAND={},candN=0,propsCol=null,propPending=new Map(),propsMigrated=false;
 const MK={draw:'Draw',u25:'Under 2.5 goals',nobtts:'Both teams to score: No',w2:'-1.5',p15:'+1.5',win:'to win',dc:'to win or draw',s1:'to score',s2:'to score 2+',o15:'Over 1.5 goals',o25:'Over 2.5 goals',o35:'Over 3.5 goals',btts:'Both teams to score',cs:'clean sheet',c2:'to concede 2+',g:'to score',a:'to assist',ga:'to score or assist'};
 const matchMk=new Set(['o15','o25','o35','btts','u25','nobtts','draw']);
@@ -760,7 +772,7 @@ let slipTab='open';
 const PAKEY='mhq-parlays';
 function loadParlays(){try{return JSON.parse(localStorage.getItem(PAKEY)||'{}')||{}}catch(e){return {}}}
 let parlays=loadParlays(),parlaysCol=null,parPending=new Map(),parMigrated=false,building=false,buildSel=[];
-function saveParlays(){try{localStorage.setItem(PAKEY,JSON.stringify(parlays))}catch(e){}}
+function saveParlays(){try{localStorage.setItem(PAKEY,JSON.stringify(parlays))}catch(e){}cloudDirty()}
 function persistParlay(id){saveParlays();if(!parlaysCol)return;const p=parlays[id],did=docId(id);const prev=parPending.get(did)||Promise.resolve();const q=prev.then(()=>p?parlaysCol.doc(did).set({...p,t:Date.now()}):parlaysCol.doc(did).delete()).catch(()=>{}).finally(()=>{if(parPending.get(did)===q)parPending.delete(did)});parPending.set(did,q)}
 function initParlaySync(db){
  parlaysCol=db.collection('data/users/'+UID+'/lists/parlays');
@@ -960,7 +972,7 @@ const inLg=lg=>['ll','sa','l1'].includes(lg)?LG[lg]:'the '+LG[lg];
 const lum=h=>{const v=parseInt(h.slice(1),16);return ((v>>16&255)*.299+(v>>8&255)*.587+(v&255)*.114)/255};
 function loadTeams(){try{const v=JSON.parse(localStorage.getItem(TKEY)||'null');if(Array.isArray(v)&&v.length)return v.filter(n=>ALLT.includes(n)).slice(0,MAXT)}catch(e){}return null}
 let myTeams=loadTeams()||DEF.slice(),teamsChosen=!!loadTeams();
-function saveTeamsLocal(){try{localStorage.setItem(TKEY,JSON.stringify(myTeams))}catch(e){}}
+function saveTeamsLocal(){try{localStorage.setItem(TKEY,JSON.stringify(myTeams))}catch(e){}cloudDirty()}
 function genClub(n){
  const lg=leagueOf(n),k=K[n]||['#2a3642','#9aa9b5',n.slice(0,3).toUpperCase()],T=D.tables[lg],i=T.rows.findIndex(r=>r[0]===n),row=T.rows[i];
  const season=teamGames(lg,n),form=season.slice(-5).map(m=>m[3]>m[4]?'W':m[3]<m[4]?'L':'D');
@@ -1009,7 +1021,7 @@ function rebuild(){
 
 /* ---------- sync: picks and teams follow your Claude account ---------- */
 let DBX=null,UID=null,syncState='local',prefsRef=null,picksCol=null,pickPending=new Map(),migrated=false;
-const syncText=()=>syncState==='synced'?'Synced to your Claude account':syncState==='connecting'?'Connecting to your account…':'Saved on this device';
+const syncText=()=>SBU?(cloudState==='saving'?'Saving to your account…':cloudState==='error'?'Saved on this device · account sync retrying':cloudState==='loading'?'Loading your account…':'Synced to your account'):syncState==='synced'?'Synced to your Claude account':syncState==='connecting'?'Connecting to your account…':'Saved on this device';
 function renderSync(){document.querySelectorAll('.synclbl').forEach(e=>{e.textContent=syncText();e.dataset.s=syncState})}
 const docId=id=>btoa(unescape(encodeURIComponent(id))).replace(/[+/=]/g,c=>({'+':'-','/':'_','=':''}[c]));
 function queueWrite(did,fn){const prev=pickPending.get(did)||Promise.resolve();const p=prev.then(fn).catch(()=>{}).finally(()=>{if(pickPending.get(did)===p)pickPending.delete(did)});pickPending.set(did,p)}
@@ -1041,6 +1053,100 @@ async function initSync(){
  }catch(e){clearTimeout(guard);syncState='local';renderSync()}
 }
 window.addEventListener('storage',e=>{if(e.key===PAKEY&&!parlaysCol){parlays=loadParlays();if(onPage('bets'))keep()}if(e.key===PRKEY&&!propsCol){props=loadProps();if(onPage('bets'))keep()}if(e.key===PKEY&&!picksCol){picks=loadPicks();if(onPage('bets'))keep()}if(e.key===TKEY&&!prefsRef){const t=loadTeams();if(t){myTeams=t;rebuild();keep()}}});
+
+/* ---------- accounts: optional sign-in (Supabase) so picks and teams follow you to any device ---------- */
+var SB=null,SBU=null,cloudState='idle',cloudApplying=false,cloudTimer=null,cloudBusy=false,siStep='email',siEmail='',siMsg='',siErr='',siOpen=false;
+var CFG=window.MHQ_CONFIG||{},CLOUD_ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const CDIRTY='mhq-cloud-dirty',cSeen=u=>'mhq-cloud-seen-'+u;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function cloudDirty(){if(cloudApplying||!CLOUD_ON)return;lsSet(CDIRTY,'1');if(!SBU)return;cloudState='saving';renderSync();clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,1200)}
+function snapshot(){return {teams:myTeams.slice(),picks,props,parlays}}
+async function cloudPush(){
+ if(!SB||!SBU)return;if(cloudBusy){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,800);return}
+ cloudBusy=true;const at=new Date().toISOString();
+ try{const {error}=await SB.from('user_data').upsert({user_id:SBU.id,...snapshot(),updated_at:at});if(error)throw error;lsSet(CDIRTY,null);lsSet(cSeen(SBU.id),at);cloudState='ok'}
+ catch(e){cloudState='error';clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,20000)}
+ cloudBusy=false;renderSync();renderSignIn()
+}
+function applyCloud(r){
+ cloudApplying=true;
+ try{
+  const t=Array.isArray(r.teams)?r.teams.filter(n=>ALLT.includes(n)).slice(0,MAXT):[];
+  if(t.length&&t.join('|')!==myTeams.join('|')){myTeams=t;teamsChosen=true;saveTeamsLocal();rebuild()}
+  picks=r.picks||{};savePicks(picks);props=r.props||{};saveProps();parlays=r.parlays||{};saveParlays();
+ }finally{cloudApplying=false}
+ keep()
+}
+async function cloudPull(first){
+ if(!SB||!SBU||cloudBusy)return;
+ const {data:r,error}=await SB.from('user_data').select('*').eq('user_id',SBU.id).maybeSingle();
+ if(error){cloudState='error';renderSync();return}
+ const seen=lsGet(cSeen(SBU.id)),dirty=lsGet(CDIRTY)==='1';
+ if(!r){await cloudPush();return}
+ if(first&&!seen){
+  // first sign-in on this device: keep everything from both sides, the account wins where they overlap
+  const m={teams:(r.teams&&r.teams.length)?r.teams:myTeams,picks:{...picks,...(r.picks||{})},props:{...props,...(r.props||{})},parlays:{...parlays,...(r.parlays||{})}};
+  applyCloud(m);await cloudPush();return
+ }
+ if(dirty){await cloudPush();return}
+ if(!seen||r.updated_at>seen){applyCloud(r);lsSet(cSeen(SBU.id),r.updated_at)}
+ cloudState='ok';renderSync()
+}
+function loadSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='vendor/supabase-2.119.2.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+function renderAcct(){
+ const b=document.getElementById('acct');if(!b)return;b.hidden=!CLOUD_ON;
+ const n=SBU&&SBU.email||'';b.querySelector('.av').textContent=n?n[0].toUpperCase():'?';b.querySelector('.av').style.display=n?'':'none';
+ b.querySelector('.lb').textContent=n?'Account':'Sign in';b.setAttribute('aria-label',n?'Account: '+n:'Sign in')
+}
+async function onSession(session,first){
+ const u=session&&session.user||null,was=SBU&&SBU.id;SBU=u?{id:u.id,email:u.email}:null;renderAcct();
+ if(SBU&&SBU.id!==was){cloudState='loading';renderSync();try{await cloudPull(true)}catch(e){cloudState='error'}renderSync();if(siOpen){siStep='done';siErr='';renderSignIn()}}
+ if(!SBU){cloudState='idle';renderSync()}
+}
+async function initCloud(){
+ renderAcct();if(!CLOUD_ON)return;
+ try{await loadSB()}catch(e){return}
+ SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+ SB.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onSession(session),0)});
+ const {data}=await SB.auth.getSession();await onSession(data.session,true);
+ if(/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull().catch(()=>{})});
+ setInterval(()=>{if(document.visibilityState==='visible')cloudPull().catch(()=>{})},90000);
+ window.addEventListener('online',()=>{if(lsGet(CDIRTY)==='1')cloudPush()});
+}
+function openSignIn(){siOpen=true;siErr='';siMsg='';if(SBU)siStep='done';else if(siStep==='done')siStep='email';renderSignIn();setTimeout(()=>{const i=document.querySelector('#si input');if(i)i.focus()},30)}
+function closeSignIn(){siOpen=false;const el=document.getElementById('si');if(el)el.remove();const b=document.getElementById('acct');if(b)b.focus()}
+function renderSignIn(){
+ if(!siOpen)return;
+ let el=document.getElementById('si');if(!el){el=document.createElement('div');el.id='si';el.className='tpo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sign in');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)closeSignIn()})}
+ const err=siErr?`<p class="sie" role="alert">${esc(siErr)}</p>`:'',msg=siMsg?`<p class="sio">${esc(siMsg)}</p>`:'';
+ let body;
+ if(siStep==='done'&&SBU)body=`<p class="sim">Signed in as <b>${esc(SBU.email)}</b>. Your teams, score picks, props and parlays are saved to your account, so they show up on any phone or computer where you sign in.</p>
+  <p class="sim"><span class="synclbl" data-s="${syncState}">${syncText()}</span></p>${msg}${err}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="sinow">Sync now</button><button class="chip" id="siout">Sign out</button></div>
+  <p class="sim" style="font-size:13px">Signing out keeps a copy on this device. Anything you change after that stays here until you sign in again.</p>`;
+ else if(siStep==='code')body=`<p class="sim">We emailed a sign-in code to <b>${esc(siEmail)}</b>. Type it here, or tap the link in the email on this device.</p>
+  <form class="sif" id="sicf"><label for="sic">Code from the email</label><input class="sel code" id="sic" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
+  ${err}${msg}<button class="chip on" type="submit">Sign in</button></form>
+  <div style="display:flex;gap:16px;flex-wrap:wrap"><button class="lnk" id="siagain">Send a new code</button><button class="lnk" id="siback">Use a different email</button></div>`;
+ else body=`<p class="sim">Sign in with your email to keep your teams, picks, props and parlays on every device. No password: we send you a code.</p>
+  <form class="sif" id="sief"><label for="sie">Email</label><input class="sel" id="sie" type="email" autocomplete="email" required value="${esc(siEmail)}">
+  ${err}<button class="chip on" type="submit">Email me a code</button></form>`;
+ el.innerHTML=`<div class="panel tpp sip"><div class="tph"><div><h2>${SBU?'Your account':'Sign in'}</h2></div><button class="pkc" id="six" aria-label="Close">Close</button></div>${body}</div>`;
+ el.querySelector('#six').onclick=closeSignIn;
+ const send=async()=>{siErr='';siMsg='';const {error}=await SB.auth.signInWithOtp({email:siEmail,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+  if(error){siErr=/rate|seconds/i.test(error.message)?'Too many emails just now. Wait a minute and try again.':error.message;renderSignIn();return}
+  siStep='code';siMsg='';renderSignIn();setTimeout(()=>{const i=document.getElementById('sic');if(i)i.focus()},30)};
+ const ef=el.querySelector('#sief');if(ef)ef.onsubmit=async e=>{e.preventDefault();siEmail=el.querySelector('#sie').value.trim();const b=ef.querySelector('button');b.disabled=true;b.textContent='Sending…';await send()};
+ const cf=el.querySelector('#sicf');if(cf)cf.onsubmit=async e=>{e.preventDefault();const token=el.querySelector('#sic').value.replace(/\D/g,'');const b=cf.querySelector('button');b.disabled=true;b.textContent='Checking…';
+  const {error}=await SB.auth.verifyOtp({email:siEmail,token,type:'email'});if(error){siErr='That code did not work. Check it, or send a new one.';renderSignIn();return}};
+ const ag=el.querySelector('#siagain');if(ag)ag.onclick=async()=>{await send();siMsg='New code sent.';renderSignIn()};
+ const bk=el.querySelector('#siback');if(bk)bk.onclick=()=>{siStep='email';siErr='';renderSignIn()};
+ const sn=el.querySelector('#sinow');if(sn)sn.onclick=async()=>{sn.disabled=true;sn.textContent='Syncing…';try{if(lsGet(CDIRTY)==='1')await cloudPush();else await cloudPull()}catch(e){}siMsg=cloudState==='error'?'':'Up to date.';siErr=cloudState==='error'?'Could not reach your account. Your changes are safe here and will upload when you are back online.':'';renderSignIn()};
+ const so=el.querySelector('#siout');if(so)so.onclick=async()=>{clearTimeout(cloudTimer);await SB.auth.signOut();SBU=null;siStep='email';siMsg='';renderAcct();renderSync();renderSignIn()};
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&siOpen)closeSignIn()});
 
 /* ---------- team picker ---------- */
 let tpOpen=false,tpSel=[],tpLg='pl',tpQ='';
@@ -1127,7 +1233,8 @@ function route(){
 }
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 document.getElementById('myteams').onclick=openPicker;
-rebuild();route();initSync();
+rebuild();route();initSync();initCloud();
+document.getElementById('acct').onclick=openSignIn;
 })();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
