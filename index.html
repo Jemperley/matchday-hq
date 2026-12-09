@@ -94,12 +94,14 @@ nav.main .ns{display:none}nav.main.t1 a{padding:8px 9px;font-size:14px}nav.main.
 nav.main.t2 .nl{display:none}nav.main.t2 .ns{display:inline}nav.main.t3 a{padding:8px 7px;gap:5px}nav.main.t4 a[title] .ns{display:none}
 .upd{font-size:13px;color:var(--soft);white-space:nowrap}
 @media(max-width:1500px){.upd{display:none}}
-.ticker{border-top:1px solid var(--line);background:linear-gradient(90deg,#c7f25a0a,#ffffff05,#c7f25a0a);overflow:hidden;height:40px}
+.ticker{border-top:1px solid var(--line);background:linear-gradient(90deg,#c7f25a0a,#ffffff05,#c7f25a0a);overflow:hidden;height:40px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .tkw{display:flex;align-items:center;gap:16px;height:100%}
 .tkall{flex:none;font-size:13px;font-weight:700;color:var(--acc);text-decoration:none;white-space:nowrap}.tkall:hover{text-decoration:underline}
-.track{display:flex;gap:22px;white-space:nowrap;font-size:14px;flex:1;overflow:hidden;min-width:0}
-.tk.hid{display:none}@media(max-width:600px){.tk .cp,.tkpg{display:none}.track{font-size:13px}.tkw{gap:10px}}a.tk{text-decoration:none}a.tk:hover b,a.tk:hover{color:var(--ink)}
-.track{transition:opacity .35s}.track.fade{opacity:0}.tkpg{flex:none;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}.ftg{font-size:10px;font-weight:700;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.track{display:flex;gap:28px;white-space:nowrap;animation:roll var(--tkd,70s) linear infinite;padding-left:16px;font-size:14px;width:max-content}
+.ticker:hover .track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.ticker{overflow-x:auto}}
+.tk.hid{display:none}a.tk{text-decoration:none}a.tk:hover b,a.tk:hover{color:var(--ink)}
+.tkpg{flex:none;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}.ftg{font-size:10px;font-weight:700;color:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 
 .tk{flex:none;display:flex;align-items:center;gap:7px;color:var(--soft)}
 .tk b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -459,7 +461,7 @@ html.locked header.top nav,html.locked header.top .ticker,html.locked #view,html
   <nav class="main" id="nav" aria-label="Sections"></nav>
   <span class="upd" id="upd"></span><button class="chip hbtn" id="myteams" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>My teams</button><button class="chip acct" id="acct" hidden aria-haspopup="dialog"><span class="av" aria-hidden="true">?</span><span class="lb">Sign in</span></button>
  </div>
- <div class="ticker" aria-label="Latest scores" onmouseenter="window.__tkh&&__tkh(1)" onmouseleave="window.__tkh&&__tkh(0)"><div class="wrap wide tkw"><div class="track" id="ticker"></div><span class="tkpg" id="tkpg" aria-hidden="true"></span><a class="tkall" href="#scores">All scores <span aria-hidden="true">→</span></a></div></div>
+ <div class="ticker" aria-label="Scores ticker"><div class="track" id="ticker"></div></div>
 </header>
 <main id="view"><div class="wrap"><div class="panel empty" style="margin-top:24px">Loading the latest scores…</div></div></main>
 <footer><div class="wrap" id="foot"></div></footer>
@@ -531,14 +533,9 @@ const tickMine=n=>Object.values(C).some(c=>[c.name,c.tableName,short(c.tableName
 function renderTicker(){const mine=tickMine;
  const rank=t=>(t.st==='LIVE'?0:t.st==='KO'?2:4)+(mine(t.home)||mine(t.away)?0:1);
  const items=tickerItems().map((t,i)=>({t,i})).sort((a,b)=>rank(a.t)-rank(b.t)||(a.t.st==='KO'&&b.t.st==='KO'&&a.t.ko&&b.t.ko?(a.t.ko<b.t.ko?-1:a.t.ko>b.t.ko?1:0):0)||a.i-b.i).map(({t})=>`<a class="tk ${mine(t.home)||mine(t.away)?'mine':''}" href="${matchHref(CMP2LG[t.comp],t.home,t.away,t.day)}"><span class="cp">${esc(t.comp)}</span>${esc(short(t.home))} <b>${t.st==='KO'?fmtTime(t.ko)+' CT':t.hs+'–'+t.as}</b> ${esc(short(t.away))}${t.st==='LIVE'?' <span class="tag" style="background:var(--loss);color:#fff">'+esc(t.min||'Live')+'</span>':''}${t.st==='FT'?' <span class="ftg">FT</span>':''}</a>`).join('');
- document.getElementById('ticker').innerHTML=items;tkPage=0;tkPages=null;fitHeader();}
-let tkPage=0,tkPages=null,tkHold=false;window.__tkh=v=>{tkHold=!!v};
-setInterval(()=>{if(tkHold||document.visibilityState==='hidden'||!tkPages||tkPages.length<2)return;const tr=document.getElementById('ticker');tr.classList.add('fade');setTimeout(()=>{tkPage=(tkPage+1)%tkPages.length;showTkPage();tr.classList.remove('fade')},350)},6000);
-function showTkPage(){const tr=document.getElementById('ticker');if(!tr||!tkPages)return;[...tr.children].forEach((x,i)=>x.classList.toggle('hid',!tkPages[tkPage].includes(i)));const pg=document.getElementById('tkpg');if(pg)pg.textContent=tkPages.length>1?`${tkPage+1}/${tkPages.length}`:''}
+ const tr=document.getElementById('ticker');tr.innerHTML=items+items;tr.style.setProperty('--tkd',Math.max(40,tickerItems().length*5)+'s');fitHeader();}
 /* header fits the screen: ticker shows only the scores that fit (no scrolling), nav tightens before it would overflow */
 function fitHeader(){
- const tr=document.getElementById('ticker');
- if(tr){const ks=[...tr.children];ks.forEach(x=>x.classList.remove('hid'));const max=tr.clientWidth,gap=22;const P=[[]];let w=0;ks.forEach((x,i)=>{const xw=x.getBoundingClientRect().width;if(P.at(-1).length&&w+gap+xw>max){P.push([]);w=0}w+=(P.at(-1).length?gap:0)+xw;P.at(-1).push(i)});tkPages=P;if(tkPage>=P.length)tkPage=0;showTkPage()}
  const nv=document.getElementById('nav');
  if(nv&&nv.offsetParent){nv.classList.remove('t1','t2','t3');for(const c of ['t1','t2','t3','t4']){if(nv.scrollWidth<=nv.clientWidth+1)break;nv.classList.add(c)}}
 }
