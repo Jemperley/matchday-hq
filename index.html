@@ -112,6 +112,13 @@ body.ussp #upd{display:none}
 .uppd summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--acc);padding:4px 0}
 .cm li.scp b{color:var(--win)}.upl{font-size:12px;color:var(--soft);padding:2px 0}.cm details summary{cursor:pointer;color:var(--soft);font-size:12px;margin-top:4px}
 .lu ol.uldl li{grid-template-columns:7em minmax(0,1fr) auto}
+.pog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}.pog .rp{margin:0}
+.rr.pof.in{box-shadow:inset 3px 0 0 var(--win)}.rr.pof.bye{box-shadow:inset 3px 0 0 var(--acc)}.rr.pof.play{box-shadow:inset 3px 0 0 #f5b83d}.rr.pof.bub{box-shadow:inset 3px 0 0 #6b7a86;opacity:.85}.rr.pof.out{opacity:.7}.rr.pof.me{box-shadow:inset 3px 0 0 var(--c)}
+.clc{font-size:10px;font-weight:800;color:var(--acc);border:1px solid var(--line);border-radius:4px;padding:0 3px}
+.pwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.pw{display:flex;flex-direction:column;gap:6px;padding:12px 14px;text-decoration:none;color:inherit;transition:transform .15s}.pw:hover{transform:translateY(-2px)}.pw.mine{box-shadow:inset 3px 0 0 var(--rc),0 14px 34px -18px #000c}
+.pwh{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center}.pwh small{display:block;color:var(--soft);font-size:12px}.pwh b{font-size:15px}.pwn{font:800 20px "Big Shoulders Display",sans-serif;color:var(--soft)}
+.pwp{text-align:right}.pwp b{display:block;font:800 26px/1 "Big Shoulders Display",sans-serif;color:var(--acc)}.pwp small{font-size:11px;color:var(--soft)}.pwl{font-size:13px;color:var(--soft)}
 .uldg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}.uldg .rp{margin:0}
 .mvr{grid-template-columns:2em minmax(0,1fr) auto!important}.mvn{font:800 22px "Big Shoulders Display",sans-serif;color:var(--soft);text-align:center}.mvp1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mvp1 small{display:inline;color:var(--soft)}.mvr .r b{font:800 22px "Big Shoulders Display",sans-serif;color:var(--acc)}
 .mvb{height:5px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}.mvb i{display:block;height:100%;border-radius:3px}
@@ -1403,9 +1410,9 @@ function liveAny(sp){const L=slate(sp);return !!(L&&L.some(e=>e.state==='in'))}
 
 /* ---------- personal store: favourite teams, bets and parlays per sport (synced with the account) ---------- */
 const USKEY='mhq-us';
-const UWIDGETS=[['hero','Next game','Your next or live game, with leaders and TV'],['teams','Your teams','Record, streak and next game for each of your teams'],['games','Games today','Every game on the current slate'],['mvp','MVP race','Season stats plus team record, our formula'],['leaders','Stat leaders','League leaders in the main categories'],['standings','Standings','Conference tables'],['rankings','Top 25','AP and playoff rankings (college)'],['news','Headlines','Latest ESPN stories'],['streaks','Hot and cold','Longest winning and losing runs'],['injuries','Injury report','Who is out or doubtful, your teams first'],['record','My bet record','Your picks and record in this sport']];
+const UWIDGETS=[['hero','Next game','Your next or live game, with leaders and TV'],['teams','Your teams','Record, streak and next game for each of your teams'],['games','Games today','Every game on the current slate'],['watch','Players to watch','Fantasy-style picks for today\'s games'],['playoffs','Playoff picture','Who\'s in, the bubble and seeding if the season ended today'],['mvp','MVP race','Season stats plus team record, our formula'],['leaders','Stat leaders','League leaders in the main categories'],['standings','Standings','Conference tables'],['rankings','Top 25','AP and playoff rankings (college)'],['news','Headlines','Latest ESPN stories'],['streaks','Hot and cold','Longest winning and losing runs'],['injuries','Injury report','Who is out or doubtful, your teams first'],['record','My bet record','Your picks and record in this sport']];
 const UWSIDE=new Set(['standings','rankings','news']),UWHALF=new Set(['streaks','injuries','record']);
-function normUSHome(v){const ids=UWIDGETS.map(w=>w[0]);const o=(v&&Array.isArray(v.o)?v.o:[]).filter(i=>ids.includes(i));ids.forEach(i=>{if(!o.includes(i))o.push(i)});return {o:[...new Set(o)],x:(v&&Array.isArray(v.x)?v.x:[]).filter(i=>ids.includes(i))}}
+function normUSHome(v){const ids=UWIDGETS.map(w=>w[0]);const o=(v&&Array.isArray(v.o)?v.o:[]).filter(i=>ids.includes(i));ids.forEach((i,ix)=>{if(!o.includes(i)){const prev=ids[ix-1],at=prev?o.indexOf(prev)+1:0;o.splice(at>0?at:Math.min(ix,o.length),0,i)}});return {o:[...new Set(o)],x:(v&&Array.isArray(v.x)?v.x:[]).filter(i=>ids.includes(i))}}
 function loadUS(){try{const v=JSON.parse(localStorage.getItem(USKEY)||'null');if(v&&typeof v==='object')return {fav:v.fav||{},bets:v.bets||{},par:v.par||{},home:normUSHome(v.home)}}catch(e){}return {fav:{},bets:{},par:{},home:normUSHome(null)}}
 let USS=loadUS();
 function saveUS(){try{localStorage.setItem(USKEY,JSON.stringify(USS))}catch(e){}cloudDirty()}
@@ -1507,6 +1514,47 @@ function usLiveLoop(){clearTimeout(usLiveT);const sp=curSport();if(sp==='soccer'
 
 /* ---------- pages ---------- */
 function usPages(sp){return [['','Home'],...(USS.fav[sp]||[]).map(t=>['team/'+t.id,t.abbr,t]),['scores','Scores'],['standings','Standings'],...(betsOn()?[['bets','Bet Center']]:[]),['news','News']]}
+/* playoff picture: who's in, play-in / bubble, and who's chasing, from live standings or rankings */
+const PO={nfl:{in:7,bub:3,lab:['In','In the hunt'],note:'7 teams per conference make it; the top seed gets a bye.'},nba:{in:6,play:4,bub:0,lab:['Playoffs','Play-in'],note:'Seeds 1–6 go straight in; 7–10 play in for the last two spots.'},nhl:{in:8,bub:2,lab:['In','Chasing'],note:'8 teams per conference; divisional seeding applies in the real bracket.'},mlb:{in:6,bub:2,lab:['In','Chasing'],note:'6 teams per league; top two seeds get a bye.'}};
+function usPlayoffs(sp){
+ const head=t=>`<div class="sh"><h2>Playoff picture</h2><span class="tag">${t}</span></div>`;
+ if(sp==='cfb'||sp==='cbb'){const j=want(sp,'rankings',30*6e4);if(!j)return `<section>${head('Loading')}<div class="panel empty">Loading rankings…</div></section>`;
+  const R=j.rankings||[],cfp=R.find(x=>/playoff|cfp/i.test((x.shortName||'')+(x.name||''))),ap=R.find(x=>/AP/i.test(x.shortName||x.name))||R[0];
+  if(sp==='cfb'){const r=cfp||ap;if(!r)return '';const L=(r.ranks||[]).slice(0,16);
+   const row=(x,i)=>{const t=x.team||{};return `<a class="rr pof ${i<4?'bye':i<12?'in':'out'} ${isFav(sp,t.id)?'me':''}" href="#s/${sp}/team/${t.id}" style="text-decoration:none;--c:#${String(t.color||'c7f25a').replace('#','')}"><span class="rn">${x.current}</span><span class="tc">${badge(t.location||t.name||'',16,usKit({name:t.location||t.name,abbr:t.abbreviation,color:String(t.color||'2a3642'),alt:String(t.alternateColor||'9aa9b5')}))}<span>${esc(t.location||t.name||'')}</span></span><b>${esc(x.recordSummary||'')}</b></a>`};
+   return `<section>${head(esc(r.shortName||r.name||'Rankings'))}<div class="pog"><div class="panel rp"><div class="rh"><b>If it ended today</b></div><div class="rsub">First-round byes</div>${L.slice(0,4).map(row).join('')}<div class="rsub">Rest of the 12-team field</div>${L.slice(4,12).map(row).join('')}</div><div class="panel rp"><div class="rh"><b>First teams out</b></div>${L.slice(12,16).map((x,i)=>row(x,i+12)).join('')}<p class="fine" style="padding:0 16px">A simple read of the ${esc(r.shortName||'rankings')}: the real field also guarantees spots for the five highest-ranked conference champions.</p></div></div></section>`}
+  const r=ap;if(!r)return '';const L=(r.ranks||[]).slice(0,16);
+  return `<section>${head('Projected top seeds · '+esc(r.shortName||'AP'))}<div class="pog">${[0,1,2,3].map(s=>`<div class="panel rp"><div class="rh"><b>${s+1}-seeds</b></div>${L.slice(s*4,s*4+4).map(x=>{const t=x.team||{};return `<a class="rr ${isFav(sp,t.id)?'me':''}" href="#s/${sp}/team/${t.id}" style="text-decoration:none;--c:#${String(t.color||'c7f25a').replace('#','')}"><span class="rn">${x.current}</span><span class="tc">${badge(t.location||t.name||'',16,usKit({name:t.location||t.name,abbr:t.abbreviation,color:String(t.color||'2a3642'),alt:String(t.alternateColor||'9aa9b5')}))}<span>${esc(t.location||t.name||'')}</span></span><b>${esc(x.recordSummary||'')}</b></a>`}).join('')}</div>`).join('')}</div><p class="fine">Top 16 of the AP poll split into the four seed lines of the NCAA Tournament. The committee picks the real field in March.</p></section>`}
+ const st=want(sp,'v2:standings',10*6e4),cf=PO[sp];if(!st)return `<section>${head('Loading')}<div class="panel empty">Loading standings…</div></section>`;
+ const G=standGroups(st);if(!G.length)return '';
+ const num=(e,n)=>{const v=parseFloat(sv(e,n));return isNaN(v)?null:v};
+ const col=g=>{const E=g.entries.slice().sort((a,b)=>{const sa=num(a,'playoffSeed'),sb=num(b,'playoffSeed');if(sa&&sb)return sa-sb;const pa=num(a,'points'),pb=num(b,'points');if(US[sp].kind==='hockey'&&pa!=null&&pb!=null)return pb-pa;return (num(b,'winPercent')??0)-(num(a,'winPercent')??0)});
+  const cut=cf.in,play=cf.play||0,bub=cf.bub||0;const leader=E[cut-1];
+  const gb=e=>{const w=num(e,'wins'),l=num(e,'losses'),lw=leader?num(leader,'wins'):null,ll=leader?num(leader,'losses'):null;if(w==null||lw==null)return '';const d=((lw-w)+(l-ll))/2;return d>0?`${d} back`:''};
+  const row=(e,i)=>{const t=e.team||{},cl=sv(e,'clincher'),cls=i<cut?'in':i<cut+play?'play':i<cut+play+bub?'bub':'out';const m=isFav(sp,t.id);
+   return `<a class="rr pof ${cls} ${m?'me':''}" href="#s/${sp}/team/${t.id}" style="text-decoration:none;--c:#${(teamColors(sp)[t.id]||{}).color||'c7f25a'}"><span class="rn">${i+1}</span><span class="tc">${ubadge({...t,...(teamColors(sp)[t.id]?{color:teamColors(sp)[t.id].color,alternateColor:teamColors(sp)[t.id].alt}:{})},16)}<span>${esc(t.shortDisplayName||t.displayName)}${cl&&cl!=='-'&&/[a-z*]/i.test(cl)?` <small class="clc" title="${/e/i.test(cl)?'Eliminated':'Clinched'}">${esc(cl)}</small>`:''}</span></span><b>${i>=cut?esc(gb(e)):esc(sv(e,'overall')||[sv(e,'wins'),sv(e,'losses')].join('-'))}</b></a>`};
+  return `<div class="panel rp"><div class="rh"><b>${esc(g.name)}</b></div><div class="rsub">${cf.lab[0]}</div>${E.slice(0,cut).map(row).join('')}${play?`<div class="rsub">${cf.lab[1]}</div>${E.slice(cut,cut+play).map((e,i)=>row(e,i+cut)).join('')}`:''}${bub?`<div class="rsub">${cf.lab[1]}</div>${E.slice(cut,cut+bub).map((e,i)=>row(e,i+cut)).join('')}`:''}</div>`};
+ return `<section>${head('If the season ended today')}<div class="pog">${G.slice(0,4).map(col).join('')}</div><p class="fine">${cf.note} "Back" counts games behind the last spot in.</p></section>`;
+}
+/* players to watch: fantasy-style projections for today's games, from season averages and the opponent's defence */
+const FW={basketball:{pointsPerGame:[1,'PTS'],reboundsPerGame:[1.25,'REB'],assistsPerGame:[1.5,'AST']},football:{passingYards:[.04,'pass yds'],rushingYards:[.1,'rush yds'],receivingYards:[.1,'rec yds']},hockey:{goals:[3,'G'],assists:[2,'A'],points:[0,'PTS']},baseball:{homeRuns:[4,'HR'],RBIs:[1,'RBI'],hits:[1,'H']}};
+function usWatch(sp){
+ const L=slate(sp)||[],kind=US[sp].kind,F=FW[kind],st=want(sp,'v2:standings',10*6e4);
+ const head=`<div class="sh"><h2>Players to watch</h2><span class="tag">Fantasy-style · today</span></div>`;
+ const games=L.filter(e=>e.state!=='post');if(!games.length)return `<section>${head}<div class="panel empty">No games left today. Picks show up when the next games are on the slate.</div></section>`;
+ const pa={},all=[];if(st)standGroups(st).forEach(g=>g.entries.forEach(e=>{const t=e.team||{},gpl=gp(sv(e,'overall')||[sv(e,'wins'),sv(e,'losses'),sv(e,'ties')].filter(x=>x!=null).join('-'))||1;let v=parseFloat(sv(e,'avgPointsAgainst'));if(isNaN(v)){const tot=parseFloat(sv(e,'pointsAgainst'));if(!isNaN(tot))v=tot/gpl}if(!isNaN(v)){pa[t.id]=v;all.push(v)}}));
+ const avg=all.length?all.reduce((a,b)=>a+b,0)/all.length:null;
+ const P=new Map();
+ games.forEach(ev=>[[ev.away,ev.home],[ev.home,ev.away]].forEach(([t,op])=>{const games_=Math.max(1,gp(t.rec));(t.leaders||[]).forEach(c=>{const w=F[c.name];if(!w)return;const l=(c.leaders||[])[0];if(!l||!l.athlete)return;let v=parseFloat(l.value);if(isNaN(v))v=parseFloat(String(l.displayValue||'').replace(/,/g,''));if(isNaN(v))return;const per=/PerGame/.test(c.name)?v:v/games_;
+  const k=l.athlete.displayName+'|'+t.id,o=P.get(k)||{name:l.athlete.displayName,short:l.athlete.shortName||l.athlete.displayName,pos:((l.athlete.position||{}).abbreviation)||'',t,op,ev,fp:0,bits:[]};
+  o.fp+=per*w[0];const td=(String(l.displayValue||'').match(/(\d+)\s*TD/)||[])[1];if(kind==='football'&&td)o.fp+=(+td/games_)*(c.name==='passingYards'?4:6);
+  o.bits.push(`${kind==='football'?Math.round(per):per.toFixed(1)} ${w[1]}${kind==='football'?'/g':''}`);if(kind==='hockey'&&c.name==='points'&&!o.bits.length)o.fp+=per*2.5;P.set(k,o)})}));
+ const out=[...P.values()].map(o=>{const f=avg&&pa[o.op.id]?pa[o.op.id]/avg:1;return {...o,mf:f,proj:o.fp*f}}).filter(o=>o.proj>0).sort((a,b)=>(isFav(sp,b.t.id)-isFav(sp,a.t.id))*0||b.proj-a.proj).slice(0,10);
+ if(!out.length)return `<section>${head}<div class="panel empty">Player numbers for today's games aren't posted yet.</div></section>`;
+ const top=out[0].proj||1;
+ return `<section>${head}<div class="pwg">${out.map((o,i)=>{const tag=o.mf>=1.05?'<span class="rt hot">Great matchup</span>':o.mf<=.95?'<span class="rt cold">Tough matchup</span>':'';return `<a class="panel pw ${isFav(sp,o.t.id)?'mine':''}" href="#s/${sp}/game/${o.ev.id}" style="--rc:#${o.t.color}"><div class="pwh"><span class="pwn">${i+1}</span>${usBadge(o.t,22)}<div><b>${esc(o.name)}</b><small>${esc(o.pos?o.pos+' · ':'')}${esc(o.t.abbr)} ${o.ev.home.id===o.t.id?'vs':'@'} ${esc(o.op.abbr)} · ${o.ev.state==='in'?'Live now':fmtTime(o.ev.ko)+' CT'}</small></div><span class="pwp"><b>${o.proj.toFixed(1)}</b><small>proj pts</small></span></div><div class="pwl">${esc(o.bits.join(' · '))}</div><div class="mvb"><i style="width:${Math.max(8,Math.round(o.proj/top*100))}%;background:#${o.t.color}"></i></div>${tag?`<div>${tag}</div>`:''}</a>`}).join('')}</div><p class="fine" style="margin-top:6px">For fun: season averages in a standard fantasy scoring, nudged up or down by how many points the opponent usually allows. Only each team's statistical leaders are included.</p></section>`;
+}
+
 const mvpName=sp=>({nhl:'Hart Trophy race',cfb:'Heisman watch',cbb:'Player of the year race'})[sp]||'MVP race';
 const ukit=t=>usKit({name:t.displayName||t.name||'',abbr:t.abbreviation||t.abbr||'',color:String(t.color||'2a3642').replace('#',''),alt:String(t.alternateColor||t.alt||'9aa9b5').replace('#','')});
 const ubadge=(t,s)=>badge(t.displayName||t.name||t.abbreviation||'',s,ukit(t));
@@ -1537,6 +1585,8 @@ function usW(sp,L,st){
   ${ev?`<div class="nx"><span>${ev.state==='in'?'Live now':ev.state==='post'?'Latest':'Next'} · ${ev.state==='pre'?fmtDay(ev.ko)+', '+fmtTime(ev.ko)+' CT':esc(ev.detail)}${ev.tv?' · '+esc(ev.tv):''}</span>${esc(ev.away.abbr)} ${ev.state!=='pre'?`${ev.away.score}–${ev.home.score}`:'@'} ${esc(ev.home.abbr)}</div>`:''}</a>`}).join('')}</div></section>`
   :`<div class="panel intro"><div><b>Make it yours.</b> Pick your ${esc(cf.name)} teams to get their games first, their own pages and highlights across the site.</div><button class="chip on" data-uspick="1">Pick your ${esc(cf.short)} teams</button></div>`,
  games:()=>`<section><div class="sh"><h2>${L.some(e=>e.state==='in')?'Live and today':'Games'}</h2><a href="#s/${sp}/scores">All scores</a></div><div class="ugrid">${L.slice().sort((a,b)=>(a.state==='in'?0:a.state==='pre'?1:2)-(b.state==='in'?0:b.state==='pre'?1:2)||(evMine(sp,b)-evMine(sp,a))||(a.ko<b.ko?-1:1)).slice(0,12).map(usCard).join('')||'<div class="panel empty">No games today.</div>'}</div></section>`,
+ watch:()=>usWatch(sp),
+ playoffs:()=>usPlayoffs(sp),
  mvp:()=>{const R=mvpRace(sp);const head=`<div class="sh"><h2>${esc(mvpName(sp))}</h2><span class="tag">Our formula · stats + team record</span></div>`;
   if(!R)return `<section>${head}${loading(FAIL[sp+'|v3:leaders?limit=10']?'Season stats couldn\'t be reached just now.':'Loading season stats…')}</section>`;
   if(!R.list.length)return `<section>${head}${loading('No season stats yet'+(sp==='mlb'?' — back when the season starts in the spring':'')+'.')}</section>`;
