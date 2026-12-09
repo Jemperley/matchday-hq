@@ -587,8 +587,8 @@ function railRight(){
  return {around:`<div class="panel rp"><div class="rh"><b>Around the leagues</b><a href="#scores">All scores</a></div>${sc}</div>`,goldenboot:`<div class="panel rp"><div class="rh"><b>Golden Boot race</b><a href="#standings">More</a></div>${gb}</div>`};
 }
 /* ---------- home widgets: each person picks which blocks show on Home and in what order ---------- */
-const WIDGETS=[['hero','Next match','Countdown, lineups and match centre for your next game'],['clubs','Your clubs','Position, form and next game for each of your teams'],['standings','Standings','Mini tables for your teams\' leagues'],['around','Around the leagues','This week\'s scores in every league'],['coming','Coming up','Your teams\' next games, with TV channels'],['results','Latest results','Your teams\' most recent scores'],['headlines','Headlines','Top stories from around the leagues'],['goldenboot','Golden Boot race','Top scorers in each league']];
-const WSIDE=new Set(['standings','around','goldenboot']),WHALF=new Set(['coming','results']),HKEY='mhq-home';
+const WIDGETS=[['hero','Next match','Countdown, lineups and match centre for your next game'],['clubs','Your clubs','Position, form and next game for each of your teams'],['standings','Standings','Mini tables for your teams\' leagues'],['around','Around the leagues','This week\'s scores in every league'],['coming','Coming up','Your teams\' next games, with TV channels'],['results','Latest results','Your teams\' most recent scores'],['headlines','Headlines','Top stories from around the leagues'],['goldenboot','Golden Boot race','Top scorers in each league'],['record','My bet record','Your props, parlays, hit rate and units, plus what\'s still open'],['streaks','Hot streaks','Win runs, unbeaten runs, clean sheets and overs, your teams first']];
+const WSIDE=new Set(['standings','around','goldenboot']),WHALF=new Set(['coming','results','streaks']),HKEY='mhq-home';
 function normHome(v){const ids=WIDGETS.map(w=>w[0]);const o=(v&&Array.isArray(v.o)?v.o:[]).filter(i=>ids.includes(i));ids.forEach(i=>{if(!o.includes(i))o.push(i)});return {o:[...new Set(o)],x:(v&&Array.isArray(v.x)?v.x:[]).filter(i=>ids.includes(i))}}
 function loadHome(){try{return normHome(JSON.parse(localStorage.getItem(HKEY)||'null'))}catch(e){return normHome(null)}}
 let HOME=loadHome(),wOpen=false;
@@ -635,6 +635,16 @@ function home(){
   standings:()=>railLeft(),around:()=>rr.around,goldenboot:()=>rr.goldenboot,
   coming:()=>`<div><div class="sh"><h2>Coming up</h2><span class="tag">US Central</span></div><div class="panel list">${upcoming().slice(0,7).map(x=>fxRow(x)).join('')}</div></div>`,
   results:()=>`<div><div class="sh"><h2>Latest results</h2></div><div class="panel list">${latest.map(x=>resRow(x.r,x.k)).join('')}</div></div>`,
+  record:()=>{const R=propRecord(),PR=parlayRecord(),u=R.units+PR.units;
+   const t=(v,l,sm,cls)=>`<div class="rt2 ${cls||''}"><b>${v}</b><span>${l}</span>${sm?`<small>${sm}</small>`:''}</div>`;
+   const open=R.L.filter(x=>x.g!=='W'&&x.g!=='L').sort((a,b)=>a.p.fx.ko<b.p.fx.ko?-1:1).slice(0,4);
+   const none=!R.L.length&&!PR.L.length;
+   return `<section><div class="sh"><h2>My bet record</h2><a href="#bets">Bet Center</a></div><div class="panel recp">${none?`<div class="empty" style="padding:6px 0">No props or parlays yet. Head to the <a href="#bets">Bet Center</a> and tap a price to start your record.</div>`:`
+   <div class="rts">${t(`${R.W}-${R.Lo}`,'Props won-lost',R.pend?`${R.pend} open`:'',R.W>R.Lo?'hot':'')}${t(R.rate==null?'–':R.rate+'%','Hit rate',R.streak?`Streak ${R.streak}`:'')}${t(`${PR.W}-${PR.Lo}`,'Parlays won-lost',PR.open?`${PR.open} open`:'',PR.W>PR.Lo?'hot':'')}${t((u>0?'+':'')+u.toFixed(2),'Units','1 unit a bet',u>0?'hot':'')}</div>
+   ${open.length?`<div class="rsub" style="padding:0 0 6px">Still open</div><div class="list">${open.map(({p})=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(p.fx.home,20)}</span><div class="m">${esc(propLabel(p))}<small>${esc(short(p.fx.home))} v ${esc(short(p.fx.away))} · ${fmtDay(p.fx.ko)}</small></div><div class="r">${p.odds!=null?`<b>${fmtOdds(p.odds)}</b>`:''}</div></div>`).join('')}</div>`:''}`}</div></section>`},
+  streaks:()=>{const mine=n=>!!clubOf(n);const all=LGK.flatMap(lg=>teamsIn(lg).flatMap(t=>streaks(t,teamGames(lg,t)).map(x=>({...x,lg}))));
+   const st=all.sort((a,b)=>(mine(b.team)-mine(a.team))||b.n-a.n).slice(0,7);
+   return `<div><div class="sh"><h2>Hot streaks</h2><a href="#bets">More in Bet Center</a></div><div class="panel list">${st.length?st.map(x=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(x.team,22)}</span><div class="m">${esc(x.team)}${mine(x.team)?' <span class="tag">Your team</span>':''}<small>${esc(x.t)} · ${esc(LGS[x.lg])}</small></div><div class="r"><span class="rt ${x.h}">${x.n}</span></div></div>`).join(''):'<div class="fx">No notable streaks right now.</div>'}</div></div>`},
   headlines:()=>`<section><div class="sh"><h2>Headlines</h2><a href="#news">All news</a></div><div class="news">${newsCards(D.news.slice(0,5),true)}</div></section>`
  };
  const on=HOME.o.filter(wOn),sides=on.filter(i=>WSIDE.has(i));
