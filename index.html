@@ -378,6 +378,9 @@ table.pl td:nth-child(2),table.pl th:nth-child(2),table.ha td:nth-child(2),table
 .legs li{display:flex;flex-direction:column;padding-left:12px;border-left:3px solid var(--line);font-size:14px}
 .legs li small{color:var(--soft);font-size:12px}.legs li.w{border-left-color:var(--win)}.legs li.l{border-left-color:var(--loss)}
 header.top{padding-top:env(safe-area-inset-top,0px)}
+html.locked header.top nav,html.locked header.top .ticker,html.locked #view,html.locked #tabbar,html.locked #myteams,html.locked #upd,html.locked #acct{visibility:hidden}
+#si.gate{background:var(--bg);align-items:center}
+.gtl{font-size:clamp(34px,6vw,46px);line-height:1.02}.gtl b{background:var(--acc);color:#0a0e13;padding:0 8px;border-radius:8px;font-weight:inherit}
 .acct{display:flex;align-items:center;gap:6px;flex:none}.acct[hidden]{display:none}
 .acct .av{width:22px;height:22px;border-radius:50%;background:var(--acc);color:#0a0e13;display:grid;place-items:center;font:800 12px Inter,sans-serif}
 .acct:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -391,6 +394,7 @@ header.top{padding-top:env(safe-area-inset-top,0px)}
 @media(max-width:600px){.acct{padding:6px 10px}.acct .lb{display:none}}
 </style>
 <script src="config.js"></script>
+<script>(function(){var c=window.MHQ_CONFIG||{};if(!c.supabaseUrl||!c.supabaseKey)return;var ok=false;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){ok=true;break}}}catch(e){}if(!ok)document.documentElement.classList.add('locked')})();</script>
 </head>
 <body>
 <header class="top">
@@ -1055,7 +1059,7 @@ async function initSync(){
 window.addEventListener('storage',e=>{if(e.key===PAKEY&&!parlaysCol){parlays=loadParlays();if(onPage('bets'))keep()}if(e.key===PRKEY&&!propsCol){props=loadProps();if(onPage('bets'))keep()}if(e.key===PKEY&&!picksCol){picks=loadPicks();if(onPage('bets'))keep()}if(e.key===TKEY&&!prefsRef){const t=loadTeams();if(t){myTeams=t;rebuild();keep()}}});
 
 /* ---------- accounts: optional sign-in (Supabase) so picks and teams follow you to any device ---------- */
-var SB=null,SBU=null,cloudState='idle',cloudApplying=false,cloudTimer=null,cloudBusy=false,siStep='signin',siEmail='',siMsg='',siErr='',siOpen=false;
+var SB=null,SBU=null,cloudState='idle',cloudApplying=false,cloudTimer=null,cloudBusy=false,siGate=false,siStep='signin',siEmail='',siMsg='',siErr='',siOpen=false;
 var CFG=window.MHQ_CONFIG||{},CLOUD_ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 const CDIRTY='mhq-cloud-dirty',cSeen=u=>'mhq-cloud-seen-'+u;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -1101,12 +1105,18 @@ function renderAcct(){
 }
 async function onSession(session,first){
  const u=session&&session.user||null,was=SBU&&SBU.id;SBU=u?{id:u.id,email:u.email}:null;renderAcct();
+ if(SBU&&siGate){siGate=false;document.documentElement.classList.remove('locked');if(siStep!=='newpw'){siOpen=false;const g=document.getElementById('si');if(g)g.remove()}else renderSignIn()}
  if(SBU&&SBU.id!==was){cloudState='loading';renderSync();if(siOpen&&siStep!=='newpw'){siStep='done';siErr='';renderSignIn()}try{await cloudPull(true)}catch(e){cloudState='error'}renderSync();renderSignIn()}
- if(!SBU){cloudState='idle';renderSync()}
+ if(!SBU){cloudState='idle';renderSync();setGate()}
+}
+function setGate(){
+ if(!CLOUD_ON||SBU){document.documentElement.classList.remove('locked');return}
+ document.documentElement.classList.add('locked');siGate=true;siOpen=true;if(siStep==='done'||siStep==='newpw')siStep='signin';renderSignIn();
+ setTimeout(()=>{const i=document.querySelector('#si input');if(i&&!document.activeElement.closest('#si'))i.focus()},30)
 }
 async function initCloud(){
  renderAcct();if(!CLOUD_ON)return;
- try{await loadSB()}catch(e){return}
+ try{await loadSB()}catch(e){document.documentElement.classList.remove('locked');return}
  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
  SB.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){siStep='newpw';siOpen=true;siErr='';setTimeout(renderSignIn,0)}setTimeout(()=>onSession(session),0)});
  const {data}=await SB.auth.getSession();await onSession(data.session,true);
@@ -1119,7 +1129,8 @@ function openSignIn(){siOpen=true;siErr='';siMsg='';if(SBU)siStep='done';else if
 function closeSignIn(){siOpen=false;const el=document.getElementById('si');if(el)el.remove();const b=document.getElementById('acct');if(b)b.focus()}
 function renderSignIn(){
  if(!siOpen)return;
- let el=document.getElementById('si');if(!el){el=document.createElement('div');el.id='si';el.className='tpo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sign in');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)closeSignIn()})}
+ let el=document.getElementById('si');if(!el){el=document.createElement('div');el.id='si';el.className='tpo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sign in');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el&&!siGate)closeSignIn()})}
+ el.classList.toggle('gate',siGate);
  const err=siErr?`<p class="sie" role="alert">${esc(siErr)}</p>`:'',msg=siMsg?`<p class="sio">${esc(siMsg)}</p>`:'';
  let body;
  const pw=(id,ac)=>`<label for="${id}">Password</label><input class="sel" id="${id}" type="password" autocomplete="${ac}" minlength="6" required>`;
@@ -1132,13 +1143,13 @@ function renderSignIn(){
  else if(siStep==='forgot')body=`<p class="sim">Enter your email and we'll send a link to set a new password. Open it on this device.</p>
   <form class="sif" id="sifg"><label for="sie">Email</label><input class="sel" id="sie" type="email" autocomplete="email" required value="${esc(siEmail)}">${err}${msg}<button class="chip on" type="submit">Send reset link</button></form>
   <button class="lnk" id="siback">Back to sign in</button>`;
- else{const up=siStep==='signup';body=`<p class="sim">${up?'Make a free account so your teams, picks, props and parlays follow you to every device.':'Sign in to get your teams, picks, props and parlays on this device.'}</p>
+ else{const up=siStep==='signup';body=`${siGate?'':`<p class="sim">${up?'Make a free account so your teams, picks, props and parlays follow you to every device.':'Sign in to get your teams, picks, props and parlays on this device.'}</p>`}
   <form class="sif" id="siaf"><label for="sie">Email</label><input class="sel" id="sie" type="email" autocomplete="email" required value="${esc(siEmail)}">
   ${pw('sipw',up?'new-password':'current-password')}${up?'<span class="sim" style="font-size:13px">At least 6 characters.</span>':''}
   ${err}${msg}<button class="chip on" type="submit">${up?'Create account':'Sign in'}</button></form>
   <div style="display:flex;gap:16px;flex-wrap:wrap"><button class="lnk" id="siswap">${up?'Already have an account? Sign in':'New here? Create an account'}</button>${up?'':'<button class="lnk" id="siforgot">Forgot password?</button>'}</div>`}
- el.innerHTML=`<div class="panel tpp sip"><div class="tph"><div><h2>${SBU&&siStep==='done'?'Your account':siStep==='signup'?'Create account':siStep==='newpw'?'New password':siStep==='forgot'?'Reset password':'Sign in'}</h2></div><button class="pkc" id="six" aria-label="Close">Close</button></div>${body}</div>`;
- el.querySelector('#six').onclick=closeSignIn;
+ el.innerHTML=siGate?`<div class="panel tpp sip"><div class="tph"><div><h2 class="gtl">Matchday <b>HQ</b></h2><p>Live scores, standings, lineups and the Bet Center for the Premier League, La Liga, Bundesliga, Serie A, Ligue 1 and the Champions League. ${siStep==='signup'?'Make a free account to get in.':'Sign in or make a free account to get in.'}</p></div></div>${body}</div>`:`<div class="panel tpp sip"><div class="tph"><div><h2>${SBU&&siStep==='done'?'Your account':siStep==='signup'?'Create account':siStep==='newpw'?'New password':siStep==='forgot'?'Reset password':'Sign in'}</h2></div><button class="pkc" id="six" aria-label="Close">Close</button></div>${body}</div>`;
+ const sx=el.querySelector('#six');if(sx)sx.onclick=closeSignIn;
  const busy=(f,t)=>{const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent=t};
  const nice=m=>/invalid login/i.test(m)?'Wrong email or password.':/already registered|already exists/i.test(m)?'That email already has an account. Sign in instead.':/rate|seconds/i.test(m)?'Too many tries just now. Wait a minute and try again.':m;
  const af=el.querySelector('#siaf');if(af)af.onsubmit=async e=>{e.preventDefault();siEmail=el.querySelector('#sie').value.trim();const password=el.querySelector('#sipw').value;siErr='';siMsg='';
@@ -1156,7 +1167,7 @@ function renderSignIn(){
  const sn=el.querySelector('#sinow');if(sn)sn.onclick=async()=>{sn.disabled=true;sn.textContent='Syncing…';try{if(lsGet(CDIRTY)==='1')await cloudPush();else await cloudPull()}catch(e){}siMsg=cloudState==='error'?'':'Up to date.';siErr=cloudState==='error'?'Could not reach your account. Your changes are safe here and will upload when you are back online.':'';renderSignIn()};
  const so=el.querySelector('#siout');if(so)so.onclick=async()=>{clearTimeout(cloudTimer);await SB.auth.signOut();SBU=null;siStep='signin';siMsg='';renderAcct();renderSync();renderSignIn()};
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&siOpen)closeSignIn()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&siOpen&&!siGate)closeSignIn()});
 
 /* ---------- team picker ---------- */
 let tpOpen=false,tpSel=[],tpLg='pl',tpQ='';
