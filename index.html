@@ -148,7 +148,7 @@ html[data-theme=light] .ucard.mine,html[data-theme=light] .fx.mine{background-co
 html[data-theme=light] body{background:radial-gradient(1100px 640px at 6% -10%,color-mix(in srgb,var(--t1,#c7f25a) 16%,transparent),transparent 62%),radial-gradient(900px 560px at 102% 8%,color-mix(in srgb,var(--t2,#c7f25a) 10%,transparent),transparent 62%),var(--bg);background-attachment:fixed}
 html[data-theme=light] .rp .rh{background:linear-gradient(100deg,color-mix(in srgb,var(--lc,var(--acc)) 16%,transparent),transparent 80%)}
 html[data-theme=light] .ticker{background:linear-gradient(90deg,#5a8c0010,#ffffff,#5a8c0010)}
-.pkb .rch{align-items:center}.pklb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.pklb li{display:grid;grid-template-columns:2em 34px minmax(0,1fr) repeat(3,minmax(54px,auto));gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel2)}.pklb li.me{background:color-mix(in srgb,var(--acc) 18%,var(--panel2));box-shadow:inset 3px 0 0 var(--acc)}
+.pkb .rch{align-items:center}.pksc .chip{display:inline-flex;align-items:center;gap:6px}.pksc svg{width:20px;height:20px}.pklb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.pklb li{display:grid;grid-template-columns:2em 34px minmax(0,1fr) repeat(3,minmax(54px,auto));gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel2)}.pklb li.me{background:color-mix(in srgb,var(--acc) 18%,var(--panel2));box-shadow:inset 3px 0 0 var(--acc)}
 .pkr{font:800 22px "Big Shoulders Display",sans-serif;color:var(--soft);text-align:center}.pkav{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font:800 13px Inter,sans-serif}.pklb b small{color:var(--soft);font-weight:500}
 .pkc{text-align:right}.pkc b{display:block;font:800 20px/1 "Big Shoulders Display",sans-serif}.pkc small{font-size:11px;color:var(--soft)}
 @media(max-width:600px){.pklb li{grid-template-columns:1.6em 30px minmax(0,1fr) auto auto}.pklb li .pkc:last-child{display:none}}
@@ -1757,7 +1757,16 @@ function usCard(ev){const sp=ev.sp,H=ev.home,A=ev.away,w=t=>ev.state==='post'&&t
  <div class="ucr ${w(H)}">${usBadge(H,22)}<span>${H.rank?`<small class="rk">${H.rank}</small>`:''}${esc(H.short||H.name)} <small>${esc(H.rec)}</small></span><b>${ev.state==='pre'?'':esc(H.score)}</b></div>
  ${ev.state==='pre'&&ev.odds.src&&betsOn()?`<div class="uco">${esc(ev.odds.details)}${ev.odds.tot?' · O/U '+ev.odds.tot:''}</div>`:''}</a>`}
 /* standings */
-function standGroups(st){const out=[];const walk=(n,pre)=>{if(!n)return;if(n.standings&&(n.standings.entries||[]).length)out.push({name:n.name||n.abbreviation||'',abbr:n.abbreviation||n.name||'',entries:n.standings.entries});(n.children||[]).forEach(c=>walk(c))};walk(st);return out}
+function sortEntries(E){
+ const num=(e,n)=>{const x=(e.stats||[]).find(s=>s.name===n);if(!x)return null;const v=parseFloat(x.value??x.displayValue);return isNaN(v)?null:v};
+ const rec=e=>{const x=(e.stats||[]).find(s=>s.name==='overall'||s.type==='total');const a=String(x&&(x.summary||x.displayValue)||'').split('-').map(Number);return a.length>=2&&!a.some(isNaN)?a:null};
+ const pct=e=>{let w=num(e,'winPercent');if(w!=null)return w>1?w/100:w;const r=rec(e);if(r){const t=r.reduce((a,b)=>a+b,0);return t?(r[0]+(r[2]||0)*.5)/t:0}const W=num(e,'wins'),L=num(e,'losses');return W!=null&&L!=null&&W+L?W/(W+L):0};
+ const hasPts=E.some(e=>num(e,'points')!=null&&num(e,'winPercent')==null);
+ return E.slice().sort((a,b)=>{const sa=num(a,'playoffSeed'),sb=num(b,'playoffSeed');if(sa&&sb&&sa!==sb)return sa-sb;
+  if(hasPts){const d=(num(b,'points')||0)-(num(a,'points')||0);if(d)return d}
+  const d=pct(b)-pct(a);if(Math.abs(d)>1e-9)return d;return (num(b,'differential')??num(b,'pointDifferential')??0)-(num(a,'differential')??num(a,'pointDifferential')??0)});
+}
+function standGroups(st){const out=[];const walk=(n,pre)=>{if(!n)return;if(n.standings&&(n.standings.entries||[]).length)out.push({name:n.name||n.abbreviation||'',abbr:n.abbreviation||n.name||'',entries:sortEntries(n.standings.entries)});(n.children||[]).forEach(c=>walk(c))};walk(st);return out}
 const sv=(e,n)=>{const s=(e.stats||[]).find(x=>x.name===n||x.type===n);return s?(s.displayValue??s.summary):null};
 function standRow(st,id){if(!st)return null;for(const g of standGroups(st)){const e=g.entries.find(e=>(e.team||{}).id===id);if(e)return {grp:g.abbr,rec:sv(e,'overall')||[sv(e,'wins'),sv(e,'losses')].filter(x=>x!=null).join('-'),streak:sv(e,'streak')}}return null}
 const STCOLS={football:['wins','losses','ties','winPercent','pointsFor','pointsAgainst','differential','streak'],basketball:['wins','losses','winPercent','gamesBehind','avgPointsFor','avgPointsAgainst','differential','streak'],hockey:['gamesPlayed','wins','losses','otLosses','points','pointsFor','pointsAgainst','differential','streak'],baseball:['wins','losses','winPercent','gamesBehind','runsFor','runsAgainst','differential','streak']};
@@ -2169,9 +2178,12 @@ function pickemPage(sp){
  const mine=PK.picks.filter(p=>p.user_id===me),pickOf=(s,id)=>PK.picks.find(p=>p.user_id===me&&p.sport===s&&p.event_id===String(id));
  const nameCard=me&&PK.at&&!PK.profiles[me]?`<div class="panel intro"><div><b>Pick a name for the leaderboard.</b> This is what everyone else sees next to your picks.${PK.nameErr?` <span class="sie">${esc(PK.nameErr)}</span>`:''}</div><form id="pkname" style="display:flex;gap:8px;flex-wrap:wrap"><input class="sel" id="pknm" maxlength="24" required placeholder="Your name" value="${esc(((SBU.email||'').split('@')[0]||'').slice(0,24))}" style="min-height:44px"><button class="chip on" type="submit">Save name</button></form></div>`:'';
  // leaderboard
- const flt=PK.scope==='all'?null:(soc?(s=>!US[s]):(s=>s===sp));
+ if(PK.scope==='sport')PK.scope=soc?'soccer':sp;
+ const flt=PK.scope==='all'?null:PK.scope==='soccer'?(s=>!US[s]):(s=>s===PK.scope);
+ const scName=k=>k==='all'?'All sports':k==='soccer'?'Soccer':US[k].short;
  const B=pkBoard(flt),myRank=B.findIndex(r=>r.u===me)+1;
- const board=`<div class="panel recp pkb"><div class="rch"><div><h2>Leaderboard</h2><span class="tag">${PK.period==='week'?'This week (Mon–Sun)':'Season'} · ${PK.scope==='all'?'all sports':soc?'soccer':esc(US[sp].name)}</span></div><div class="chips" style="margin:0"><button class="chip ${PK.period==='week'?'on':''}" data-pkp="week">This week</button><button class="chip ${PK.period==='season'?'on':''}" data-pkp="season">Season</button><button class="chip ${PK.scope==='all'?'on':''}" data-pks="all">All sports</button><button class="chip ${PK.scope==='sport'?'on':''}" data-pks="sport">${soc?'Soccer':esc(US[sp].short)} only</button></div></div>
+ const board=`<div class="panel recp pkb"><div class="rch"><div><h2>Leaderboard</h2><span class="tag">${PK.period==='week'?'This week (Mon–Sun)':'Season'} · ${PK.scope==='all'?'all sports':esc(PK.scope==='soccer'?'soccer':US[PK.scope].name)}</span></div><div class="chips" style="margin:0"><button class="chip ${PK.period==='week'?'on':''}" data-pkp="week">This week</button><button class="chip ${PK.period==='season'?'on':''}" data-pkp="season">Season</button></div></div>
+  <div class="chips pksc">${['all','soccer','nfl','nba','mlb','nhl','cfb','cbb'].map(k=>`<button class="chip ${PK.scope===k?'on':''}" data-pks="${k}">${k==='all'?'':spIcon(k)}${esc(scName(k))}</button>`).join('')}</div>
   ${!PK.at?'<div class="empty">Loading the leaderboard…</div>':B.length?`<ol class="pklb">${B.map((r,i)=>`<li class="${r.u===me?'me':''}"><span class="pkr">${i+1}</span><span class="pkav">${esc(initials(r.name))}</span><b>${esc(r.name)}${r.u===me?' <small>(you)</small>':''}</b><span class="pkc"><b>${r.c}</b><small>correct</small></span><span class="pkc"><b>${r.g?Math.round(r.c/r.g*100)+'%':'–'}</b><small>${r.g} graded</small></span><span class="pkc"><b>${r.open}</b><small>open</small></span></li>`).join('')}</ol>`:'<div class="empty">No picks yet. Make the first one below.</div>'}
   ${myRank?`<p class="fine" style="margin:8px 0 0">You're <b style="color:var(--ink)">${ord(myRank)}</b> of ${B.length}.</p>`:''}</div>`;
  // day + league chips
