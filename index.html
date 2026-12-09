@@ -115,6 +115,9 @@ section{margin-top:clamp(24px,3.5vw,44px)}
 .tv{display:flex;align-items:center;gap:10px;background:#0007;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
 .tv svg{width:22px;height:22px;flex:none}
 .tv span{color:var(--soft)}
+.tv>div{flex:1;min-width:0}a.tvl{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}a.tvl:hover{color:var(--acc)}
+a.chip.tvb{flex:none;display:flex;align-items:center;gap:4px;min-height:36px;padding:6px 12px;text-decoration:none;color:#0a0e13;background:var(--acc);border-color:var(--acc);white-space:nowrap}
+@media(max-width:420px){.tv{flex-wrap:wrap}a.chip.tvb{width:100%;justify-content:center}}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:14px}
 .facts div{background:#0006;border-radius:10px;padding:10px 12px}
 .facts span{color:var(--soft);display:block;font-size:13px}
@@ -457,6 +460,12 @@ const tagName={arsenal:"Arsenal","man-utd":"Man Utd",villarreal:"Villarreal",pl:
 const formChips=f=>`<span class="form">${f.map(r=>`<i class="${r}" title="${r==='W'?'Win':r==='D'?'Draw':'Loss'}">${r}</i>`).join('')}</span>`;
 const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 const tvFor=f=>f.tv||D.tvDefault[f.comp]||'Check listings';
+/* where-to-watch links: every channel or app name becomes a link to its live/watch page */
+const TVL=[['ESPN Select','https://www.espn.com/watch/'],['Paramount+','https://www.paramountplus.com/'],['Peacock','https://www.peacocktv.com/sports/premier-league'],['USA Network','https://www.usanetwork.com/live'],['Fandango','https://athome.fandango.com/'],['beIN Sports','https://www.beinsports.com/'],['NBC','https://www.nbcsports.com/soccer'],['CBS','https://www.cbssports.com/watch/']];
+const TVRX=new RegExp(TVL.map(t=>t[0].replace(/[+]/g,'\\+')).join('|'),'g'),TVU=Object.fromEntries(TVL);
+const tvLinks=str=>esc(str).replace(TVRX,m=>`<a class="tvl" href="${TVU[m]}" target="_blank" rel="noopener">${m}</a>`);
+const tvFirst=str=>{const m=String(str||'').match(TVRX);return m?m[0]:null};
+const tvBtn=str=>{const m=tvFirst(str);return m?`<a class="chip tvb" href="${TVU[m]}" target="_blank" rel="noopener">Watch on ${esc(m)} <span aria-hidden="true">↗</span></a>`:''};
 const tvIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="13" rx="2.5" fill="none" stroke="#c7f25a" stroke-width="1.8"/><path d="M8 21h8M9 2l3 3 3-3" stroke="#c7f25a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
 const nav=document.getElementById('nav'),tabbar=document.getElementById('tabbar'),view=document.getElementById('view');
 const icons={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>',scores:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14M7 10v4M17 10v4"/></svg>',bets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z"/><path d="M10 9h4M10 12h4M10 15h4"/></svg>',standings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>',news:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>'};
@@ -545,7 +554,7 @@ const kitOf=o=>({c:o.c,c2:o.c2,ct:o.ct,code:o.short||o.code,style:o.style});
 
 function teamCell(name,size){return `<span class="tm">${badge(name,size||18)}<span>${esc(name)}</span></span>`}
 function fxRow(f,showTv){
- return `<div class="fx"><div class="d"><b>${fmtDay(f.ko)}</b>${fmtTime(f.ko)}</div><div class="m">${teamCell(f.home)}${teamCell(f.away)}<small>${esc(f.comp)}${showTv!==false?' · '+esc(tvFor(f)):''}</small>${f.meet?'<span class="meet">Two of your clubs meet</span>':''}</div><div></div></div>`;
+ return `<div class="fx"><div class="d"><b>${fmtDay(f.ko)}</b>${fmtTime(f.ko)}</div><div class="m">${teamCell(f.home)}${teamCell(f.away)}<small>${esc(f.comp)}${showTv!==false?' · '+tvLinks(tvFor(f)):''}</small>${f.meet?'<span class="meet">Two of your clubs meet</span>':''}</div><div></div></div>`;
 }
 function resRow(r,key){
  const c=C[key];const isHome=r.home===c.name;const my=isHome?r.hs:r.as,op=isHome?r.as:r.hs;const res=my>op?'W':my<op?'L':'D';
@@ -572,7 +581,7 @@ function centrePane(){
  if(mcTab==='lineups')return `<div class="pk"><span>${badge(f.home,16)} <b>${esc(f.home)}</b> ${esc(f.lineups.home.formation)}</span><span><b>${esc(f.away)}</b> ${esc(f.lineups.away.formation)} ${badge(f.away,16,kitOf(ac))}</span></div><div class="fig"><svg id="pitch" role="img" aria-label="Lineups on a pitch"></svg></div><div class="pk"><span>${esc(f.lineups.note)}</span></div>`;
  if(mcTab==='timeline')return f.events&&f.events.length?`<ul class="tl">${f.events.map(e=>{const icon=e.type==='goal'?'<i class="card" style="background:#fff;border-radius:50%;width:12px;height:12px;box-shadow:inset 0 0 0 3px #0a0e13"></i>':e.type==='yellow'?'<i class="card" style="background:#ffd400"></i>':e.type==='red'?'<i class="card" style="background:#e5383b"></i>':'⇄';const t=`<span class="ev">${icon} ${esc(e.player)}${e.detail?` <small style="color:var(--soft)">${esc(e.detail)}</small>`:''}</span>`;return `<li><span class="h">${e.side==='home'?t:''}</span><span class="mn">${esc(e.min)}′</span><span>${e.side==='away'?t:''}</span></li>`}).join('')}</ul>`:`<div class="empty">Goals, cards and substitutions appear here once the game starts. On match days the site refreshes every hour.</div>`;
  if(mcTab==='stats')return `<div class="pk" style="margin-bottom:4px"><span>${badge(f.home,16)} <b>${esc(f.home)}</b></span><span><b>${esc(f.away)}</b> ${badge(f.away,16,kitOf(ac))}</span></div>${f.stats.map(s=>{const a=parseFloat(s[1]),b=parseFloat(s[2]);const num=!isNaN(a)&&!isNaN(b)&&!/st|nd|rd|th|W/.test(s[1]+s[2]);const pa=num&&a+b>0?a/(a+b)*100:50;return `<div><div class="stat"><span class="v">${esc(s[1])}</span><div><div class="lb">${esc(s[0])}</div>${num?`<div class="sbar"><i style="width:${pa}%;background:${hc.c}"></i><i style="width:${100-pa}%;background:${ac.c==='#ffffff'?'#cfd6dc':ac.c}"></i></div>`:''}</div><span class="v">${esc(s[2])}</span></div></div>`}).join('')}<div class="pk"><span>${f.status==='upcoming'?'Pre-match numbers. Match stats replace these once the game is under way.':'Match stats'}</span></div>`;
- return `<div class="facts">${f.facts.map(x=>`<div><span>${esc(x[0])}</span>${esc(x[1])}</div>`).join('')}</div><div class="tv">${tvIcon}<div><span>Watch in the US</span><br>${esc(f.tv||tvFor(f))}</div></div><div class="pk"><span>${esc(f.venue)}</span></div>`;
+ return `<div class="facts">${f.facts.map(x=>`<div><span>${esc(x[0])}</span>${esc(x[1])}</div>`).join('')}</div><div class="tv">${tvIcon}<div><span>Watch in the US</span><br>${tvLinks(f.tv||tvFor(f))}</div>${tvBtn(f.tv||tvFor(f))}</div><div class="pk"><span>${esc(f.venue)}</span></div>`;
 }
 function railLeft(){
  const mineL=Object.entries(D.tables).filter(([k,T])=>T.rows.some(r=>clubOf(r[0])));const useL=(mineL.length?mineL:Object.entries(D.tables).filter(([k])=>['pl','ll','ucl'].includes(k))).slice(0,4);
@@ -623,7 +632,7 @@ function home(){
     <div class="ko">${f.score?esc(f.score):fmtTime(f.ko)}<small>${f.score?'':fmtDay(f.ko)+' · CT'}</small></div>
     <div>${badge(f.away,64,kitOf(ac))}<div class="tn">${esc(f.away)}</div></div></div>
    <div class="cd" id="cd" aria-live="polite"></div>
-   <div class="tv">${tvIcon}<div><span>Watch in the US</span><br>${esc(f.tv||tvFor(f))}</div></div>
+   <div class="tv">${tvIcon}<div><span>Watch in the US</span><br>${tvLinks(f.tv||tvFor(f))}</div>${tvBtn(f.tv||tvFor(f))}</div>
    <div class="facts">${f.facts.slice(0,2).map(x=>`<div><span>${esc(x[0])}</span>${esc(x[1])}</div>`).join('')}</div></div>
   <div class="panel centre"><div class="tabs" role="tablist">${[['lineups','Lineups'],['timeline','Timeline'],['stats','Stats'],['preview','Preview']].map(([k,v])=>`<button class="tab ${k===mcTab?'on':''}" role="tab" aria-selected="${k===mcTab}" data-mc="${k}">${v}</button>`).join('')}</div><div class="pane" id="pane">${centrePane()}</div></div>
  </div>`:`<div class="panel empty" style="margin-top:20px">No upcoming games for your teams in the next few weeks.</div>`,
