@@ -1649,19 +1649,30 @@ function usBets(sp){
 }
 /* team picker per sport */
 let UTP={open:false,q:'',sel:[]};
-function usTeamsList(sp){const j=want(sp,`teams?limit=1000${US[sp].groups?'&groups='+US[sp].groups:''}`,24*36e5);if(!j)return null;return (((j.sports||[])[0]||{}).leagues||[{}])[0].teams?.map(x=>x.team).filter(Boolean).map(t=>({id:t.id,name:t.displayName,abbr:t.abbreviation,color:(t.color||'2a3642').replace('#',''),alt:(t.alternateColor||'9aa9b5').replace('#','')})).sort((a,b)=>a.name.localeCompare(b.name))||[]}
+function usTeamsList(sp){
+ // 1) ESPN's full team list; 2) fall back to every team in the standings and today's games, so the picker never sits empty
+ const tk=`teams?limit=1000${US[sp].groups?'&groups='+US[sp].groups:''}`,j=want(sp,tk,24*36e5),map=new Map();
+ const add=t=>{if(!t||!t.id||!(t.displayName||t.name))return;const o=map.get(t.id)||{};map.set(t.id,{id:t.id,name:t.displayName||t.name,abbr:t.abbreviation||o.abbr||'',color:String(t.color||o.color||'').replace('#','')||'',alt:String(t.alternateColor||o.alt||'').replace('#','')||''})};
+ ((((j||{}).sports||[])[0]||{}).leagues||[{}]).forEach(l=>(l.teams||[]).forEach(x=>add(x.team||x)));
+ const st=want(sp,'v2:standings',10*6e4);if(st)standGroups(st).forEach(g=>g.entries.forEach(e=>add(e.team)));
+ const L=slate(sp);if(L)L.forEach(e=>{[e.home,e.away].forEach(t=>add({id:t.id,displayName:t.name,abbreviation:t.abbr,color:t.color,alternateColor:t.alt}))});
+ const out=[...map.values()].map(t=>({...t,color:t.color||'2a3642',alt:t.alt||'9aa9b5'})).sort((a,b)=>a.name.localeCompare(b.name));
+ if(out.length)return out;
+ return FAIL[sp+'|'+tk]&&FAIL[sp+'|v2:standings']?[]:null;
+}
 function openUSPicker(){const sp=curSport();UTP={open:true,q:'',sel:(USS.fav[sp]||[]).slice()};renderUSPicker();setTimeout(()=>{const q=document.getElementById('utq');if(q)q.focus()},30)}
 function closeUSPicker(){UTP.open=false;const el=document.getElementById('utp');if(el)el.remove()}
 function renderUSPicker(){
  if(!UTP.open)return;const sp=curSport();if(sp==='soccer')return closeUSPicker();
  let el=document.getElementById('utp');if(!el){el=document.createElement('div');el.id='utp';el.className='tpo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Pick your teams');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)closeUSPicker()})}
- const all=usTeamsList(sp),q=UTP.q.toLowerCase(),list=all?all.filter(t=>!q||t.name.toLowerCase().includes(q)||t.abbr.toLowerCase()===q).slice(0,q?200:(US[sp].groups?120:40)):null,has=id=>UTP.sel.some(t=>t.id===id);
+ const all=usTeamsList(sp),q=UTP.q.toLowerCase(),list=all?all.filter(t=>!q||t.name.toLowerCase().includes(q)||(t.abbr||'').toLowerCase()===q).slice(0,q?250:(US[sp].groups?150:60)):null,has=id=>UTP.sel.some(t=>t.id===id);
  el.innerHTML=`<div class="panel tpp"><div class="tph"><div><h2>Your ${esc(US[sp].name)} teams</h2><p>Choose up to ${MAXT}. They get their own pages and come first in scores, lines and the ticker.</p></div><button class="pkc" id="utx" aria-label="Close">Close</button></div>
  <div class="tpsel">${UTP.sel.length?UTP.sel.map(t=>`<button class="chip on" data-utr="${esc(t.id)}">${usBadge(t,16)} ${esc(t.abbr)} ×</button>`).join(''):'<span class="d">No teams yet</span>'}</div>
  <div class="chips"><input class="sel" id="utq" type="search" placeholder="Search ${esc(US[sp].name)} teams" value="${esc(UTP.q)}" aria-label="Search teams" style="flex:1"></div>
- <div class="tpg">${list?list.map(t=>{const on=has(t.id);return `<button class="tpt ${on?'on':''}" data-utt="${esc(t.id)}" aria-pressed="${on}" ${!on&&UTP.sel.length>=MAXT?'disabled':''}>${usBadge(t,22)}<span>${esc(t.name)}</span><i>${on?'✓':'+'}</i></button>`}).join(''):'<span class="d">Loading teams…</span>'}</div>
+ <div class="tpg">${list&&!list.length&&all&&!all.length?`<span class="d">Teams couldn't be loaded just now. <button class="lnk" data-utretry="1">Try again</button></span>`:list&&!list.length?'<span class="d">No teams match that search.</span>':''}${list?list.map(t=>{const on=has(t.id);return `<button class="tpt ${on?'on':''}" data-utt="${esc(t.id)}" aria-pressed="${on}" ${!on&&UTP.sel.length>=MAXT?'disabled':''}>${usBadge(t,22)}<span>${esc(t.name)}</span><i>${on?'✓':'+'}</i></button>`}).join(''):'<span class="d">Loading teams…</span>'}</div>
  <div class="tpf"><span class="synclbl d" data-s="${syncState}">${syncText()}</span><button class="chip on" id="uts">Save ${UTP.sel.length} ${UTP.sel.length===1?'team':'teams'}</button></div></div>`;
  el.querySelector('#utx').onclick=closeUSPicker;
+ const rt=el.querySelector('[data-utretry]');if(rt)rt.onclick=()=>{Object.keys(FAIL).filter(k=>k.startsWith(sp+'|')).forEach(k=>delete FAIL[k]);renderUSPicker()};
  el.querySelectorAll('[data-utr]').forEach(b=>b.onclick=()=>{UTP.sel=UTP.sel.filter(t=>t.id!==b.dataset.utr);renderUSPicker()});
  el.querySelectorAll('[data-utt]').forEach(b=>b.onclick=()=>{const id=b.dataset.utt,t=all.find(x=>x.id===id);if(has(id))UTP.sel=UTP.sel.filter(x=>x.id!==id);else if(UTP.sel.length<MAXT)UTP.sel.push(t);renderUSPicker();const nb=document.querySelector(`[data-utt="${CSS.escape(id)}"]`);if(nb)nb.focus()});
  const qi=el.querySelector('#utq');qi.oninput=()=>{UTP.q=qi.value;renderUSPicker();const q2=document.getElementById('utq');q2.focus();q2.setSelectionRange(q2.value.length,q2.value.length)};
@@ -1674,6 +1685,7 @@ function setUSGlow(sp){const cs=(USS.fav[sp]||[]).map(t=>'#'+t.color).filter(c=>
 function usRoute(){
  const m=(location.hash||'').slice(1).split('/'),sp=m[1],pg=m[2]||'',arg=m[3]||'';
  document.body.classList.add('ussp');renderSportBtn();setUSGlow(sp);
+ want(sp,`teams?limit=1000${US[sp].groups?'&groups='+US[sp].groups:''}`,24*36e5);
  const P=usPages(sp),cur=pg==='team'?'team/'+arg:pg==='game'?'':pg;
  nav.innerHTML=P.map(([k,v,t])=>`<a href="#s/${sp}${k?'/'+k:''}" class="${k===cur?'on':''}" ${t?`title="${esc(t.name)}"`:''}>${t?usBadge(t,16):''}<span class="nl">${esc(k.startsWith('team/')?v:v)}</span><span class="ns">${esc(k==='bets'?'Bets':k==='standings'?'Table':v)}</span></a>`).join('');fitHeader();
  tabbar.innerHTML=P.filter(p=>!p[0].startsWith('team/')||P.indexOf(p)<3).map(([k,v,t])=>`<a href="#s/${sp}${k?'/'+k:''}" class="${k===cur?'on':''}">${t?usBadge(t,20):icons[k||'home']}${esc(t?t.abbr:k==='bets'?'Bets':k==='standings'?'Table':v)}</a>`).join('');
