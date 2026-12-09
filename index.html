@@ -1391,11 +1391,15 @@ const curSport=()=>{const m=(location.hash||'').match(/^#s\/([a-z]+)/);return m&
 /* ---------- ESPN fetch cache (stale-while-revalidate) ---------- */
 const ESC={},PEND=new Set(),FAIL={};
 const espnUrl=(sp,p)=>p.startsWith('v3:')?`https://site.api.espn.com/apis/site/v3/sports/${US[sp].path}/${p.slice(3)}`:p.startsWith('v2:')?`https://site.api.espn.com/apis/v2/sports/${US[sp].path}/${p.slice(3)}`:`https://site.api.espn.com/apis/site/v2/sports/${US[sp].path}/${p}`;
+/* fetch with a backup ESPN host: if the main address fails or is blocked, try the second one */
+const FAILR={};const altUrl=u=>u.replace('https://site.api.espn.com/','https://site.web.api.espn.com/');
+async function getJSON(urls){let last='failed';for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok){last='HTTP '+r.status;continue}return await r.json()}catch(e){last='blocked by the browser'}}throw new Error(last)}
+const whyFail=k=>FAILR[k]?` (${esc(FAILR[k])})`:'';
 function want(sp,p,ttl){
  const key=sp+'|'+p,c=ESC[key];ttl=ttl||6e4;
  if(c&&Date.now()-c.t<ttl)return c.j;
  if(!PEND.has(key)&&!(FAIL[key]&&Date.now()-FAIL[key]<3e4)){PEND.add(key);
-  fetch(espnUrl(sp,p),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ESC[key]={t:Date.now(),j};delete FAIL[key]}).catch(()=>{FAIL[key]=Date.now()}).finally(()=>{PEND.delete(key);usRerender()})}
+  getJSON([espnUrl(sp,p),altUrl(espnUrl(sp,p))]).then(j=>{ESC[key]={t:Date.now(),j};delete FAIL[key];delete FAILR[key]}).catch(e=>{FAIL[key]=Date.now();FAILR[key]=e.message}).finally(()=>{PEND.delete(key);usRerender()})}
  return c?c.j:null;
 }
 const loadingOr=(k)=>FAIL[k]?'failed':'loading';
@@ -1740,8 +1744,14 @@ let UT={tab:'overview',id:''};
 function rosterGroups(R){const A=(R&&R.athletes)||[];if(A.length&&A[0]&&Array.isArray(A[0].items))return A.map(g=>({name:String(g.position||'').replace(/^\w/,c=>c.toUpperCase()).replace('SpecialTeam','Special teams'),L:g.items}));return [{name:'',L:A}]}
 function usTeam(sp,id){
  if(UT.id!==id){UT={tab:'overview',id}}
- const T=want(sp,`teams/${id}`,30*6e4),S=want(sp,`teams/${id}/schedule`,5*6e4);
- const t=T&&T.team;if(!t)return `<div class="wrap"><div class="panel empty" style="margin-top:24px">${FAIL[sp+'|teams/'+id]?'Team couldn\'t be reached just now.':'Loading team…'}</div></div>`;
+ const T=want(sp,`teams/${id}`,30*6e4),S0=want(sp,`teams/${id}/schedule`,5*6e4);
+ // backup: if ESPN's team feeds don't come through, build the schedule from the scoreboard (which works) over a window around today
+ const rk=`scoreboard?dates=${addDay(todayCT(),-75).replace(/-/g,'')}-${addDay(todayCT(),60).replace(/-/g,'')}${US[sp].groups?'&groups='+US[sp].groups:''}&limit=1000`;
+ const needB=!S0&&FAIL[sp+'|teams/'+id+'/schedule'],SB=needB||(!T&&FAIL[sp+'|teams/'+id])?want(sp,rk,10*6e4):null;
+ const S=S0||(SB?{events:(SB.events||[]).filter(e=>(((e.competitions||[])[0]||{}).competitors||[]).some(c=>(c.team||{}).id===id))}:null);
+ let t=T&&T.team;
+ if(!t&&FAIL[sp+'|teams/'+id]){const fromList=(usTeamsList(sp)||[]).find(x=>x.id===id);const st0=want(sp,'v2:standings',10*6e4);let se=null;if(st0)standGroups(st0).forEach(g=>g.entries.forEach(e=>{if((e.team||{}).id===id)se={e,g}}));const ev=S&&S.events&&S.events[0];const c=ev?((ev.competitions||[])[0].competitors||[]).find(x=>(x.team||{}).id===id):null;const base=(c&&c.team)||(se&&se.e.team)||(fromList?{id,displayName:fromList.name,abbreviation:fromList.abbr,color:fromList.color,alternateColor:fromList.alt}:null);if(base)t={...base,standingSummary:se?`${se.g.name}`:'',record:{items:se?[{description:'Overall',summary:sv(se.e,'overall')||[sv(se.e,'wins'),sv(se.e,'losses')].join('-')}]:[]}}}
+ if(!t)return `<div class="wrap"><div class="panel empty" style="margin-top:24px">${FAIL[sp+'|teams/'+id]?'Team couldn\'t be reached just now'+whyFail(sp+'|teams/'+id)+'.':'Loading team…'}</div></div>`;
  tcLearn(t);
  const tk={id:t.id,name:t.displayName,abbr:t.abbreviation,color:(t.color||'2a3642'),alt:(t.alternateColor||'9aa9b5')},fav=isFav(sp,t.id);
  const rec=((t.record||{}).items||[]).map(r=>[r.description||r.type,r.summary]).filter(r=>r[1]).slice(0,4);
@@ -1757,14 +1767,14 @@ function usTeam(sp,id){
   <div class="facts">${sr?`<div><span>Standing</span>${esc(sr.grp)} · ${esc(sr.rec)}</div>`:''}${sr&&sr.streak?`<div><span>Streak</span>${esc(sr.streak)}</div>`:''}${(t.franchise&&t.franchise.venue&&t.franchise.venue.fullName)?`<div><span>Home</span>${esc(t.franchise.venue.fullName)}</div>`:''}${form.length?`<div><span>Last ${form.length}</span><span class="form">${form.map(f=>`<i class="${f}">${f==='D'?'T':f}</i>`).join('')}</span></div>`:''}</div></div>
   <section class="two"><div><div class="sh"><h2>Coming up</h2><span class="tag">US Central</span></div><div class="panel list">${next.slice(0,6).map(er).join('')||'<div class="fx">No upcoming games listed.</div>'}</div></div><div><div class="sh"><h2>Results</h2></div><div class="panel list">${done.slice(-6).reverse().map(er).join('')||'<div class="fx">No results yet this season.</div>'}</div></div></section>`}
  else if(UT.tab==='roster'){const R=want(sp,`teams/${id}/roster`,60*6e4);
-  if(!R)body=`<div class="empty">${FAIL[sp+'|teams/'+id+'/roster']?'The roster couldn\'t be reached just now.':'Loading roster…'}</div>`;
+  if(!R)body=`<div class="empty">${FAIL[sp+'|teams/'+id+'/roster']?'ESPN\'s roster for this team couldn\'t be reached'+whyFail(sp+'|teams/'+id+'/roster')+'. Try again in a minute.':'Loading roster…'}</div>`;
   else{const G=rosterGroups(R),co=(R.coach||[])[0];const has=k=>G.some(g=>g.L.some(p=>p[k]!=null&&p[k]!==''));
    const cols=[['Pos',p=>(p.position||{}).abbreviation||''],has('age')&&['Age',p=>p.age??''],has('displayHeight')&&['Ht',p=>p.displayHeight||''],has('displayWeight')&&['Wt',p=>p.displayWeight||''],US[sp].kind!=='hockey'&&(has('experience'))&&['Exp',p=>p.experience&&p.experience.years!=null?(p.experience.years||'R'):''],has('college')&&['College',p=>(p.college||{}).name||''],US[sp].kind==='hockey'&&has('birthPlace')&&['From',p=>(p.birthPlace||{}).country||'']].filter(Boolean);
    body=`${co?`<p class="fine" style="margin-top:0">Head coach: <b style="color:var(--ink)">${esc([co.firstName,co.lastName].filter(Boolean).join(' '))}</b></p>`:''}${G.map(g=>`${g.name?`<div class="rsub" style="padding:10px 0 4px">${esc(g.name)}</div>`:''}<div style="overflow-x:auto"><table class="ust ubt"><thead><tr><th>#</th><th style="text-align:left">Player</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>Status</th></tr></thead><tbody>${g.L.slice().sort((a,b)=>{const x=parseInt(a.jersey),y=parseInt(b.jersey);return (isNaN(x)?999:x)-(isNaN(y)?999:y)}).map(p=>{const inj=(p.injuries||[])[0];return `<tr><td>${esc(p.jersey||'')}</td><td style="text-align:left"><b>${esc(p.displayName||p.fullName||'')}</b></td>${cols.map(c=>`<td>${esc(c[1](p))}</td>`).join('')}<td>${inj?`<span class="rt cold">${esc(inj.status||'Injured')}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`).join('')}`}}
  else if(UT.tab==='stats'){const X=want(sp,`teams/${id}/statistics`,60*6e4);
   const C=X&&(((X.results||{}).stats||{}).categories||[]);
-  body=!X?`<div class="empty">${FAIL[sp+'|teams/'+id+'/statistics']?'Team stats couldn\'t be reached just now.':'Loading team stats…'}</div>`:C&&C.length?`<div class="tsg">${C.map(c=>`<div class="panel rp" style="--lc:#${tk.color}"><div class="rh"><b>${esc(c.displayName||c.name)}</b></div>${(c.stats||[]).filter(x=>x.displayValue!=null&&x.displayValue!=='').slice(0,14).map(x=>`<div class="rr"><span class="tc"><span>${esc(x.displayName||x.name)}</span></span><b>${esc(x.displayValue)}${x.rankDisplayValue?` <small class="rk">${esc(x.rankDisplayValue)}</small>`:''}</b></div>`).join('')}</div>`).join('')}</div>`:'<div class="empty">No team stats posted yet this season.</div>';}
- else if(UT.tab==='schedule'){body=EV.length?`<div class="panel list">${EV.map(er).join('')}</div>`:'<div class="empty">No games on the schedule yet.</div>';}
+  body=!X?`<div class="empty">${FAIL[sp+'|teams/'+id+'/statistics']?'ESPN\'s team stats couldn\'t be reached'+whyFail(sp+'|teams/'+id+'/statistics')+'.':'Loading team stats…'}</div>`:C&&C.length?`<div class="tsg">${C.map(c=>`<div class="panel rp" style="--lc:#${tk.color}"><div class="rh"><b>${esc(c.displayName||c.name)}</b></div>${(c.stats||[]).filter(x=>x.displayValue!=null&&x.displayValue!=='').slice(0,14).map(x=>`<div class="rr"><span class="tc"><span>${esc(x.displayName||x.name)}</span></span><b>${esc(x.displayValue)}${x.rankDisplayValue?` <small class="rk">${esc(x.rankDisplayValue)}</small>`:''}</b></div>`).join('')}</div>`).join('')}</div>`:'<div class="empty">No team stats posted yet this season.</div>';}
+ else if(UT.tab==='schedule'){body=EV.length?`${S0?'':'<p class="fine" style="margin-top:0">Showing about two months either side of today.</p>'}<div class="panel list">${EV.map(er).join('')}</div>`:!S?'<div class="empty">Loading schedule…</div>':'<div class="empty">No games on the schedule yet.</div>';}
  else if(UT.tab==='injuries'){const j=want(sp,'injuries',30*6e4);const L=j?((j.injuries||[]).find(x=>x.id===t.id)||{}).injuries||[]:null;
   body=!j?'<div class="empty">Loading injuries…</div>':L.length?`<div class="panel list">${L.map(x=>{const a=x.athlete||{},d=x.details||{};return `<div class="fx" style="grid-template-columns:minmax(0,1fr) auto"><div class="m">${esc(a.displayName||'')} <small style="display:inline">${esc((a.position||{}).abbreviation||'')}</small><small>${esc([d.type,d.detail,d.side].filter(Boolean).join(' · '))}${d.returnDate?' · back around '+esc(fmtDay(d.returnDate)):''}${x.shortComment?' · '+esc(x.shortComment):''}</small></div><div class="r"><span class="rt ${/out/i.test(x.status)?'cold':''}">${esc(x.status||'')}</span></div></div>`}).join('')}</div>`:'<div class="empty">No injuries listed.</div>';}
  else{const n=want(sp,`news?team=${id}&limit=20`,15*6e4);body=!n?'<div class="empty">Loading news…</div>':(n.articles||[]).length?`<div class="news">${(n.articles||[]).map((a,i)=>`<a class="panel nw ${i===0?'big':''}" style="--nc:#${tk.color}" href="${esc(((a.links||{}).web||{}).href||'#')}" target="_blank" rel="noopener"><h3>${esc(a.headline)}</h3><p>${esc(a.description||'')}</p><div class="src"><span>ESPN</span><span>${a.published?fmtDay(a.published):''}</span></div></a>`).join('')}</div>`:'<div class="empty">No recent stories.</div>';}
@@ -1774,7 +1784,7 @@ function usTeam(sp,id){
 /* soccer: a page for any club, with squad and player stats from ESPN plus results and fixtures from the site */
 const SOC_ESPN={pl:'eng.1',ll:'esp.1',bl:'ger.1',sa:'ita.1',l1:'fra.1',ucl:'uefa.champions'};
 function wantS(path,ttl){const key='soccer|'+path,c=ESC[key];ttl=ttl||6e4;if(c&&Date.now()-c.t<ttl)return c.j;
- if(!PEND.has(key)&&!(FAIL[key]&&Date.now()-FAIL[key]<3e4)){PEND.add(key);fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+path,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{ESC[key]={t:Date.now(),j};delete FAIL[key]}).catch(()=>{FAIL[key]=Date.now()}).finally(()=>{PEND.delete(key);if((location.hash||'').startsWith('#club/')){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view input,#view select')))keep()}})}
+ if(!PEND.has(key)&&!(FAIL[key]&&Date.now()-FAIL[key]<3e4)){PEND.add(key);const u='https://site.api.espn.com/apis/site/v2/sports/soccer/'+path;getJSON([u,altUrl(u)]).then(j=>{ESC[key]={t:Date.now(),j};delete FAIL[key]}).catch(e=>{FAIL[key]=Date.now();FAILR[key]=e.message}).finally(()=>{PEND.delete(key);if((location.hash||'').startsWith('#club/')){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view input,#view select')))keep()}})}
  return c?c.j:null}
 const clubHref=(lg,n)=>{const m=clubOf(n);return m?'#'+m[0]:`#club/${lg||leagueOf(n)}/${encodeURIComponent(n)}`};
 let SC={tab:'overview',key:''};
