@@ -148,7 +148,7 @@ html[data-theme=light] .ucard.mine,html[data-theme=light] .fx.mine{background-co
 html[data-theme=light] body{background:radial-gradient(1100px 640px at 6% -10%,color-mix(in srgb,var(--t1,#c7f25a) 16%,transparent),transparent 62%),radial-gradient(900px 560px at 102% 8%,color-mix(in srgb,var(--t2,#c7f25a) 10%,transparent),transparent 62%),var(--bg);background-attachment:fixed}
 html[data-theme=light] .rp .rh{background:linear-gradient(100deg,color-mix(in srgb,var(--lc,var(--acc)) 16%,transparent),transparent 80%)}
 html[data-theme=light] .ticker{background:linear-gradient(90deg,#5a8c0010,#ffffff,#5a8c0010)}
-.pkb .rch{align-items:center}.pksc .chip{display:inline-flex;align-items:center;gap:6px}.pksc svg{width:20px;height:20px}.pklb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.pklb li{display:grid;grid-template-columns:2em 34px minmax(0,1fr) repeat(3,minmax(54px,auto));gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel2)}.pklb li.me{background:color-mix(in srgb,var(--acc) 18%,var(--panel2));box-shadow:inset 3px 0 0 var(--acc)}
+.pkb .rch{align-items:center}.pksh{margin:18px 0 10px}.pksh h3{display:flex;align-items:center;gap:8px;font:800 24px "Big Shoulders Display",sans-serif}.pksh svg{width:26px;height:26px}.pksc .chip{display:inline-flex;align-items:center;gap:6px}.pksc svg{width:20px;height:20px}.pklb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.pklb li{display:grid;grid-template-columns:2em 34px minmax(0,1fr) repeat(3,minmax(54px,auto));gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel2)}.pklb li.me{background:color-mix(in srgb,var(--acc) 18%,var(--panel2));box-shadow:inset 3px 0 0 var(--acc)}
 .pkr{font:800 22px "Big Shoulders Display",sans-serif;color:var(--soft);text-align:center}.pkav{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font:800 13px Inter,sans-serif}.pklb b small{color:var(--soft);font-weight:500}
 .pkc{text-align:right}.pkc b{display:block;font:800 20px/1 "Big Shoulders Display",sans-serif}.pkc small{font-size:11px;color:var(--soft)}
 @media(max-width:600px){.pklb li{grid-template-columns:1.6em 30px minmax(0,1fr) auto auto}.pklb li .pkc:last-child{display:none}}
@@ -2162,12 +2162,14 @@ function pkBoard(sportsFilter){
  return Object.values(rows).filter(r=>r.g||r.open||r.u===(SBU&&SBU.id)).sort((a,b)=>b.c-a.c||(b.g?b.c/b.g:0)-(a.g?a.c/a.g:0)||a.name.localeCompare(b.name));
 }
 const initials=n=>String(n||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
-function pkEvents(sp){
- const d=PK.day||'';
- if(sp!=='soccer')return slate(sp,d||null);
- const lgs=PK.lg==='all'?Object.keys(SOC_ESPN):[PK.lg];let any=false,out=[];
- lgs.forEach(lg=>{const code=SOC_ESPN[lg],j=wantS(`${code}/scoreboard?dates=${(d||todayCT()).replace(/-/g,'')}`,d&&d>todayCT()?10*6e4:6e4);if(j){any=true;(j.events||[]).forEach(e=>{const ev=evParse(e,'soccer');ev.lg=lg;ev.code=code;out.push(ev)})}});
- return any?out.sort((a,b)=>a.ko<b.ko?-1:1):null;
+function pkEvents(gs){
+ const d=PK.day||todayCT();
+ const one=k=>{if(k==='soccer'){const lgs=PK.lg==='all'?Object.keys(SOC_ESPN):[PK.lg];let any=false,out=[];
+   lgs.forEach(lg=>{const code=SOC_ESPN[lg],j=wantS(`${code}/scoreboard?dates=${d.replace(/-/g,'')}`,d>todayCT()?10*6e4:6e4);if(j){any=true;(j.events||[]).forEach(e=>{const ev=evParse(e,'soccer');ev.lg=lg;ev.code=code;out.push(ev)})}});return any?out:null}
+  const L=d===todayCT()?(slate(k)||[]).filter(e=>localDay(e.ko)===d||e.state==='in'):null;if(L&&L.length)return L;return slate(k,d)};
+ const ks=gs==='all'?['soccer','nfl','nba','nhl','mlb','cfb','cbb']:[gs];
+ const R=ks.map(k=>[k,one(k)]);if(R.every(([,L])=>L===null))return null;
+ return R.filter(([,L])=>L&&L.length).map(([k,L])=>[k,L.slice().sort((a,b)=>a.ko<b.ko?-1:1)]);
 }
 function pickemPage(sp){
  if(!PK.at&&!PK.loading&&!PK.err)setTimeout(pkLoad,0);pkLoop();
@@ -2187,19 +2189,20 @@ function pickemPage(sp){
   ${!PK.at?'<div class="empty">Loading the leaderboard…</div>':B.length?`<ol class="pklb">${B.map((r,i)=>`<li class="${r.u===me?'me':''}"><span class="pkr">${i+1}</span><span class="pkav">${esc(initials(r.name))}</span><b>${esc(r.name)}${r.u===me?' <small>(you)</small>':''}</b><span class="pkc"><b>${r.c}</b><small>correct</small></span><span class="pkc"><b>${r.g?Math.round(r.c/r.g*100)+'%':'–'}</b><small>${r.g} graded</small></span><span class="pkc"><b>${r.open}</b><small>open</small></span></li>`).join('')}</ol>`:'<div class="empty">No picks yet. Make the first one below.</div>'}
   ${myRank?`<p class="fine" style="margin:8px 0 0">You're <b style="color:var(--ink)">${ord(myRank)}</b> of ${B.length}.</p>`:''}</div>`;
  // day + league chips
- const t=todayCT(),days=[...Array(7)].map((_,i)=>addDay(t,i));
- const chips=`<div class="chips">${(US[sp]&&(sp==='nfl'||sp==='cfb')?[['','This week']]:[]).concat(days.map((d,i)=>[i===0&&!(US[sp]&&(sp==='nfl'||sp==='cfb'))?'':d,i===0?'Today':i===1?'Tomorrow':new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})])).map(([v,l])=>`<button class="chip ${PK.day===v?'on':''}" data-pkd="${v}">${l}</button>`).join('')}</div>${soc?`<div class="chips">${[['all','All'],...LGL()].map(([k,v])=>`<button class="chip ${PK.lg===k?'on':''}" data-pkl="${k}">${v}</button>`).join('')}</div>`:''}`;
- const E=pkEvents(sp);
- const card=ev=>{const s=soc?ev.code:sp,id=String(ev.id),mp=pickOf(s,id),started=ev.state!=='pre'||parse(ev.ko).getTime()<=Date.now(),res=PK.results[pkKey(s,id)];
+ const t=todayCT(),days=[...Array(7)].map((_,i)=>addDay(t,i));if(!PK.gs)PK.gs='all';
+ const chips=`<div class="chips pksc">${['all','soccer','nfl','nba','nhl','mlb','cfb','cbb'].map(k=>`<button class="chip ${PK.gs===k?'on':''}" data-pkg="${k}">${k==='all'?'':spIcon(k)}${esc(k==='all'?'All sports':k==='soccer'?'Soccer':US[k].short)}</button>`).join('')}</div><div class="chips">${days.map((d,i)=>[i===0?'':d,i===0?'Today':i===1?'Tomorrow':new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})]).map(([v,l])=>`<button class="chip ${PK.day===v?'on':''}" data-pkd="${v}">${l}</button>`).join('')}</div>${PK.gs==='soccer'?`<div class="chips">${[['all','All'],...LGL()].map(([k,v])=>`<button class="chip ${PK.lg===k?'on':''}" data-pkl="${k}">${v}</button>`).join('')}</div>`:''}`;
+ const E=pkEvents(PK.gs);
+ const card=ev=>{const esp=ev.sp,soc=esp==='soccer',sp=esp;SPX=soc?null:esp;try{return card_(ev,soc,sp)}finally{SPX=null}};
+ const card_=(ev,soc,sp)=>{const s=soc?ev.code:sp,id=String(ev.id),mp=pickOf(s,id),started=ev.state!=='pre'||parse(ev.ko).getTime()<=Date.now(),res=PK.results[pkKey(s,id)];
   const all=PK.picks.filter(p=>p.sport===s&&p.event_id===id),who=side=>all.filter(p=>p.pick===side).map(p=>PK.profiles[p.user_id]||'Player');
   const nmA=soc?socName(ev.lg,ev.away.name):ev.away.name,nmH=soc?socName(ev.lg,ev.home.name):ev.home.name,bA=soc?badge(nmA,26):usBadge(ev.away,26),bH=soc?badge(nmH,26):usBadge(ev.home,26);
   const opt=(side,label,b)=>{const W=who(side),on=mp&&mp.pick===side,won=res&&res.winner===side;return `<button class="pko ${on?'on':''} ${res?(won?'won':'lost'):''}" data-pkx="${esc(JSON.stringify({s,id,side,ko:ev.ko,h:nmH,a:nmA}))}" ${started?'disabled':''} aria-pressed="${!!on}">${b||''}<span class="pkl">${esc(label)}</span><span class="pkw" title="${esc(W.join(', '))}">${W.length?`${W.slice(0,3).map(n=>`<i>${esc(initials(n))}</i>`).join('')}${W.length>3?`<em>+${W.length-3}</em>`:''}`:''}</span></button>`};
   const status=ev.state==='in'?`<span class="lv">${esc(ev.detail||'Live')}</span>`:ev.state==='post'?`<span class="ftg">Final ${esc(ev.away.score)}–${esc(ev.home.score)}</span>`:`${fmtDay(ev.ko)} · ${fmtTime(ev.ko)} CT`;
   const verdict=mp&&res?`<span class="rt ${res.winner===mp.pick?'hot':'cold'}">${res.winner===mp.pick?'Correct':'Missed'}</span>`:mp&&started?'<span class="rt">Locked in</span>':started&&!mp?'<span class="rt">No pick</span>':'';
   return `<div class="panel pkg ${mp?'picked':''}"><div class="pkh"><span>${soc?`<b class="pklg">${pkLabel(s)}</b> `:''}${status}</span>${verdict}<a href="${soc?matchHref(ev.lg,nmH,nmA,localDay(ev.ko)):`#s/${sp}/game/${id}`}" class="pkgl">Game</a></div><div class="pkos ${soc?'three':''}">${opt('away',soc?nmA:(ev.away.short||ev.away.name),bA)}${soc?opt('draw','Draw',''):''}${opt('home',soc?nmH:(ev.home.short||ev.home.name),bH)}</div></div>`};
- const list=!E?`<div class="panel empty">Loading games…</div>`:E.length?`<div class="pkgrid">${E.map(card).join('')}</div>`:'<div class="panel empty">No games on this day.</div>';
+ const list=!E?`<div class="panel empty">Loading games…</div>`:E.length?E.map(([k,L])=>`${E.length>1||PK.gs==='all'?`<div class="sh pksh"><h3>${spIcon(k)} ${esc(k==='soccer'?'Soccer':US[k].name)}</h3><span class="tag">${L.length} ${L.length===1?'game':'games'}</span></div>`:''}<div class="pkgrid">${L.map(card).join('')}</div>`).join(''):'<div class="panel empty">No games on this day for this filter.</div>';
  const myOpen=mine.filter(p=>!PK.results[pkKey(p.sport,p.event_id)]).length;
- return `<div class="wrap"><section>${head}${nameCard}${board}</section><section><div class="sh"><h2>Make your picks</h2><span class="tag">${myOpen} open ${myOpen===1?'pick':'picks'} · picks lock at kick-off · everyone can see them</span></div>${chips}${list}<p class="fine">Tap a team to pick it, tap again to clear it. ${soc?'In soccer you can also pick a draw. ':''}Initials show who else picked each side.</p></section></div>`;
+ return `<div class="wrap"><section>${head}${nameCard}${board}</section><section><div class="sh"><h2>Make your picks</h2><span class="tag">${myOpen} open ${myOpen===1?'pick':'picks'} · picks lock at kick-off · everyone can see them</span></div>${chips}${list}<p class="fine">Tap a team to pick it, tap again to clear it. In soccer you can also pick a draw. Initials show who else picked each side.</p></section></div>`;
 }
 async function pkToggle(o){
  if(!SB||!SBU)return;const me=SBU.id,ex=PK.picks.find(p=>p.user_id===me&&p.sport===o.s&&p.event_id===o.id);
@@ -2213,6 +2216,7 @@ async function pkToggle(o){
 }
 function pkBind(){
  view.querySelectorAll('[data-pkx]').forEach(b=>b.onclick=()=>pkToggle(JSON.parse(b.dataset.pkx)));
+ view.querySelectorAll('[data-pkg]').forEach(b=>b.onclick=()=>{PK.gs=b.dataset.pkg;keep()});
  view.querySelectorAll('[data-pkd]').forEach(b=>b.onclick=()=>{PK.day=b.dataset.pkd;keep()});
  view.querySelectorAll('[data-pkl]').forEach(b=>b.onclick=()=>{PK.lg=b.dataset.pkl;keep()});
  view.querySelectorAll('[data-pkp]').forEach(b=>b.onclick=()=>{PK.period=b.dataset.pkp;keep()});
