@@ -1055,7 +1055,7 @@ async function initSync(){
 window.addEventListener('storage',e=>{if(e.key===PAKEY&&!parlaysCol){parlays=loadParlays();if(onPage('bets'))keep()}if(e.key===PRKEY&&!propsCol){props=loadProps();if(onPage('bets'))keep()}if(e.key===PKEY&&!picksCol){picks=loadPicks();if(onPage('bets'))keep()}if(e.key===TKEY&&!prefsRef){const t=loadTeams();if(t){myTeams=t;rebuild();keep()}}});
 
 /* ---------- accounts: optional sign-in (Supabase) so picks and teams follow you to any device ---------- */
-var SB=null,SBU=null,cloudState='idle',cloudApplying=false,cloudTimer=null,cloudBusy=false,siStep='email',siEmail='',siMsg='',siErr='',siOpen=false;
+var SB=null,SBU=null,cloudState='idle',cloudApplying=false,cloudTimer=null,cloudBusy=false,siStep='signin',siEmail='',siMsg='',siErr='',siOpen=false;
 var CFG=window.MHQ_CONFIG||{},CLOUD_ON=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 const CDIRTY='mhq-cloud-dirty',cSeen=u=>'mhq-cloud-seen-'+u;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -1101,50 +1101,60 @@ function renderAcct(){
 }
 async function onSession(session,first){
  const u=session&&session.user||null,was=SBU&&SBU.id;SBU=u?{id:u.id,email:u.email}:null;renderAcct();
- if(SBU&&SBU.id!==was){cloudState='loading';renderSync();try{await cloudPull(true)}catch(e){cloudState='error'}renderSync();if(siOpen){siStep='done';siErr='';renderSignIn()}}
+ if(SBU&&SBU.id!==was){cloudState='loading';renderSync();if(siOpen&&siStep!=='newpw'){siStep='done';siErr='';renderSignIn()}try{await cloudPull(true)}catch(e){cloudState='error'}renderSync();renderSignIn()}
  if(!SBU){cloudState='idle';renderSync()}
 }
 async function initCloud(){
  renderAcct();if(!CLOUD_ON)return;
  try{await loadSB()}catch(e){return}
  SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
- SB.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onSession(session),0)});
+ SB.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){siStep='newpw';siOpen=true;siErr='';setTimeout(renderSignIn,0)}setTimeout(()=>onSession(session),0)});
  const {data}=await SB.auth.getSession();await onSession(data.session,true);
  if(/[?&]code=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull().catch(()=>{})});
  setInterval(()=>{if(document.visibilityState==='visible')cloudPull().catch(()=>{})},90000);
  window.addEventListener('online',()=>{if(lsGet(CDIRTY)==='1')cloudPush()});
 }
-function openSignIn(){siOpen=true;siErr='';siMsg='';if(SBU)siStep='done';else if(siStep==='done')siStep='email';renderSignIn();setTimeout(()=>{const i=document.querySelector('#si input');if(i)i.focus()},30)}
+function openSignIn(){siOpen=true;siErr='';siMsg='';if(SBU)siStep='done';else if(siStep==='done'||siStep==='newpw')siStep='signin';renderSignIn();setTimeout(()=>{const i=document.querySelector('#si input');if(i)i.focus()},30)}
 function closeSignIn(){siOpen=false;const el=document.getElementById('si');if(el)el.remove();const b=document.getElementById('acct');if(b)b.focus()}
 function renderSignIn(){
  if(!siOpen)return;
  let el=document.getElementById('si');if(!el){el=document.createElement('div');el.id='si';el.className='tpo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sign in');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)closeSignIn()})}
  const err=siErr?`<p class="sie" role="alert">${esc(siErr)}</p>`:'',msg=siMsg?`<p class="sio">${esc(siMsg)}</p>`:'';
  let body;
+ const pw=(id,ac)=>`<label for="${id}">Password</label><input class="sel" id="${id}" type="password" autocomplete="${ac}" minlength="6" required>`;
  if(siStep==='done'&&SBU)body=`<p class="sim">Signed in as <b>${esc(SBU.email)}</b>. Your teams, score picks, props and parlays are saved to your account, so they show up on any phone or computer where you sign in.</p>
   <p class="sim"><span class="synclbl" data-s="${syncState}">${syncText()}</span></p>${msg}${err}
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="sinow">Sync now</button><button class="chip" id="siout">Sign out</button></div>
   <p class="sim" style="font-size:13px">Signing out keeps a copy on this device. Anything you change after that stays here until you sign in again.</p>`;
- else if(siStep==='code')body=`<p class="sim">We emailed a sign-in code to <b>${esc(siEmail)}</b>. Type it here, or tap the link in the email on this device.</p>
-  <form class="sif" id="sicf"><label for="sic">Code from the email</label><input class="sel code" id="sic" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
-  ${err}${msg}<button class="chip on" type="submit">Sign in</button></form>
-  <div style="display:flex;gap:16px;flex-wrap:wrap"><button class="lnk" id="siagain">Send a new code</button><button class="lnk" id="siback">Use a different email</button></div>`;
- else body=`<p class="sim">Sign in with your email to keep your teams, picks, props and parlays on every device. No password: we send you a code.</p>
-  <form class="sif" id="sief"><label for="sie">Email</label><input class="sel" id="sie" type="email" autocomplete="email" required value="${esc(siEmail)}">
-  ${err}<button class="chip on" type="submit">Email me a code</button></form>`;
- el.innerHTML=`<div class="panel tpp sip"><div class="tph"><div><h2>${SBU?'Your account':'Sign in'}</h2></div><button class="pkc" id="six" aria-label="Close">Close</button></div>${body}</div>`;
+ else if(siStep==='newpw')body=`<p class="sim">Choose a new password for <b>${esc(SBU?SBU.email:siEmail)}</b>.</p>
+  <form class="sif" id="sinp">${pw('sip1','new-password')}${err}<button class="chip on" type="submit">Save new password</button></form>`;
+ else if(siStep==='forgot')body=`<p class="sim">Enter your email and we'll send a link to set a new password. Open it on this device.</p>
+  <form class="sif" id="sifg"><label for="sie">Email</label><input class="sel" id="sie" type="email" autocomplete="email" required value="${esc(siEmail)}">${err}${msg}<button class="chip on" type="submit">Send reset link</button></form>
+  <button class="lnk" id="siback">Back to sign in</button>`;
+ else{const up=siStep==='signup';body=`<p class="sim">${up?'Make a free account so your teams, picks, props and parlays follow you to every device.':'Sign in to get your teams, picks, props and parlays on this device.'}</p>
+  <form class="sif" id="siaf"><label for="sie">Email</label><input class="sel" id="sie" type="email" autocomplete="email" required value="${esc(siEmail)}">
+  ${pw('sipw',up?'new-password':'current-password')}${up?'<span class="sim" style="font-size:13px">At least 6 characters.</span>':''}
+  ${err}${msg}<button class="chip on" type="submit">${up?'Create account':'Sign in'}</button></form>
+  <div style="display:flex;gap:16px;flex-wrap:wrap"><button class="lnk" id="siswap">${up?'Already have an account? Sign in':'New here? Create an account'}</button>${up?'':'<button class="lnk" id="siforgot">Forgot password?</button>'}</div>`}
+ el.innerHTML=`<div class="panel tpp sip"><div class="tph"><div><h2>${SBU&&siStep==='done'?'Your account':siStep==='signup'?'Create account':siStep==='newpw'?'New password':siStep==='forgot'?'Reset password':'Sign in'}</h2></div><button class="pkc" id="six" aria-label="Close">Close</button></div>${body}</div>`;
  el.querySelector('#six').onclick=closeSignIn;
- const send=async()=>{siErr='';siMsg='';const {error}=await SB.auth.signInWithOtp({email:siEmail,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
-  if(error){siErr=/rate|seconds/i.test(error.message)?'Too many emails just now. Wait a minute and try again.':error.message;renderSignIn();return}
-  siStep='code';siMsg='';renderSignIn();setTimeout(()=>{const i=document.getElementById('sic');if(i)i.focus()},30)};
- const ef=el.querySelector('#sief');if(ef)ef.onsubmit=async e=>{e.preventDefault();siEmail=el.querySelector('#sie').value.trim();const b=ef.querySelector('button');b.disabled=true;b.textContent='Sending…';await send()};
- const cf=el.querySelector('#sicf');if(cf)cf.onsubmit=async e=>{e.preventDefault();const token=el.querySelector('#sic').value.replace(/\D/g,'');const b=cf.querySelector('button');b.disabled=true;b.textContent='Checking…';
-  const {error}=await SB.auth.verifyOtp({email:siEmail,token,type:'email'});if(error){siErr='That code did not work. Check it, or send a new one.';renderSignIn();return}};
- const ag=el.querySelector('#siagain');if(ag)ag.onclick=async()=>{await send();siMsg='New code sent.';renderSignIn()};
- const bk=el.querySelector('#siback');if(bk)bk.onclick=()=>{siStep='email';siErr='';renderSignIn()};
+ const busy=(f,t)=>{const b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent=t};
+ const nice=m=>/invalid login/i.test(m)?'Wrong email or password.':/already registered|already exists/i.test(m)?'That email already has an account. Sign in instead.':/rate|seconds/i.test(m)?'Too many tries just now. Wait a minute and try again.':m;
+ const af=el.querySelector('#siaf');if(af)af.onsubmit=async e=>{e.preventDefault();siEmail=el.querySelector('#sie').value.trim();const password=el.querySelector('#sipw').value;siErr='';siMsg='';
+  if(siStep==='signup'){busy(af,'Creating…');const {data,error}=await SB.auth.signUp({email:siEmail,password,options:{emailRedirectTo:location.origin+location.pathname}});
+   if(error){siErr=nice(error.message);renderSignIn();return}
+   if(!data.session){siStep='signin';siMsg='Account made. Check your email to confirm it, then sign in here.';renderSignIn()}}
+  else{busy(af,'Signing in…');const {error}=await SB.auth.signInWithPassword({email:siEmail,password});if(error){siErr=nice(error.message);renderSignIn()}}};
+ const fg=el.querySelector('#sifg');if(fg)fg.onsubmit=async e=>{e.preventDefault();siEmail=el.querySelector('#sie').value.trim();busy(fg,'Sending…');siErr='';
+  const {error}=await SB.auth.resetPasswordForEmail(siEmail,{redirectTo:location.origin+location.pathname});if(error)siErr=nice(error.message);else siMsg='Sent. Check your email and open the link on this device.';renderSignIn()};
+ const np=el.querySelector('#sinp');if(np)np.onsubmit=async e=>{e.preventDefault();busy(np,'Saving…');const {error}=await SB.auth.updateUser({password:el.querySelector('#sip1').value});
+  if(error){siErr=nice(error.message);renderSignIn();return}siStep='done';siErr='';siMsg='Password updated.';renderSignIn()};
+ const sw=el.querySelector('#siswap');if(sw)sw.onclick=()=>{siStep=siStep==='signup'?'signin':'signup';siErr='';siMsg='';renderSignIn()};
+ const fo=el.querySelector('#siforgot');if(fo)fo.onclick=()=>{siEmail=el.querySelector('#sie').value.trim()||siEmail;siStep='forgot';siErr='';siMsg='';renderSignIn()};
+ const bk=el.querySelector('#siback');if(bk)bk.onclick=()=>{siStep='signin';siErr='';siMsg='';renderSignIn()};
  const sn=el.querySelector('#sinow');if(sn)sn.onclick=async()=>{sn.disabled=true;sn.textContent='Syncing…';try{if(lsGet(CDIRTY)==='1')await cloudPush();else await cloudPull()}catch(e){}siMsg=cloudState==='error'?'':'Up to date.';siErr=cloudState==='error'?'Could not reach your account. Your changes are safe here and will upload when you are back online.':'';renderSignIn()};
- const so=el.querySelector('#siout');if(so)so.onclick=async()=>{clearTimeout(cloudTimer);await SB.auth.signOut();SBU=null;siStep='email';siMsg='';renderAcct();renderSync();renderSignIn()};
+ const so=el.querySelector('#siout');if(so)so.onclick=async()=>{clearTimeout(cloudTimer);await SB.auth.signOut();SBU=null;siStep='signin';siMsg='';renderAcct();renderSync();renderSignIn()};
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&siOpen)closeSignIn()});
 
