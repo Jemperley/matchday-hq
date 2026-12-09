@@ -51,6 +51,18 @@ h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight
 .rs.me b{background:var(--acc);color:#0a0e13}
 @media(min-width:1600px){.hg{display:grid;grid-template-columns:260px minmax(0,1fr) 280px;gap:20px;align-items:start}.rail{display:block;position:sticky;top:122px;margin-top:20px;max-height:calc(100vh - 136px);overflow-y:auto;scrollbar-width:thin}}
 @media(min-width:1800px){.hg{grid-template-columns:290px minmax(0,1fr) 310px}}
+@media(min-width:1600px){.hg.nol{grid-template-columns:minmax(0,1fr) 300px}.hg.nor{grid-template-columns:280px minmax(0,1fr)}.hg.nol.nor{display:block}.wside{display:none!important}}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:start}.wgrid .rp{margin:0}
+.hmbar{display:flex;justify-content:flex-end;margin-top:16px}.hmbar .chip{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px}
+.hmbar+.hero{margin-top:10px}.hmbar+section{margin-top:10px}
+.wl{display:flex;flex-direction:column;gap:8px}
+.wi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.wi.off{opacity:.55}.wi b{display:block;font-size:15px}.wi small{color:var(--soft);font-size:13px;line-height:1.3;display:block}
+.wsw{position:relative;width:46px;height:28px;border-radius:99px;border:1px solid var(--line);background:var(--panel);cursor:pointer;flex:none}
+.wsw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--soft);transition:left .15s}
+.wsw[aria-checked=true]{background:var(--acc);border-color:var(--acc)}.wsw[aria-checked=true]::after{left:21px;background:#0a0e13}
+.wsw:focus-visible,.wmv button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wmv{display:flex;gap:4px}.wmv button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:16px}.wmv button:disabled{opacity:.3;cursor:default}
 .mainc{container-type:inline-size}
 .cc{container-type:inline-size}
 @container (max-width:380px){.clubs .cc .top{gap:8px}.clubs .cc h3{font-size:22px}.clubs .cc .pos{font-size:32px}.clubs .cc .top .badge{width:34px;height:37px}}
@@ -572,12 +584,40 @@ function railRight(){
  const mine=tickMine;
  const sc=Object.entries(groups).map(([g,name])=>{const items=D.ticker.filter(t=>t.comp===g);if(!items.length)return '';return `<div class="rsub">${name}</div>`+items.map(t=>`<div class="rs ${mine(t.home)||mine(t.away)?'me':''}"><span>${esc(t.home)}</span><b>${t.st==='KO'?fmtTime(t.ko):t.hs+'–'+t.as}</b><span>${esc(t.away)}</span></div>`).join('')}).join('');
  const gb=Object.entries(D.scorers).filter(([k,v])=>v.length).map(([k,v])=>`<div class="rsub">${esc(D.tables[k].name)}</div>`+v.slice(0,3).map(s=>`<div class="rr"><span class="tc">${badge(s[1],16)}<span>${esc(s[0])}</span></span><b>${s[2]}</b></div>`).join('')).join('');
- return `<div class="panel rp"><div class="rh"><b>Around the leagues</b></div>${sc}</div><div class="panel rp"><div class="rh"><b>Golden Boot race</b><a href="#standings">More</a></div>${gb}</div>`;
+ return {around:`<div class="panel rp"><div class="rh"><b>Around the leagues</b><a href="#scores">All scores</a></div>${sc}</div>`,goldenboot:`<div class="panel rp"><div class="rh"><b>Golden Boot race</b><a href="#standings">More</a></div>${gb}</div>`};
 }
+/* ---------- home widgets: each person picks which blocks show on Home and in what order ---------- */
+const WIDGETS=[['hero','Next match','Countdown, lineups and match centre for your next game'],['clubs','Your clubs','Position, form and next game for each of your teams'],['standings','Standings','Mini tables for your teams\' leagues'],['around','Around the leagues','This week\'s scores in every league'],['coming','Coming up','Your teams\' next games, with TV channels'],['results','Latest results','Your teams\' most recent scores'],['headlines','Headlines','Top stories from around the leagues'],['goldenboot','Golden Boot race','Top scorers in each league']];
+const WSIDE=new Set(['standings','around','goldenboot']),WHALF=new Set(['coming','results']),HKEY='mhq-home';
+function normHome(v){const ids=WIDGETS.map(w=>w[0]);const o=(v&&Array.isArray(v.o)?v.o:[]).filter(i=>ids.includes(i));ids.forEach(i=>{if(!o.includes(i))o.push(i)});return {o:[...new Set(o)],x:(v&&Array.isArray(v.x)?v.x:[]).filter(i=>ids.includes(i))}}
+function loadHome(){try{return normHome(JSON.parse(localStorage.getItem(HKEY)||'null'))}catch(e){return normHome(null)}}
+let HOME=loadHome(),wOpen=false;
+function saveHome(){try{localStorage.setItem(HKEY,JSON.stringify(HOME))}catch(e){}cloudDirty()}
+const wOn=i=>!HOME.x.includes(i);
+function openWidgets(){wOpen=true;renderWidgets();setTimeout(()=>{const b=document.querySelector('#wd .wsw');if(b)b.focus()},30)}
+function closeWidgets(){wOpen=false;const el=document.getElementById('wd');if(el)el.remove();const b=document.querySelector('[data-wcfg]');if(b)b.focus()}
+function renderWidgets(focusSel){
+ let el=document.getElementById('wd');if(!el){el=document.createElement('div');el.id='wd';el.className='tpo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Customize home');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)closeWidgets()})}
+ const W=Object.fromEntries(WIDGETS.map(w=>[w[0],w])),n=HOME.o.length;
+ el.innerHTML=`<div class="panel tpp" style="width:min(560px,100%)"><div class="tph"><div><h2>Customize home</h2><p>Turn blocks on or off and move them up or down. Changes save to your account.</p></div><button class="pkc" id="wdx" aria-label="Close">Done</button></div>
+ <div class="wl">${HOME.o.map((id,i)=>{const w=W[id],on=wOn(id);return `<div class="wi ${on?'':'off'}"><button class="wsw" role="switch" aria-checked="${on}" aria-label="Show ${esc(w[1])}" data-wt="${id}"></button><div><b>${esc(w[1])}</b><small>${esc(w[2])}${WSIDE.has(id)?' · in the side columns on very wide screens':''}</small></div><div class="wmv"><button data-wu="${id}" aria-label="Move ${esc(w[1])} up" ${i===0?'disabled':''}>↑</button><button data-wdn="${id}" aria-label="Move ${esc(w[1])} down" ${i===n-1?'disabled':''}>↓</button></div></div>`}).join('')}</div>
+ <div class="tpf"><span class="synclbl d" data-s="${syncState}">${syncText()}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="wdr">Reset to default</button><button class="chip on" id="wdd">Done</button></span></div></div>`;
+ const apply=f=>{saveHome();if(onPage('home')||!location.hash)keep();renderWidgets(f)};
+ el.querySelector('#wdx').onclick=closeWidgets;el.querySelector('#wdd').onclick=closeWidgets;
+ el.querySelector('#wdr').onclick=()=>{HOME=normHome(null);apply('#wdr')};
+ el.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{const id=b.dataset.wt;HOME.x=wOn(id)?[...HOME.x,id]:HOME.x.filter(x=>x!==id);apply(`[data-wt="${id}"]`)});
+ const mv=(id,d)=>{const i=HOME.o.indexOf(id),j=i+d;if(j<0||j>=HOME.o.length)return;const o=HOME.o.slice();[o[i],o[j]]=[o[j],o[i]];HOME.o=o;const sel=`[data-${d<0?'wu':'wdn'}="${id}"]`;apply(document.querySelector('#wd '+sel)&&((d<0&&j>0)||(d>0&&j<o.length-1))?sel:`[data-wt="${id}"]`)};
+ el.querySelectorAll('[data-wu]').forEach(b=>b.onclick=()=>mv(b.dataset.wu,-1));
+ el.querySelectorAll('[data-wdn]').forEach(b=>b.onclick=()=>mv(b.dataset.wdn,1));
+ if(focusSel){const f=el.querySelector(focusSel);if(f)f.focus()}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wOpen)closeWidgets()});
 function home(){
  const f=FEAT||{},hc=FEAT?side('home'):null,ac=FEAT?side('away'):null;
  const latest=Object.entries(C).flatMap(([k,c])=>c.results.filter(r=>isDate(r.date)).map(r=>({r,k}))).sort((a,b)=>parse(b.r.date)-parse(a.r.date)).slice(0,6);
- return `<div class="wrap wide"><div class="hg"><aside class="rail" aria-label="Standings">${railLeft()}</aside><div class="mainc">${FEAT?`<div class="hero">
+ const rr=railRight();
+ const W={
+  hero:()=>FEAT?`<div class="hero">
   <div class="panel mc"><div class="comp"><b>${f.status==='live'?'Live':f.status==='ft'?'Result':'Next up'}</b>${esc(f.comp)}</div>
    <div class="vs"><div>${badge(f.home,64,kitOf(hc))}<div class="tn">${esc(f.home)}</div></div>
     <div class="ko">${f.score?esc(f.score):fmtTime(f.ko)}<small>${f.score?'':fmtDay(f.ko)+' · CT'}</small></div>
@@ -586,17 +626,29 @@ function home(){
    <div class="tv">${tvIcon}<div><span>Watch in the US</span><br>${esc(f.tv||tvFor(f))}</div></div>
    <div class="facts">${f.facts.slice(0,2).map(x=>`<div><span>${esc(x[0])}</span>${esc(x[1])}</div>`).join('')}</div></div>
   <div class="panel centre"><div class="tabs" role="tablist">${[['lineups','Lineups'],['timeline','Timeline'],['stats','Stats'],['preview','Preview']].map(([k,v])=>`<button class="tab ${k===mcTab?'on':''}" role="tab" aria-selected="${k===mcTab}" data-mc="${k}">${v}</button>`).join('')}</div><div class="pane" id="pane">${centrePane()}</div></div>
- </div>`:`<div class="panel empty" style="margin-top:20px">No upcoming games for your teams in the next few weeks.</div>`}
- ${teamsChosen?'':`<div class="panel intro"><div><b>Make it yours.</b> You're following ${myTeams.map(n=>esc(short(n))).join(', ')}. Pick up to six teams from the Premier League, La Liga, Bundesliga, Serie A, Ligue 1 and the Champions League.</div><button class="chip on" data-pick="1">Pick your teams</button></div>`}
- <section><div class="sh"><h2>Your clubs</h2><button class="chip" data-pick="1">Edit teams</button></div><div class="clubs">${Object.entries(C).map(([k,c])=>{const p=posIn(c.league,c.tableName),u=posIn('ucl',c.uclName),nx=upcoming().find(x=>x.club===k||x.home===c.name||x.away===c.name);
+ </div>`:`<div class="panel empty" style="margin-top:20px">No upcoming games for your teams in the next few weeks.</div>`,
+  clubs:()=>`<section><div class="sh"><h2>Your clubs</h2><button class="chip" data-pick="1">Edit teams</button></div><div class="clubs">${Object.entries(C).map(([k,c])=>{const p=posIn(c.league,c.tableName),u=posIn('ucl',c.uclName),nx=upcoming().find(x=>x.club===k||x.home===c.name||x.away===c.name);
   return `<a class="cc" href="#${k}" style="--c:${c.c};--ct:${c.ct}"><div class="top">${badge(c.name,46)}<h3>${esc(c.generic?short(c.name):c.name)}</h3><div class="pos">${p?ord(p.pos):'–'}<small>${D.tables[c.league].name}</small></div></div>
   <div class="row"><span>${p?p.pts+' pts':''}${u?` · UCL ${ord(u.pos)}`:''}</span>${formChips(c.form)}</div>
   <div class="spark"><svg id="sp-${k}" aria-label="Points this season"></svg></div>
-  ${nx?`<div class="nx"><span>Next · ${fmtDay(nx.ko)}, ${fmtTime(nx.ko)} CT · ${esc(tvFor(nx))}</span>${esc(nx.home)} v ${esc(nx.away)}</div>`:''}</a>`}).join('')}</div></section>
- <section class="two"><div><div class="sh"><h2>Coming up</h2><span class="tag">US Central</span></div><div class="panel list">${upcoming().slice(0,7).map(x=>fxRow(x)).join('')}</div></div>
-  <div><div class="sh"><h2>Latest results</h2></div><div class="panel list">${latest.map(x=>resRow(x.r,x.k)).join('')}</div></div></section>
- <section><div class="sh"><h2>Headlines</h2><a href="#news">All news</a></div><div class="news">${newsCards(D.news.slice(0,5),true)}</div></section>
- </div><aside class="rail" aria-label="Scores and scorers">${railRight()}</aside></div></div>`;
+  ${nx?`<div class="nx"><span>Next · ${fmtDay(nx.ko)}, ${fmtTime(nx.ko)} CT · ${esc(tvFor(nx))}</span>${esc(nx.home)} v ${esc(nx.away)}</div>`:''}</a>`}).join('')}</div></section>`,
+  standings:()=>railLeft(),around:()=>rr.around,goldenboot:()=>rr.goldenboot,
+  coming:()=>`<div><div class="sh"><h2>Coming up</h2><span class="tag">US Central</span></div><div class="panel list">${upcoming().slice(0,7).map(x=>fxRow(x)).join('')}</div></div>`,
+  results:()=>`<div><div class="sh"><h2>Latest results</h2></div><div class="panel list">${latest.map(x=>resRow(x.r,x.k)).join('')}</div></div>`,
+  headlines:()=>`<section><div class="sh"><h2>Headlines</h2><a href="#news">All news</a></div><div class="news">${newsCards(D.news.slice(0,5),true)}</div></section>`
+ };
+ const on=HOME.o.filter(wOn),sides=on.filter(i=>WSIDE.has(i));
+ const left=sides.includes('standings')?['standings']:sides.slice(0,1),right=sides.filter(i=>!left.includes(i));
+ let main='',i=0;
+ while(i<on.length){const id=on[i];
+  if(WSIDE.has(id)){let g='';while(i<on.length&&WSIDE.has(on[i])){g+=W[on[i]]();i++}main+=`<section class="wgrid wside">${g}</section>`;continue}
+  if(WHALF.has(id)&&i+1<on.length&&WHALF.has(on[i+1])){main+=`<section class="two">${W[id]()}${W[on[i+1]]()}</section>`;i+=2;continue}
+  main+=WHALF.has(id)?`<section>${W[id]()}</section>`:W[id]();i++}
+ if(!on.length)main=`<div class="panel empty" style="margin-top:20px">Your home screen is empty. Tap <b>Customize home</b> to add blocks back.</div>`;
+ return `<div class="wrap wide"><div class="hg ${left.length?'':'nol'} ${right.length?'':'nor'}">${left.length?`<aside class="rail" aria-label="Side column">${left.map(x=>W[x]()).join('')}</aside>`:''}<div class="mainc"><div class="hmbar"><button class="chip" data-wcfg="1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>Customize home</button></div>
+ ${teamsChosen?'':`<div class="panel intro"><div><b>Make it yours.</b> You're following ${myTeams.map(n=>esc(short(n))).join(', ')}. Pick up to six teams from the Premier League, La Liga, Bundesliga, Serie A, Ligue 1 and the Champions League.</div><button class="chip on" data-pick="1">Pick your teams</button></div>`}
+ ${main}
+ </div>${right.length?`<aside class="rail" aria-label="Side column">${right.map(x=>W[x]()).join('')}</aside>`:''}</div></div>`;
 }
 function teamTabs(k,sub){return `<div class="wrap"><nav class="ttabs" aria-label="Club sections"><a href="#${k}" class="${sub!=='stats'?'on':''}">Overview</a><a href="#${k}-stats" class="${sub==='stats'?'on':''}">Stats</a></nav></div>`}
 function team(k,sub){
@@ -1065,7 +1117,7 @@ const CDIRTY='mhq-cloud-dirty',cSeen=u=>'mhq-cloud-seen-'+u;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function cloudDirty(){if(cloudApplying||!CLOUD_ON)return;lsSet(CDIRTY,'1');if(!SBU)return;cloudState='saving';renderSync();clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,1200)}
-function snapshot(){return {teams:myTeams.slice(),picks,props,parlays}}
+function snapshot(){return {teams:[...myTeams,{home:HOME}],picks,props,parlays}}
 async function cloudPush(){
  if(!SB||!SBU)return;if(cloudBusy){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,800);return}
  cloudBusy=true;const at=new Date().toISOString();
@@ -1076,6 +1128,7 @@ async function cloudPush(){
 function applyCloud(r){
  cloudApplying=true;
  try{
+  const hm=Array.isArray(r.teams)&&r.teams.find(x=>x&&typeof x==='object'&&x.home);if(hm){const h=normHome(hm.home);if(JSON.stringify(h)!==JSON.stringify(HOME)){HOME=h;saveHome()}}
   const t=Array.isArray(r.teams)?r.teams.filter(n=>ALLT.includes(n)).slice(0,MAXT):[];
   if(t.length&&t.join('|')!==myTeams.join('|')){myTeams=t;teamsChosen=true;saveTeamsLocal();rebuild()}
   picks=r.picks||{};savePicks(picks);props=r.props||{};saveProps();parlays=r.parlays||{};saveParlays();
@@ -1090,7 +1143,7 @@ async function cloudPull(first){
  if(!r){await cloudPush();return}
  if(first&&!seen){
   // first sign-in on this device: keep everything from both sides, the account wins where they overlap
-  const m={teams:(r.teams&&r.teams.length)?r.teams:myTeams,picks:{...picks,...(r.picks||{})},props:{...props,...(r.props||{})},parlays:{...parlays,...(r.parlays||{})}};
+  const m={teams:(r.teams&&r.teams.some(n=>typeof n==='string'))?r.teams:[...myTeams,{home:HOME}],picks:{...picks,...(r.picks||{})},props:{...props,...(r.props||{})},parlays:{...parlays,...(r.parlays||{})}};
   applyCloud(m);await cloudPush();return
  }
  if(dirty){await cloudPush();return}
@@ -1222,6 +1275,7 @@ function route(){
  if(C[h]&&sub==='stats'){mount('goals',svg=>drawGoals(svg,teamGames(C[h].league,C[h].tableName),C[h]))}
  if(C[h]&&sub!=='stats'){mount('season',svg=>drawSeason(svg,C[h],false));if(C[h].lineup)mount('tpitch',svg=>drawPitch(svg,[{side:'full',c:C[h].c,ring:C[h].ct==='#ffffff'?'#ffffffaa':C[h].ct,formation:C[h].lineup.formation,players:C[h].lineup.players}]))}
  view.querySelectorAll('[data-pick]').forEach(b=>b.onclick=openPicker);
+ view.querySelectorAll('[data-wcfg]').forEach(b=>b.onclick=openWidgets);
  renderSync();
  view.querySelectorAll('[data-goto]').forEach(a=>a.onclick=()=>{tabSel=a.dataset.goto});
  view.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tabSel=b.dataset.tab;route()});
