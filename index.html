@@ -27,8 +27,10 @@
 html,body{margin:0}
 html{background:var(--bg)}
 body{background:
- radial-gradient(1100px 620px at 8% -8%,color-mix(in srgb,var(--t1,#c7f25a) 24%,transparent),transparent 62%),
- radial-gradient(900px 520px at 100% 0%,#c7f25a17,transparent 60%),
+ radial-gradient(1100px 640px at 6% -10%,color-mix(in srgb,var(--t1,#c7f25a) 32%,transparent),transparent 62%),
+ radial-gradient(900px 560px at 102% 8%,color-mix(in srgb,var(--t2,#c7f25a) 20%,transparent),transparent 62%),
+ radial-gradient(1000px 600px at -5% 85%,color-mix(in srgb,var(--t3,#3d6bff) 16%,transparent),transparent 62%),
+ radial-gradient(700px 420px at 60% 40%,#c7f25a0c,transparent 70%),
  radial-gradient(1200px 700px at 50% 115%,#0f5a3640,transparent 65%),
  repeating-linear-gradient(90deg,#ffffff03 0 90px,transparent 90px 180px),
  var(--bg);background-attachment:fixed;min-height:100vh;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -38,7 +40,9 @@ h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .wide,header .wrap{max-width:1760px}
 .rail{display:none}
-.rp{padding:6px 0 8px;margin-bottom:16px;box-shadow:inset 0 2px 0 color-mix(in srgb,var(--acc) 60%,transparent),0 14px 34px -18px #000c}
+.rp{padding:6px 0 8px;margin-bottom:16px;overflow:hidden;box-shadow:inset 0 3px 0 var(--lc,var(--acc)),0 14px 34px -18px #000c}
+.rp .rh{margin-top:-6px;padding-top:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--lc,var(--acc)) 26%,transparent),transparent 80%)}
+.rsub[style]{display:flex;align-items:center;gap:6px}.rsub[style]::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lc);box-shadow:0 0 8px var(--lc)}
 .rh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .rh b{font:800 22px "Big Shoulders Display",sans-serif}
 .rh a{font-size:13px;color:var(--soft);white-space:nowrap}.rh{gap:10px}
@@ -106,7 +110,7 @@ section{margin-top:clamp(20px,2.6vw,32px)}
 .badge{flex:none;display:inline-block;vertical-align:middle}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;margin-top:20px}
-.mc{padding:22px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--hc,#1a2430) 26%,transparent),transparent 46%),linear-gradient(260deg,color-mix(in srgb,var(--ac,#1a2430) 20%,transparent),transparent 46%),linear-gradient(160deg,#1c2733,#10161d 65%);position:relative;overflow:hidden}
+.mc{padding:22px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--hc,#1a2430) 36%,transparent),transparent 46%),linear-gradient(260deg,color-mix(in srgb,var(--ac,#1a2430) 26%,transparent),transparent 46%),linear-gradient(160deg,#1c2733,#10161d 65%);position:relative;overflow:hidden}
 .mc::after{content:"";position:absolute;inset:-40% -30% auto auto;width:320px;height:320px;background:radial-gradient(circle,#ffffff1f,transparent 65%);pointer-events:none}
 .comp{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;color:var(--soft);font-size:14px;font-weight:600}
 .comp b{color:var(--acc)}
@@ -176,6 +180,7 @@ a.chip.tvb{flex:none;display:flex;align-items:center;gap:4px;min-height:36px;pad
 /* lists */
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .list{padding:4px 0}
+.fx.mine{background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 18%,transparent),transparent 60%);box-shadow:inset 3px 0 0 var(--rc)}
 .fx{display:grid;grid-template-columns:5.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
 .fx:first-child{border-top:0}
 .fx .d{font-size:13px;color:var(--soft);line-height:1.3}
@@ -193,7 +198,8 @@ a.chip.tvb{flex:none;display:flex;align-items:center;gap:4px;min-height:36px;pad
 .nw p{margin:0;color:var(--soft);font-size:15px}
 .nw .src{margin-top:auto;font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:8px;padding-top:6px}
 .nw.big{grid-column:span 2;background:radial-gradient(600px 260px at 0% 0%,#c7f25a1f,transparent 70%),linear-gradient(135deg,#1f2a37,#131b24)}
-.nw{transition:border-color .2s,transform .2s}.nw:hover{transform:translateY(-2px)}
+.nw{transition:border-color .2s,transform .2s;box-shadow:inset 0 3px 0 var(--nc,var(--line)),0 14px 34px -18px #000c;background:linear-gradient(180deg,color-mix(in srgb,var(--nc,#000) 14%,transparent),transparent 110px),var(--panel)}
+.nw.big{background:radial-gradient(600px 260px at 0% 0%,color-mix(in srgb,var(--nc,#c7f25a) 26%,transparent),transparent 70%),linear-gradient(135deg,#1f2a37,#131b24)!important}.nw:hover{transform:translateY(-2px)}
 .nw.big h3{font:800 clamp(26px,2.6vw,34px)/1.05 "Big Shoulders Display",sans-serif}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .chip{min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-weight:600;font-size:14px;cursor:pointer}
@@ -565,11 +571,12 @@ const kitOf=o=>({c:o.c,c2:o.c2,ct:o.ct,code:o.short||o.code,style:o.style});
 
 function teamCell(name,size){return `<span class="tm">${badge(name,size||18)}<span>${esc(name)}</span></span>`}
 function fxRow(f,showTv){
- return `<div class="fx"><div class="d"><b>${fmtDay(f.ko)}</b>${fmtTime(f.ko)}</div><div class="m">${teamCell(f.home)}${teamCell(f.away)}<small>${esc(f.comp)}${showTv!==false?' · '+tvLinks(tvFor(f)):''}</small>${f.meet?'<span class="meet">Two of your clubs meet</span>':''}</div><div></div></div>`;
+ const mc=clubOf(f.home)||clubOf(f.away);
+ return `<div class="fx ${mc?'mine':''}" ${mc?`style="--rc:${mc[1].c}"`:''}><div class="d"><b>${fmtDay(f.ko)}</b>${fmtTime(f.ko)}</div><div class="m">${teamCell(f.home)}${teamCell(f.away)}<small>${esc(f.comp)}${showTv!==false?' · '+tvLinks(tvFor(f)):''}</small>${f.meet?'<span class="meet">Two of your clubs meet</span>':''}</div><div></div></div>`;
 }
 function resRow(r,key){
  const c=C[key];const isHome=r.home===c.name;const my=isHome?r.hs:r.as,op=isHome?r.as:r.hs;const res=my>op?'W':my<op?'L':'D';
- return `<div class="fx"><div class="d"><b>${fmtDay(r.date)}</b>${esc(r.comp)}</div><div class="m">${teamCell(r.home)}${teamCell(r.away)}${r.note?`<small>${esc(r.note)}</small>`:''}</div><div class="r"><span>${r.hs}–${r.as}</span><span class="form"><i class="${res}">${res}</i></span></div></div>`;
+ return `<div class="fx mine" style="--rc:${c.c}"><div class="d"><b>${fmtDay(r.date)}</b>${esc(r.comp)}</div><div class="m">${teamCell(r.home)}${teamCell(r.away)}${r.note?`<small>${esc(r.note)}</small>`:''}</div><div class="r"><span>${r.hs}–${r.as}</span><span class="form"><i class="${res}">${res}</i></span></div></div>`;
 }
 function tableRows(key,opts={}){
  const T=D.tables[key];
@@ -581,7 +588,7 @@ function tableRows(key,opts={}){
 }
 function posIn(key,name){const i=D.tables[key].rows.findIndex(r=>r[0]===name);return i<0?null:{pos:i+1,pts:D.tables[key].rows[i].at(-1)}}
 function newsCards(list,bigFirst){
- return list.map((n,i)=>`<a class="panel nw ${bigFirst&&i===0?'big':''}" href="${/^https:\/\//.test(n.url)?esc(n.url):'#news'}" target="_blank" rel="noopener"><div>${n.tags.map(t=>`<span class="tag">${esc(tagName[t]||t)}</span>`).join(' ')}</div><h3>${esc(n.title)}</h3><p>${esc(n.sum)}</p><div class="src"><span>${esc(n.src)}</span><span>${fmtDay(n.date)}</span></div></a>`).join('');
+ return list.map((n,i)=>{const ck=n.tags.find(t=>C[t]),lk=n.tags.find(t=>LGC[t]),nc=ck?C[ck].c:lk?LGC[lk]:'#c7f25a';return `<a class="panel nw ${bigFirst&&i===0?'big':''}" style="--nc:${nc}" href="${/^https:\/\//.test(n.url)?esc(n.url):'#news'}" target="_blank" rel="noopener"><div>${n.tags.map(t=>`<span class="tag">${esc(tagName[t]||t)}</span>`).join(' ')}</div><h3>${esc(n.title)}</h3><p>${esc(n.sum)}</p><div class="src"><span>${esc(n.src)}</span><span>${fmtDay(n.date)}</span></div></a>`}).join('');
 }
 const upcoming=()=>upcomingAll();
 
@@ -597,13 +604,13 @@ function centrePane(){
 function railLeft(){
  const mineL=Object.entries(D.tables).filter(([k,T])=>T.rows.some(r=>clubOf(r[0])));const useL=(mineL.length?mineL:Object.entries(D.tables).filter(([k])=>['pl','ll','ucl'].includes(k))).slice(0,4);
  return useL.map(([k,T])=>{const rows=T.rows.map((r,i)=>({r,i}));const show=rows.filter(({r,i})=>i<4||clubOf(r[0]));let last=-1;
-  return `<div class="panel rp"><div class="rh"><b>${esc(T.name)}</b><a href="#standings" data-goto="${k}">Table</a></div>${show.map(({r,i})=>{const gap=i-last>1&&last>=0;last=i;const m=clubOf(r[0]);return `${gap?'<div class="rgap">···</div>':''}<div class="rr ${m?'me':''}" ${m?`style="--c:${m[1].c}"`:''}><span class="rn">${i+1}</span><span class="tc">${badge(r[0],16)}<span>${esc(r[0])}</span></span><b>${r.at(-1)}</b></div>`}).join('')}</div>`}).join('');
+  return `<div class="panel rp" style="--lc:${LGC[k]||'#c7f25a'}"><div class="rh"><b>${esc(T.name)}</b><a href="#standings" data-goto="${k}">Table</a></div>${show.map(({r,i})=>{const gap=i-last>1&&last>=0;last=i;const m=clubOf(r[0]);return `${gap?'<div class="rgap">···</div>':''}<div class="rr ${m?'me':''}" ${m?`style="--c:${m[1].c}"`:''}><span class="rn">${i+1}</span><span class="tc">${badge(r[0],16)}<span>${esc(r[0])}</span></span><b>${r.at(-1)}</b></div>`}).join('')}</div>`}).join('');
 }
 function railRight(){
- const groups={UCL:'Champions League',PL:'Premier League',LL:'La Liga',BL:'Bundesliga',SA:'Serie A',L1:'Ligue 1'};
+ const groups={UCL:'Champions League',PL:'Premier League',LL:'La Liga',BL:'Bundesliga',SA:'Serie A',L1:'Ligue 1'},gk={UCL:'ucl',PL:'pl',LL:'ll',BL:'bl',SA:'sa',L1:'l1'};
  const mine=tickMine;
- const sc=Object.entries(groups).map(([g,name])=>{const items=D.ticker.filter(t=>t.comp===g);if(!items.length)return '';return `<div class="rsub">${name}</div>`+items.map(t=>`<div class="rs ${mine(t.home)||mine(t.away)?'me':''}"><span>${esc(t.home)}</span><b>${t.st==='KO'?fmtTime(t.ko):t.hs+'–'+t.as}</b><span>${esc(t.away)}</span></div>`).join('')}).join('');
- const gb=Object.entries(D.scorers).filter(([k,v])=>v.length).map(([k,v])=>`<div class="rsub">${esc(D.tables[k].name)}</div>`+v.slice(0,3).map(s=>`<div class="rr"><span class="tc">${badge(s[1],16)}<span>${esc(s[0])}</span></span><b>${s[2]}</b></div>`).join('')).join('');
+ const sc=Object.entries(groups).map(([g,name])=>{const items=D.ticker.filter(t=>t.comp===g);if(!items.length)return '';return `<div class="rsub" style="--lc:${LGC[gk[g]]}">${name}</div>`+items.map(t=>`<div class="rs ${mine(t.home)||mine(t.away)?'me':''}"><span>${esc(t.home)}</span><b>${t.st==='KO'?fmtTime(t.ko):t.hs+'–'+t.as}</b><span>${esc(t.away)}</span></div>`).join('')}).join('');
+ const gb=Object.entries(D.scorers).filter(([k,v])=>v.length).map(([k,v])=>`<div class="rsub" style="--lc:${LGC[k]||'#c7f25a'}">${esc(D.tables[k].name)}</div>`+v.slice(0,3).map(s=>`<div class="rr"><span class="tc">${badge(s[1],16)}<span>${esc(s[0])}</span></span><b>${s[2]}</b></div>`).join('')).join('');
  return {around:`<div class="panel rp"><div class="rh"><b>Around the leagues</b><a href="#scores">All</a></div>${sc}</div>`,goldenboot:`<div class="panel rp"><div class="rh"><b>Golden Boot race</b><a href="#standings">More</a></div>${gb}</div>`};
 }
 /* ---------- home widgets: each person picks which blocks show on Home and in what order ---------- */
@@ -704,6 +711,7 @@ function team(k,sub){
 /* ---------- shared match data ---------- */
 const LG={pl:'Premier League',ll:'La Liga',bl:'Bundesliga',sa:'Serie A',l1:'Ligue 1',ucl:'Champions League'};
 const LGS={pl:'PL',ll:'La Liga',bl:'Bundesliga',sa:'Serie A',l1:'Ligue 1',ucl:'UCL'};
+const LGC={pl:'#8b3dff',ll:'#ff5a3c',bl:'#e8112d',sa:'#2b7cff',l1:'#14c4b4',ucl:'#3d6bff'};
 const LGK=Object.keys(LG),LGL=()=>LGK.map(k=>[k,LG[k]]);
 const M=D.matches||{pl:[],ll:[],ucl:[]},SCH=D.schedule||{pl:[],ll:[],ucl:[]};
 const allRes=()=>Object.entries(M).flatMap(([lg,a])=>a.map(m=>({lg,date:m[0],home:m[1],away:m[2],hs:m[3],as:m[4]})));
@@ -1100,7 +1108,7 @@ function pickFeat(){
  return first?genFeat(first):null;
 }
 function rebuild(){
- try{document.documentElement.style.setProperty('--t1',(K[myTeams[0]]||['#c7f25a'])[0])}catch(e){}
+ try{const cs=myTeams.map(n=>(K[n]||[])[0]).filter(c=>c&&lum(c)<.92);['--t1','--t2','--t3'].forEach((v,i)=>document.documentElement.style.setProperty(v,cs[i]||cs[0]||'#c7f25a'))}catch(e){}
  C={};myTeams.forEach(n=>{const ck=Object.keys(CUR).find(k=>CUR[k].tableName===n);if(ck)C[ck]=CUR[ck];else C[slug(n)]=genClub(n)});
  pages=[["home","Home"],...Object.entries(C).map(([k,c])=>[k,navLabel(k,c)]),["scores","Scores"],["standings","Standings"],["bets","Bet Center"],["news","News"]];
  FEAT=pickFeat();renderTicker();
