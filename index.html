@@ -1623,8 +1623,15 @@ function usWatch(sp){
 /* postseason: bowls and the CFP bracket for college football, playoffs for the pro leagues, March Madness for college basketball */
 const POSTN={cfb:'Bowls & CFP',cbb:'March Madness',nfl:'Playoffs',nba:'Playoffs',nhl:'Playoffs',mlb:'Postseason'};
 const postPath=sp=>`scoreboard?seasontype=3${US[sp].groups?'&groups='+US[sp].groups:''}&limit=400`;
-function postEvents(sp,fetch_){const j=fetch_===false?(ESC[sp+'|'+postPath(sp)]||{}).j:want(sp,postPath(sp),liveAny(sp)?3e4:10*6e4);if(!j)return null;
- const sy=(j.season||{}).type;const L=(j.events||[]).map(e=>evParse(e,sp));return sy===3?L:[]}
+function postEvents(sp){
+ // ESPN splits the postseason into weeks (bowls in week 1, playoff rounds later, CFP under week 999), so load the default view plus each week and merge
+ const ttl=liveAny(sp)?3e4:10*6e4,g=US[sp].groups?'&groups='+US[sp].groups:'';
+ const paths=[postPath(sp),...(sp==='cfb'?[1,2,3,999]:sp==='nfl'?[1,2,3,4,5]:[]).map(w=>`scoreboard?seasontype=3&week=${w}${g}&limit=400`)];
+ const J=paths.map(p=>want(sp,p,ttl));if(!J[0]&&!J.some(Boolean))return FAIL[sp+'|'+postPath(sp)]?null:null;
+ const seen=new Set(),L=[];
+ J.forEach(j=>{if(!j)return;const st=(j.season||{}).type;(j.events||[]).forEach(e=>{if(seen.has(e.id))return;const post=st===3||((e.season||{}).type===3)||/post/i.test((e.season||{}).slug||'');if(!post)return;seen.add(e.id);L.push(evParse(e,sp))})});
+ return L.sort((a,b)=>a.ko<b.ko?-1:1);
+}
 const CFPR=[['R1',/first round/i,'First round'],['QF',/quarterfinal/i,'Quarterfinals'],['SF',/semifinal/i,'Semifinals'],['F',/national championship|championship game/i,'National Championship']];
 function cfpRound(ev){if(!/playoff|cfp|national championship/i.test(ev.note))return null;const r=CFPR.find(x=>x[1].test(ev.note));return r?r[0]:'R1'}
 const bowlName=ev=>(ev.note||'').replace(/^College Football Playoff\s*/i,'CFP ').replace(/\s*Game$/i,'').replace(/presented by.*$/i,'').trim();
