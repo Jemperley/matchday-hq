@@ -35,7 +35,7 @@ h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight
 .rp{padding:6px 0 8px;margin-bottom:16px}
 .rh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .rh b{font:800 22px "Big Shoulders Display",sans-serif}
-.rh a{font-size:13px;color:var(--soft)}
+.rh a{font-size:13px;color:var(--soft);white-space:nowrap}.rh{gap:10px}
 .rr{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 16px;font-size:14px;position:relative}
 .rr .tc{display:flex;align-items:center;gap:8px}.rr .tc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rr b{font-variant-numeric:tabular-nums}
@@ -49,9 +49,10 @@ h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight
 .rs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs span:last-child{text-align:left}.rs span:first-child{text-align:right}
 .rs b{font-variant-numeric:tabular-nums;background:var(--panel2);border-radius:5px;padding:1px 7px;font-size:13px;white-space:nowrap}
 .rs.me b{background:var(--acc);color:#0a0e13}
-@media(min-width:1600px){.hg{display:grid;grid-template-columns:260px minmax(0,1fr) 280px;gap:20px;align-items:start}.rail{display:block;position:sticky;top:122px;margin-top:20px;max-height:calc(100vh - 136px);overflow-y:auto;scrollbar-width:thin}}
+@media(min-width:1100px){.hg{display:grid;grid-template-columns:230px minmax(0,1fr) 250px;gap:16px;align-items:start}.rail{display:block;position:sticky;top:122px;margin-top:20px;max-height:calc(100vh - 136px);overflow-y:auto;scrollbar-width:thin}}
+@media(min-width:1400px){.hg{grid-template-columns:260px minmax(0,1fr) 280px;gap:20px}}
 @media(min-width:1800px){.hg{grid-template-columns:290px minmax(0,1fr) 310px}}
-@media(min-width:1600px){.hg.nol{grid-template-columns:minmax(0,1fr) 300px}.hg.nor{grid-template-columns:280px minmax(0,1fr)}.hg.nol.nor{display:block}.wside{display:none!important}}
+@media(min-width:1100px){.hg.nol{grid-template-columns:minmax(0,1fr) 300px}.hg.nor{grid-template-columns:280px minmax(0,1fr)}.hg.nol.nor{display:block}.wside{display:none!important}}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:start}.wgrid .rp{margin:0}
 .hmbar{display:flex;justify-content:flex-end;margin-top:16px}.hmbar .chip{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px}
 .hmbar+.hero{margin-top:10px}.hmbar+section{margin-top:10px}
@@ -67,7 +68,7 @@ h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight
 .cc{container-type:inline-size}
 @container (max-width:380px){.clubs .cc .top{gap:8px}.clubs .cc h3{font-size:22px}.clubs .cc .pos{font-size:32px}.clubs .cc .top .badge{width:34px;height:37px}}
 @container (max-width:1000px){.mainc .hero{grid-template-columns:minmax(0,1fr)}}
-@container (min-width:620px) and (max-width:1000px){.mainc .mc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 24px;align-items:center}.mainc .mc>.comp{grid-column:1/-1}.mainc .mc>.vs{grid-row:2/5}}
+@container (min-width:900px) and (max-width:1000px){.mainc .mc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 24px;align-items:center}.mainc .mc>.comp{grid-column:1/-1}.mainc .mc>.vs{grid-row:2/5}}
 header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:18px;min-height:60px;padding-block:6px}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;font:800 27px "Big Shoulders Display",sans-serif;white-space:nowrap}
@@ -115,7 +116,7 @@ section{margin-top:clamp(24px,3.5vw,44px)}
 .tv{display:flex;align-items:center;gap:10px;background:#0007;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
 .tv svg{width:22px;height:22px;flex:none}
 .tv span{color:var(--soft)}
-.tv>div{flex:1;min-width:0}a.tvl{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}a.tvl:hover{color:var(--acc)}
+.tv{flex-wrap:wrap}.tv>div{flex:1 1 180px;min-width:0}a.chip.tvb{margin-left:auto}a.tvl{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}a.tvl:hover{color:var(--acc)}
 a.chip.tvb{flex:none;display:flex;align-items:center;gap:4px;min-height:36px;padding:6px 12px;text-decoration:none;color:#0a0e13;background:var(--acc);border-color:var(--acc);white-space:nowrap}
 @media(max-width:420px){.tv{flex-wrap:wrap}a.chip.tvb{width:100%;justify-content:center}}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:14px}
@@ -586,14 +587,14 @@ function centrePane(){
 function railLeft(){
  const mineL=Object.entries(D.tables).filter(([k,T])=>T.rows.some(r=>clubOf(r[0])));const useL=(mineL.length?mineL:Object.entries(D.tables).filter(([k])=>['pl','ll','ucl'].includes(k))).slice(0,4);
  return useL.map(([k,T])=>{const rows=T.rows.map((r,i)=>({r,i}));const show=rows.filter(({r,i})=>i<4||clubOf(r[0]));let last=-1;
-  return `<div class="panel rp"><div class="rh"><b>${esc(T.name)}</b><a href="#standings" data-goto="${k}">Full standings</a></div>${show.map(({r,i})=>{const gap=i-last>1&&last>=0;last=i;const m=clubOf(r[0]);return `${gap?'<div class="rgap">···</div>':''}<div class="rr ${m?'me':''}" ${m?`style="--c:${m[1].c}"`:''}><span class="rn">${i+1}</span><span class="tc">${badge(r[0],16)}<span>${esc(r[0])}</span></span><b>${r.at(-1)}</b></div>`}).join('')}</div>`}).join('');
+  return `<div class="panel rp"><div class="rh"><b>${esc(T.name)}</b><a href="#standings" data-goto="${k}">Table</a></div>${show.map(({r,i})=>{const gap=i-last>1&&last>=0;last=i;const m=clubOf(r[0]);return `${gap?'<div class="rgap">···</div>':''}<div class="rr ${m?'me':''}" ${m?`style="--c:${m[1].c}"`:''}><span class="rn">${i+1}</span><span class="tc">${badge(r[0],16)}<span>${esc(r[0])}</span></span><b>${r.at(-1)}</b></div>`}).join('')}</div>`}).join('');
 }
 function railRight(){
  const groups={UCL:'Champions League',PL:'Premier League',LL:'La Liga',BL:'Bundesliga',SA:'Serie A',L1:'Ligue 1'};
  const mine=tickMine;
  const sc=Object.entries(groups).map(([g,name])=>{const items=D.ticker.filter(t=>t.comp===g);if(!items.length)return '';return `<div class="rsub">${name}</div>`+items.map(t=>`<div class="rs ${mine(t.home)||mine(t.away)?'me':''}"><span>${esc(t.home)}</span><b>${t.st==='KO'?fmtTime(t.ko):t.hs+'–'+t.as}</b><span>${esc(t.away)}</span></div>`).join('')}).join('');
  const gb=Object.entries(D.scorers).filter(([k,v])=>v.length).map(([k,v])=>`<div class="rsub">${esc(D.tables[k].name)}</div>`+v.slice(0,3).map(s=>`<div class="rr"><span class="tc">${badge(s[1],16)}<span>${esc(s[0])}</span></span><b>${s[2]}</b></div>`).join('')).join('');
- return {around:`<div class="panel rp"><div class="rh"><b>Around the leagues</b><a href="#scores">All scores</a></div>${sc}</div>`,goldenboot:`<div class="panel rp"><div class="rh"><b>Golden Boot race</b><a href="#standings">More</a></div>${gb}</div>`};
+ return {around:`<div class="panel rp"><div class="rh"><b>Around the leagues</b><a href="#scores">All</a></div>${sc}</div>`,goldenboot:`<div class="panel rp"><div class="rh"><b>Golden Boot race</b><a href="#standings">More</a></div>${gb}</div>`};
 }
 /* ---------- home widgets: each person picks which blocks show on Home and in what order ---------- */
 const WIDGETS=[['hero','Next match','Countdown, lineups and match centre for your next game'],['clubs','Your clubs','Position, form and next game for each of your teams'],['standings','Standings','Mini tables for your teams\' leagues'],['around','Around the leagues','This week\'s scores in every league'],['coming','Coming up','Your teams\' next games, with TV channels'],['results','Latest results','Your teams\' most recent scores'],['headlines','Headlines','Top stories from around the leagues'],['goldenboot','Golden Boot race','Top scorers in each league'],['record','My bet record','Your props, parlays, hit rate and units, plus what\'s still open'],['streaks','Hot streaks','Win runs, unbeaten runs, clean sheets and overs, your teams first']];
@@ -609,7 +610,7 @@ function renderWidgets(focusSel){
  let el=document.getElementById('wd');if(!el){el=document.createElement('div');el.id='wd';el.className='tpo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Customize home');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)closeWidgets()})}
  const W=Object.fromEntries(WIDGETS.map(w=>[w[0],w])),n=HOME.o.length;
  el.innerHTML=`<div class="panel tpp" style="width:min(560px,100%)"><div class="tph"><div><h2>Customize home</h2><p>Turn blocks on or off and move them up or down. Changes save to your account.</p></div><button class="pkc" id="wdx" aria-label="Close">Done</button></div>
- <div class="wl">${HOME.o.map((id,i)=>{const w=W[id],on=wOn(id);return `<div class="wi ${on?'':'off'}"><button class="wsw" role="switch" aria-checked="${on}" aria-label="Show ${esc(w[1])}" data-wt="${id}"></button><div><b>${esc(w[1])}</b><small>${esc(w[2])}${WSIDE.has(id)?' · in the side columns on very wide screens':''}</small></div><div class="wmv"><button data-wu="${id}" aria-label="Move ${esc(w[1])} up" ${i===0?'disabled':''}>↑</button><button data-wdn="${id}" aria-label="Move ${esc(w[1])} down" ${i===n-1?'disabled':''}>↓</button></div></div>`}).join('')}</div>
+ <div class="wl">${HOME.o.map((id,i)=>{const w=W[id],on=wOn(id);return `<div class="wi ${on?'':'off'}"><button class="wsw" role="switch" aria-checked="${on}" aria-label="Show ${esc(w[1])}" data-wt="${id}"></button><div><b>${esc(w[1])}</b><small>${esc(w[2])}${WSIDE.has(id)?' · in the side columns on computers':''}</small></div><div class="wmv"><button data-wu="${id}" aria-label="Move ${esc(w[1])} up" ${i===0?'disabled':''}>↑</button><button data-wdn="${id}" aria-label="Move ${esc(w[1])} down" ${i===n-1?'disabled':''}>↓</button></div></div>`}).join('')}</div>
  <div class="tpf"><span class="synclbl d" data-s="${syncState}">${syncText()}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="wdr">Reset to default</button><button class="chip on" id="wdd">Done</button></span></div></div>`;
  const apply=f=>{saveHome();if(onPage('home')||!location.hash)keep();renderWidgets(f)};
  el.querySelector('#wdx').onclick=closeWidgets;el.querySelector('#wdd').onclick=closeWidgets;
