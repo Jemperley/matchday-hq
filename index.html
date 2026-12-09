@@ -67,6 +67,7 @@ h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight
 .hmbar{display:flex;justify-content:flex-end;margin-top:16px}.hmbar .chip{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px}
 .hmbar+.hero{margin-top:10px}.hmbar+section{margin-top:10px}
 .yt{justify-self:start;width:fit-content;display:inline-block;vertical-align:middle;margin-left:6px;font:700 11px Inter,sans-serif;color:#0a0e13;background:var(--acc);border-radius:99px;padding:1px 7px}
+.wl[hidden]{display:none!important}.wbet{margin-bottom:4px;border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
 .wl{display:flex;flex-direction:column;gap:8px}
 .wi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .wi.off{opacity:.55}.wi b{display:block;font-size:15px}.wi small{color:var(--soft);font-size:13px;line-height:1.3;display:block}
@@ -691,7 +692,8 @@ function railRight(){
 /* ---------- home widgets: each person picks which blocks show on Home and in what order ---------- */
 const WIDGETS=[['hero','Next match','Countdown, lineups and match centre for your next game'],['clubs','Your clubs','Position, form and next game for each of your teams'],['standings','Standings','Mini tables for your teams\' leagues'],['around','Around the leagues','This week\'s scores in every league'],['coming','Coming up','Your teams\' next games, with TV channels'],['results','Latest results','Your teams\' most recent scores'],['headlines','Headlines','Top stories from around the leagues'],['goldenboot','Golden Boot race','Top scorers in each league'],['record','My bet record','Your props, parlays, hit rate and units, plus what\'s still open'],['streaks','Hot streaks','Win runs, unbeaten runs, clean sheets and overs, your teams first']];
 const WSIDE=new Set(['standings','around','goldenboot']),WHALF=new Set(['coming','results','streaks','record']),HKEY='mhq-home';
-function normHome(v){const ids=WIDGETS.map(w=>w[0]);const o=(v&&Array.isArray(v.o)?v.o:[]).filter(i=>ids.includes(i));ids.forEach(i=>{if(!o.includes(i))o.push(i)});return {o:[...new Set(o)],x:(v&&Array.isArray(v.x)?v.x:[]).filter(i=>ids.includes(i))}}
+function normHome(v){const ids=WIDGETS.map(w=>w[0]);const o=(v&&Array.isArray(v.o)?v.o:[]).filter(i=>ids.includes(i));ids.forEach(i=>{if(!o.includes(i))o.push(i)});return {o:[...new Set(o)],x:(v&&Array.isArray(v.x)?v.x:[]).filter(i=>ids.includes(i)),nb:!!(v&&v.nb)}}
+const betsOn=()=>!HOME.nb;
 function loadHome(){try{return normHome(JSON.parse(localStorage.getItem(HKEY)||'null'))}catch(e){return normHome(null)}}
 let HOME=loadHome(),wOpen=false;
 function saveHome(){try{localStorage.setItem(HKEY,JSON.stringify(HOME))}catch(e){}cloudDirty()}
@@ -701,12 +703,15 @@ function closeWidgets(){wOpen=false;const el=document.getElementById('wd');if(el
 function renderWidgets(focusSel){
  let el=document.getElementById('wd');if(!el){el=document.createElement('div');el.id='wd';el.className='tpo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Customize home');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)closeWidgets()})}
  const W=Object.fromEntries(WIDGETS.map(w=>[w[0],w])),n=HOME.o.length;
- el.innerHTML=`<div class="panel tpp" style="width:min(560px,100%)"><div class="tph"><div><h2>Customize home</h2><p>Turn blocks on or off and move them up or down. Changes save to your account.</p></div><button class="pkc" id="wdx" aria-label="Close">Done</button></div>
- <div class="wl">${HOME.o.map((id,i)=>{const w=W[id],on=wOn(id);return `<div class="wi ${on?'':'off'}"><button class="wsw" role="switch" aria-checked="${on}" aria-label="Show ${esc(w[1])}" data-wt="${id}"></button><div><b>${esc(w[1])}</b><small>${esc(w[2])}${WSIDE.has(id)?' · in the side columns on computers':''}</small></div><div class="wmv"><button data-wu="${id}" aria-label="Move ${esc(w[1])} up" ${i===0?'disabled':''}>↑</button><button data-wdn="${id}" aria-label="Move ${esc(w[1])} down" ${i===n-1?'disabled':''}>↓</button></div></div>`}).join('')}</div>
- <div class="tpf"><span class="synclbl d" data-s="${syncState}">${syncText()}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="wdr">Reset to default</button><button class="chip on" id="wdd">Done</button></span></div></div>`;
+ el.innerHTML=`<div class="panel tpp" style="width:min(560px,100%)"><div class="tph"><div><h2>${curSport()==='soccer'?'Customize home':'Settings'}</h2><p>${curSport()==='soccer'?'Turn blocks on or off and move them up or down. ':''}Changes save to your account.</p></div><button class="pkc" id="wdx" aria-label="Close">Done</button></div>
+ <div class="wi wbet ${betsOn()?'':'off'}"><button class="wsw" role="switch" aria-checked="${betsOn()}" aria-label="Show the Bet Center" data-wbet="1"></button><div><b>Bet Center</b><small>Odds, lines, props, picks and your betting record, in every sport. Turn off to hide all of it.</small></div><span></span></div>
+${curSport()!=='soccer'?'':`<div class="rsub" style="padding:6px 0 2px">Soccer home blocks</div>`}
+ <div class="wl" ${curSport()!=='soccer'?'hidden':''}>${HOME.o.filter(id=>betsOn()||id!=='record').map((id,i,arr)=>{const w=W[id],on=wOn(id);return `<div class="wi ${on?'':'off'}"><button class="wsw" role="switch" aria-checked="${on}" aria-label="Show ${esc(w[1])}" data-wt="${id}"></button><div><b>${esc(w[1])}</b><small>${esc(w[2])}${WSIDE.has(id)?' · in the side columns on computers':''}</small></div><div class="wmv"><button data-wu="${id}" aria-label="Move ${esc(w[1])} up" ${i===0?'disabled':''}>↑</button><button data-wdn="${id}" aria-label="Move ${esc(w[1])} down" ${i===arr.length-1?'disabled':''}>↓</button></div></div>`}).join('')}</div>
+ <div class="tpf"><span class="synclbl d" data-s="${syncState}">${syncText()}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${curSport()==='soccer'?'<button class="chip" id="wdr">Reset to default</button>':''}<button class="chip on" id="wdd">Done</button></span></div></div>`;
  const apply=f=>{saveHome();if(onPage('home')||!location.hash)keep();renderWidgets(f)};
+ el.querySelector('[data-wbet]').onclick=()=>{HOME.nb=!HOME.nb;saveHome();rebuild();keep();renderWidgets('[data-wbet]')};
  el.querySelector('#wdx').onclick=closeWidgets;el.querySelector('#wdd').onclick=closeWidgets;
- el.querySelector('#wdr').onclick=()=>{HOME=normHome(null);apply('#wdr')};
+ if(el.querySelector('#wdr'))el.querySelector('#wdr').onclick=()=>{const nb=HOME.nb;HOME=normHome(null);HOME.nb=nb;apply('#wdr')};
  el.querySelectorAll('[data-wt]').forEach(b=>b.onclick=()=>{const id=b.dataset.wt;HOME.x=wOn(id)?[...HOME.x,id]:HOME.x.filter(x=>x!==id);apply(`[data-wt="${id}"]`)});
  const mv=(id,d)=>{const i=HOME.o.indexOf(id),j=i+d;if(j<0||j>=HOME.o.length)return;const o=HOME.o.slice();[o[i],o[j]]=[o[j],o[i]];HOME.o=o;const sel=`[data-${d<0?'wu':'wdn'}="${id}"]`;apply(document.querySelector('#wd '+sel)&&((d<0&&j>0)||(d>0&&j<o.length-1))?sel:`[data-wt="${id}"]`)};
  el.querySelectorAll('[data-wu]').forEach(b=>b.onclick=()=>mv(b.dataset.wu,-1));
@@ -746,10 +751,10 @@ function home(){
    ${open.length?`<div class="rsub" style="padding:0 0 6px">Still open</div><div class="list">${open.map(({p})=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(p.fx.home,20)}</span><div class="m">${esc(propLabel(p))}<small>${esc(short(p.fx.home))} v ${esc(short(p.fx.away))} · ${fmtDay(p.fx.ko)}</small></div><div class="r">${p.odds!=null?`<b>${fmtOdds(p.odds)}</b>`:''}</div></div>`).join('')}</div>`:''}</div></div>`},
   streaks:()=>{const mine=n=>!!clubOf(n);const all=LGK.flatMap(lg=>teamsIn(lg).flatMap(t=>streaks(t,teamGames(lg,t)).map(x=>({...x,lg}))));
    const st=all.sort((a,b)=>(mine(b.team)-mine(a.team))||b.n-a.n).slice(0,7);
-   return `<div><div class="sh"><h2>Hot streaks</h2><a href="#bets">More in Bet Center</a></div><div class="panel list">${st.length?st.map(x=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(x.team,22)}</span><div class="m">${esc(x.team)}${mine(x.team)?' <span class="yt">Your team</span>':''}<small>${esc(x.t)} · ${esc(LGS[x.lg])}</small></div><div class="r"><span class="rt ${x.h}">${x.n}</span></div></div>`).join(''):'<div class="fx">No notable streaks right now.</div>'}</div></div>`},
+   return `<div><div class="sh"><h2>Hot streaks</h2>${betsOn()?'<a href="#bets">More in Bet Center</a>':''}</div><div class="panel list">${st.length?st.map(x=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(x.team,22)}</span><div class="m">${esc(x.team)}${mine(x.team)?' <span class="yt">Your team</span>':''}<small>${esc(x.t)} · ${esc(LGS[x.lg])}</small></div><div class="r"><span class="rt ${x.h}">${x.n}</span></div></div>`).join(''):'<div class="fx">No notable streaks right now.</div>'}</div></div>`},
   headlines:()=>`<section><div class="sh"><h2>Headlines</h2><a href="#news">All news</a></div><div class="news">${newsCards(D.news.slice(0,5),true)}</div></section>`
  };
- const on=HOME.o.filter(wOn),sides=on.filter(i=>WSIDE.has(i));
+ const on=HOME.o.filter(wOn).filter(i=>betsOn()||i!=='record'),sides=on.filter(i=>WSIDE.has(i));
  const left=sides.includes('standings')?['standings']:sides.slice(0,1),right=sides.filter(i=>!left.includes(i));
  let main='',i=0;
  while(i<on.length){const id=on[i];
@@ -1185,7 +1190,7 @@ function pickFeat(){
 function rebuild(){
  try{const cs=myTeams.map(n=>(K[n]||[])[0]).filter(c=>c&&lum(c)<.92);['--t1','--t2','--t3'].forEach((v,i)=>document.documentElement.style.setProperty(v,cs[i]||cs[0]||'#c7f25a'))}catch(e){}
  C={};myTeams.forEach(n=>{const ck=Object.keys(CUR).find(k=>CUR[k].tableName===n);if(ck)C[ck]=CUR[ck];else C[slug(n)]=genClub(n)});
- pages=[["home","Home"],...Object.entries(C).map(([k,c])=>[k,navLabel(k,c)]),["scores","Scores"],["standings","Standings"],["bets","Bet Center"],["news","News"]];
+ pages=[["home","Home"],...Object.entries(C).map(([k,c])=>[k,navLabel(k,c)]),["scores","Scores"],["standings","Standings"],...(betsOn()?[["bets","Bet Center"]]:[]),["news","News"]];
  liveApply();renderTicker();
 }
 
@@ -1296,7 +1301,7 @@ function matchPage(lg,day,home,away){
    <div class="facts">${facts.map(f=>f[1]?`<div><span>${esc(f[0])}</span>${esc(f[1])}</div>`:'').join('')}</div>
    <div class="tv">${tvIcon}<div><span>Watch in the US</span><br>${tvLinks(tvFor({comp:LG[lg]}))}</div>${tvBtn(tvFor({comp:LG[lg]}))}</div>
    <div class="mfm"><div><b>${badge(hn,18)} ${esc(short(hn))}</b><small>${esc(tbl(hn))}</small><span class="form">${form(H)}</span></div><div><b>${badge(an,18)} ${esc(short(an))}</b><small>${esc(tbl(an))}</small><span class="form">${form(A)}</span></div></div>
-   <a class="chip" href="#bets" style="align-self:flex-start;text-decoration:none">Odds and props in the Bet Center →</a></div></div>`;
+   ${betsOn()?'<a class="chip" href="#bets" style="align-self:flex-start;text-decoration:none">Odds and props in the Bet Center →</a>':''}</div></div>`;
  }
  else if(MP.tab==='stats'){const X=mpStats();
   body=X.length?`${state==='pre'?'<p class="fine" style="margin-top:0">Before kick-off ESPN shows season numbers. Match stats replace these once the game starts.</p>':''}<div class="pk" style="margin-bottom:4px"><span>${badge(hn,16)} <b>${esc(short(hn))}</b></span><span><b>${esc(short(an))}</b> ${badge(an,16)}</span></div>${X.map(s=>{const a=parseFloat(s[1]),b=parseFloat(s[2]);const pa=!isNaN(a)&&!isNaN(b)&&a+b>0?a/(a+b)*100:50;return `<div class="stat"><span class="v">${esc(s[1])}</span><div><div class="lb">${esc(s[0])}</div><div class="sbar"><i style="width:${pa}%;background:${hk.c}"></i><i style="width:${100-pa}%;background:${ak.c.toLowerCase()==='#ffffff'?'#cfd6dc':ak.c}"></i></div></div><span class="v">${esc(s[2])}</span></div>`}).join('')}`:'<div class="empty">Stats appear once the game is under way.</div>';
@@ -1493,7 +1498,7 @@ let usLiveT=null;
 function usLiveLoop(){clearTimeout(usLiveT);const sp=curSport();if(sp==='soccer')return;const live=liveAny(sp);usLiveT=setTimeout(()=>{if(curSport()===sp&&document.visibilityState!=='hidden'){want(sp,sbPath(sp),1);}usLiveLoop()},live?30000:120000)}
 
 /* ---------- pages ---------- */
-function usPages(sp){return [['','Home'],...(USS.fav[sp]||[]).map(t=>['team/'+t.id,t.abbr,t]),['scores','Scores'],['standings','Standings'],['bets','Bet Center'],['news','News']]}
+function usPages(sp){return [['','Home'],...(USS.fav[sp]||[]).map(t=>['team/'+t.id,t.abbr,t]),['scores','Scores'],['standings','Standings'],...(betsOn()?[['bets','Bet Center']]:[]),['news','News']]}
 function usHome(sp){
  const L=slate(sp),fav=USS.fav[sp]||[],cf=US[sp];
  if(!L)return `<div class="wrap"><div class="panel empty" style="margin-top:24px">${FAIL[sp+'|'+sbPath(sp)]?`${esc(cf.name)} scores couldn't be reached just now. Try again in a minute.`:`Loading ${esc(cf.name)}…`}</div></div>`;
@@ -1507,7 +1512,7 @@ function usHome(sp){
   ${ev?`<div class="nx"><span>${ev.state==='in'?'Live now':ev.state==='post'?'Latest':'Next'} · ${ev.state==='pre'?fmtDay(ev.ko)+', '+fmtTime(ev.ko)+' CT':esc(ev.detail)}${ev.tv?' · '+esc(ev.tv):''}</span>${esc(ev.away.abbr)} ${ev.state!=='pre'?`${ev.away.score}–${ev.home.score}`:'@'} ${esc(ev.home.abbr)}</div>`:''}</a>`}).join('')}</div></section>`:'';
  const games=`<section><div class="sh"><h2>${L.some(e=>e.state==='in')?'Live and today':'Games'}</h2><a href="#s/${sp}/scores">All scores</a></div><div class="ugrid">${L.slice().sort((a,b)=>(a.state==='in'?0:a.state==='pre'?1:2)-(b.state==='in'?0:b.state==='pre'?1:2)||(a.ko<b.ko?-1:1)).slice(0,12).map(usCard).join('')||'<div class="panel empty">No games today.</div>'}</div></section>`;
  const left=st?usStandMini(sp,st):'',right=news?`<div class="panel rp" style="--lc:var(--acc)"><div class="rh"><b>Headlines</b><a href="#s/${sp}/news">All</a></div>${(news.articles||[]).slice(0,7).map(a=>`<a class="rnw" href="${esc(((a.links||{}).web||{}).href||'#s/'+sp+'/news')}" target="_blank" rel="noopener"><b>${esc(a.headline)}</b><small>${a.published?esc(fmtDay(a.published)):''}</small></a>`).join('')}</div>`:'';
- return `<div class="wrap wide"><div class="hg ${left?'':'nol'} ${right?'':'nor'}">${left?`<aside class="rail" aria-label="Standings">${left}</aside>`:''}<div class="mainc">${intro}${hero}${clubs}${games}<section class="wgrid wside">${left}${right}</section></div>${right?`<aside class="rail" aria-label="Headlines">${right}</aside>`:''}</div></div>`;
+ return `<div class="wrap wide"><div class="hg ${left?'':'nol'} ${right?'':'nor'}">${left?`<aside class="rail" aria-label="Standings">${left}</aside>`:''}<div class="mainc"><div class="hmbar"><button class="chip" data-wcfg="1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</button></div>${intro}${hero}${clubs}${games}<section class="wgrid wside">${left}${right}</section></div>${right?`<aside class="rail" aria-label="Headlines">${right}</aside>`:''}</div></div>`;
 }
 function usHero(ev){
  const sp=ev.sp,H=ev.home,A=ev.away,o=ev.odds;
@@ -1516,14 +1521,14 @@ function usHero(ev){
  <div class="mvs"><div class="mt">${usBadge(A,64)}<div class="tn">${A.rank?`<small class="rk">${A.rank}</small>`:''}${esc(A.name)}</div><div class="rec">${esc(A.rec)}</div></div>
  <div class="msc">${ev.state==='pre'?`<b class="kot">${fmtTime(ev.ko)}</b><span class="tag">${fmtDay(ev.ko)} · CT</span>`:`<b>${A.score}<i>–</i>${H.score}</b>${ev.state==='in'?`<span class="live">${esc(ev.detail||'Live')}</span>`:`<span class="tag">${esc(ev.detail||'Final')}</span>`}`}</div>
  <div class="mt">${usBadge(H,64)}<div class="tn">${H.rank?`<small class="rk">${H.rank}</small>`:''}${esc(H.name)}</div><div class="rec">${esc(H.rec)}</div></div></div>
- <div class="uhx">${ev.tv?`<div class="tv">${tvIcon}<div><span>Watch</span><br>${tvLinks(ev.tv)}</div>${tvBtn(ev.tv)}</div>`:''}${o.src?`<div class="tv"><div><span>Line · ${esc(o.src)}</span><br>${esc(o.details||'')}${o.tot?` · O/U ${o.tot}`:''}</div><a class="chip" href="#s/${sp}/bets" style="text-decoration:none">Bet Center →</a></div>`:''}</div>
+ <div class="uhx">${ev.tv?`<div class="tv">${tvIcon}<div><span>Watch</span><br>${tvLinks(ev.tv)}</div>${tvBtn(ev.tv)}</div>`:''}${o.src&&betsOn()?`<div class="tv"><div><span>Line · ${esc(o.src)}</span><br>${esc(o.details||'')}${o.tot?` · O/U ${o.tot}`:''}</div><a class="chip" href="#s/${sp}/bets" style="text-decoration:none">Bet Center →</a></div>`:''}</div>
  ${ev.state!=='post'&&(A.leaders.length||H.leaders.length)?`<div class="facts uldr"><div class="uldc"><b>${esc(A.abbr)} leaders</b>${ldr(A)}</div><div class="uldc"><b>${esc(H.abbr)} leaders</b>${ldr(H)}</div></div>`:''}</div>`;
 }
 function usCard(ev){const sp=ev.sp,H=ev.home,A=ev.away,w=t=>ev.state==='post'&&t.winner?'w':'';
  return `<a class="panel ucard ${evMine(sp,ev)?'mine':''}" href="#s/${sp}/game/${ev.id}" style="--rc:#${(isFav(sp,H.id)?H:A).color}"><div class="uch">${ev.state==='in'?`<span class="lv">${esc(ev.detail||'Live')}</span>`:ev.state==='post'?`<span class="ftg">${esc(ev.detail||'Final')}</span>`:`<span>${fmtTime(ev.ko)} CT</span>`}<small>${esc(ev.tv||'')}</small></div>
  <div class="ucr ${w(A)}">${usBadge(A,22)}<span>${A.rank?`<small class="rk">${A.rank}</small>`:''}${esc(A.short||A.name)} <small>${esc(A.rec)}</small></span><b>${ev.state==='pre'?'':esc(A.score)}</b></div>
  <div class="ucr ${w(H)}">${usBadge(H,22)}<span>${H.rank?`<small class="rk">${H.rank}</small>`:''}${esc(H.short||H.name)} <small>${esc(H.rec)}</small></span><b>${ev.state==='pre'?'':esc(H.score)}</b></div>
- ${ev.state==='pre'&&ev.odds.src?`<div class="uco">${esc(ev.odds.details)}${ev.odds.tot?' · O/U '+ev.odds.tot:''}</div>`:''}</a>`}
+ ${ev.state==='pre'&&ev.odds.src&&betsOn()?`<div class="uco">${esc(ev.odds.details)}${ev.odds.tot?' · O/U '+ev.odds.tot:''}</div>`:''}</a>`}
 /* standings */
 function standGroups(st){const out=[];const walk=(n,pre)=>{if(!n)return;if(n.standings&&(n.standings.entries||[]).length)out.push({name:n.name||n.abbreviation||'',abbr:n.abbreviation||n.name||'',entries:n.standings.entries});(n.children||[]).forEach(c=>walk(c))};walk(st);return out}
 const sv=(e,n)=>{const s=(e.stats||[]).find(x=>x.name===n||x.type===n);return s?(s.displayValue??s.summary):null};
@@ -1544,7 +1549,7 @@ function usScores(sp,day){
  const L=slate(sp,day||null),t=todayCT(),d0=day||t;
  const days=[...Array(15)].map((_,i)=>addDay(d0,i-7));
  const grp=L?[['Live','in'],['Upcoming','pre'],['Final','post']].map(([n,s])=>[n,L.filter(e=>e.state===s).sort((a,b)=>a.ko<b.ko?-1:1)]).filter(g=>g[1].length):[];
- const row=e=>`<a class="sr ${evMine(sp,e)?'mine':''}" href="#s/${sp}/game/${e.id}"><span class="stm">${e.state==='in'?`<span class="lv">${esc(e.detail||'Live')}</span>`:e.state==='post'?esc(e.detail||'Final'):fmtTime(e.ko)}</span><span class="sh2 ${e.state==='post'&&e.away.winner?'w':''}">${esc(e.away.short||e.away.name)}${usBadge(e.away,20)}</span><span class="ss">${e.state==='pre'?'<i>@</i>':`${esc(e.away.score)}<i>–</i>${esc(e.home.score)}`}</span><span class="sa ${e.state==='post'&&e.home.winner?'w':''}">${usBadge(e.home,20)}${esc(e.home.short||e.home.name)}</span><span class="stv">${esc(e.state==='pre'?(e.odds.details||e.tv||''):e.tv||'')}</span></a>`;
+ const row=e=>`<a class="sr ${evMine(sp,e)?'mine':''}" href="#s/${sp}/game/${e.id}"><span class="stm">${e.state==='in'?`<span class="lv">${esc(e.detail||'Live')}</span>`:e.state==='post'?esc(e.detail||'Final'):fmtTime(e.ko)}</span><span class="sh2 ${e.state==='post'&&e.away.winner?'w':''}">${esc(e.away.short||e.away.name)}${usBadge(e.away,20)}</span><span class="ss">${e.state==='pre'?'<i>@</i>':`${esc(e.away.score)}<i>–</i>${esc(e.home.score)}`}</span><span class="sa ${e.state==='post'&&e.home.winner?'w':''}">${usBadge(e.home,20)}${esc(e.home.short||e.home.name)}</span><span class="stv">${esc(e.state==='pre'?((betsOn()&&e.odds.details)||e.tv||''):e.tv||'')}</span></a>`;
  return `<div class="wrap"><section><div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">${esc(US[sp].name)} scores</h2><span class="tag">${day?'':'Current slate · '}US Central · away @ home</span></div>
  <div class="days scroll">${days.map(d=>{const dt=new Date(d+'T12:00:00Z');return `<a class="day ${day===d?'on':''} ${d===t?'today':''}" href="#s/${sp}/scores/${d}" style="text-decoration:none"><span>${d===t?'Today':dt.toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})}</span><b>${dt.getUTCDate()}</b><small>${dt.toLocaleDateString('en-US',{month:'short',timeZone:'UTC'})}</small></a>`}).join('')}</div>
  ${day?`<div class="chips"><a class="chip" href="#s/${sp}/scores" style="text-decoration:none">Back to current games</a></div>`:''}
@@ -1577,14 +1582,14 @@ function usGame(sp,id){
  const per=US[sp].kind==='baseball'?'':US[sp].kind==='hockey'?'P':US[sp].kind==='football'||sp==='nba'?'Q':'H';
  const lsN=Math.max(H.ls.length,A.ls.length);
  const lsT=lsN?`<table class="lst"><thead><tr><th></th>${[...Array(lsN)].map((_,i)=>`<th>${per}${US[sp].kind==='baseball'?i+1:i<(US[sp].kind==='hockey'?3:US[sp].kind==='football'||sp==='nba'?4:2)?i+1:'OT'}</th>`).join('')}<th>T</th></tr></thead><tbody>${[A,H].map(t=>`<tr><td>${esc(t.abbr)}</td>${[...Array(lsN)].map((_,i)=>`<td>${esc(t.ls[i]??'')}</td>`).join('')}<td><b>${esc(t.score??'')}</b></td></tr>`).join('')}</tbody></table>`:'';
- const tabs=[['overview','Overview'],['box','Box score'],['team','Team stats'],['plays','Plays'],['bet','Bet this game']];
+ const tabs=[['overview','Overview'],['box','Box score'],['team','Team stats'],['plays','Plays'],...(betsOn()?[['bet','Bet this game']]:[])];if(!betsOn()&&UG.tab==='bet')UG.tab='overview';
  let body='';const T=UG.tab;
  if(T==='overview'){
   const LD=(S.leaders||[]).map(x=>({team:x.team||{},cats:(x.leaders||[]).slice(0,4)}));
   const ldr=LD.length?`<div class="lus">${LD.map(x=>`<div class="lu"><h3>${badge(x.team.displayName||'',20,usKit({name:x.team.displayName,abbr:x.team.abbreviation,color:x.team.color||(x.team.id===H.id?H.color:A.color),alt:x.team.alternateColor||'9aa9b5'}))} ${esc(x.team.abbreviation||x.team.displayName||'')} leaders</h3><ol class="uldl">${x.cats.map(c=>{const l=(c.leaders||[])[0]||{};return `<li><b>${esc((c.displayName||c.name||'').replace(/Leader|Per Game/g,'').trim().slice(0,10))}</b><span>${esc((l.athlete||{}).displayName||'')}</span><small>${esc(l.displayValue||'')}</small></li>`}).join('')}</ol></div>`).join('')}</div>`:'';
   const sc=(S.scoringPlays||[]).map(p=>({side:(p.team||{}).id===H.id?'home':'away',min:`${per}${(p.period||{}).number||''} ${(p.clock||{}).displayValue||''}`,txt:p.text||(p.type||{}).text||'',sc:`${p.awayScore??''}–${p.homeScore??''}`}));
   const scP=sc.length?`<h3 class="mph" style="margin-top:18px">Scoring</h3><ul class="tl usc">${sc.map(p=>{const t=`<span class="ev">${esc(p.txt)} <small>(${esc(p.sc)})</small></span>`;return `<li><span class="h">${p.side==='away'?t:''}</span><span class="mn">${esc(p.min)}</span><span>${p.side==='home'?t:''}</span></li>`}).join('')}</ul>`:'';
-  const gi=S.gameInfo||{},fx=[(gi.venue||{}).fullName&&['Venue',(gi.venue||{}).fullName],gi.attendance&&['Attendance',Number(gi.attendance).toLocaleString()],((gi.officials||[])[0]||{}).displayName&&['Officials',(gi.officials||[]).slice(0,3).map(o=>o.displayName).join(', ')],ev.tv&&['TV',ev.tv],ev.odds.src&&[`Line · ${ev.odds.src}`,`${ev.odds.details||''}${ev.odds.tot?' · O/U '+ev.odds.tot:''}`]].filter(Boolean);
+  const gi=S.gameInfo||{},fx=[(gi.venue||{}).fullName&&['Venue',(gi.venue||{}).fullName],gi.attendance&&['Attendance',Number(gi.attendance).toLocaleString()],((gi.officials||[])[0]||{}).displayName&&['Officials',(gi.officials||[]).slice(0,3).map(o=>o.displayName).join(', ')],ev.tv&&['TV',ev.tv],betsOn()&&ev.odds.src&&[`Line · ${ev.odds.src}`,`${ev.odds.details||''}${ev.odds.tot?' · O/U '+ev.odds.tot:''}`]].filter(Boolean);
   const wp=(S.winprobability||[]).at(-1);
   body=`${lsT}${wp?`<div class="uwp"><span>${esc(A.abbr)} ${Math.round((1-wp.homeWinPercentage)*100)}%</span><div class="sbar"><i style="width:${(1-wp.homeWinPercentage)*100}%;background:#${A.color}"></i><i style="width:${wp.homeWinPercentage*100}%;background:#${H.color}"></i></div><span>${Math.round(wp.homeWinPercentage*100)}% ${esc(H.abbr)}</span></div>`:''}<div class="facts" style="margin:14px 0">${fx.map(f=>`<div><span>${esc(f[0])}</span>${esc(f[1])}</div>`).join('')}</div>${ldr}${scP}${!ldr&&!scP&&!lsT?'<div class="empty">Leaders and scoring appear here closer to and during the game.</div>':''}`;
  }
@@ -1673,8 +1678,9 @@ function usRoute(){
  nav.innerHTML=P.map(([k,v,t])=>`<a href="#s/${sp}${k?'/'+k:''}" class="${k===cur?'on':''}" ${t?`title="${esc(t.name)}"`:''}>${t?usBadge(t,16):''}<span class="nl">${esc(k.startsWith('team/')?v:v)}</span><span class="ns">${esc(k==='bets'?'Bets':k==='standings'?'Table':v)}</span></a>`).join('');fitHeader();
  tabbar.innerHTML=P.filter(p=>!p[0].startsWith('team/')||P.indexOf(p)<3).map(([k,v,t])=>`<a href="#s/${sp}${k?'/'+k:''}" class="${k===cur?'on':''}">${t?usBadge(t,20):icons[k||'home']}${esc(t?t.abbr:k==='bets'?'Bets':k==='standings'?'Table':v)}</a>`).join('');
  usCandN=0;USCAND={};
- view.innerHTML=pg==='scores'?usScores(sp,/^\d{4}-\d{2}-\d{2}$/.test(arg)?arg:''):pg==='standings'?usStandings(sp):pg==='bets'?usBets(sp):pg==='news'?usNews(sp):pg==='team'?usTeam(sp,arg):pg==='game'?usGame(sp,arg):usHome(sp);
+ view.innerHTML=pg==='scores'?usScores(sp,/^\d{4}-\d{2}-\d{2}$/.test(arg)?arg:''):pg==='standings'?usStandings(sp):pg==='bets'&&betsOn()?usBets(sp):pg==='news'?usNews(sp):pg==='team'?usTeam(sp,arg):pg==='game'?usGame(sp,arg):usHome(sp);
  view.querySelectorAll('[data-uspick]').forEach(b=>b.onclick=openUSPicker);
+ view.querySelectorAll('[data-wcfg]').forEach(b=>b.onclick=openWidgets);
  view.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{toggleBet(b.dataset.ub);keep()});
  view.querySelectorAll('[data-ugt]').forEach(b=>b.onclick=()=>{UG.tab=b.dataset.ugt;keep()});
  view.querySelectorAll('[data-ubt]').forEach(b=>b.onclick=()=>{UB.tab=b.dataset.ubt;UB.building=false;UB.sel=[];keep()});
