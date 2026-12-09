@@ -22,17 +22,23 @@
    COLOUR night #0a0e13, pitch greens, chalk white, lime signal accent; each club's own colours lead its page
    TYPE Big Shoulders Display 800 (stadium scoreboard) + Inter
    LAYOUT sticky header + ticker; match card beside match centre; club cards; fixtures beside results; news. Phone: bottom tab bar, stacked */
-:root{color-scheme:dark;--bg:#0a0e13;--panel:#121820;--panel2:#18212b;--line:#25313d;--ink:#eef3f6;--soft:#9aa9b5;--pitch:#0f5a36;--pitch2:#0d5030;--chalk:#ffffffd9;--acc:#c7f25a;--win:#3ccf7a;--draw:#9aa9b5;--loss:#ff5d5d}
+:root{color-scheme:dark;--bg:#0a0f15;--panel:#141c26;--panel2:#1a2430;--line:#283543;--ink:#eef3f6;--soft:#9aa9b5;--pitch:#0f5a36;--pitch2:#0d5030;--chalk:#ffffffd9;--acc:#c7f25a;--win:#3ccf7a;--draw:#9aa9b5;--loss:#ff5d5d}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html{background:var(--bg)}
+body{background:
+ radial-gradient(1100px 620px at 8% -8%,color-mix(in srgb,var(--t1,#c7f25a) 24%,transparent),transparent 62%),
+ radial-gradient(900px 520px at 100% 0%,#c7f25a17,transparent 60%),
+ radial-gradient(1200px 700px at 50% 115%,#0f5a3640,transparent 65%),
+ repeating-linear-gradient(90deg,#ffffff03 0 90px,transparent 90px 180px),
+ var(--bg);background-attachment:fixed;min-height:100vh;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 button{font:inherit;color:inherit}
 h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.02;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .wide,header .wrap{max-width:1760px}
 .rail{display:none}
-.rp{padding:6px 0 8px;margin-bottom:16px}
+.rp{padding:6px 0 8px;margin-bottom:16px;box-shadow:inset 0 2px 0 color-mix(in srgb,var(--acc) 60%,transparent),0 14px 34px -18px #000c}
 .rh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .rh b{font:800 22px "Big Shoulders Display",sans-serif}
 .rh a{font-size:13px;color:var(--soft);white-space:nowrap}.rh{gap:10px}
@@ -56,6 +62,7 @@ h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:start}.wgrid .rp{margin:0}
 .hmbar{display:flex;justify-content:flex-end;margin-top:16px}.hmbar .chip{display:flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px}
 .hmbar+.hero{margin-top:10px}.hmbar+section{margin-top:10px}
+.yt{justify-self:start;width:fit-content;display:inline-block;vertical-align:middle;margin-left:6px;font:700 11px Inter,sans-serif;color:#0a0e13;background:var(--acc);border-radius:99px;padding:1px 7px}
 .wl{display:flex;flex-direction:column;gap:8px}
 .wi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .wi.off{opacity:.55}.wi b{display:block;font-size:15px}.wi small{color:var(--soft);font-size:13px;line-height:1.3;display:block}
@@ -67,6 +74,7 @@ h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight
 .mainc{container-type:inline-size}
 .cc{container-type:inline-size}
 @container (max-width:380px){.clubs .cc .top{gap:8px}.clubs .cc h3{font-size:22px}.clubs .cc .pos{font-size:32px}.clubs .cc .top .badge{width:34px;height:37px}}
+.cc .sn{display:none}@container (max-width:300px){.cc .ln{display:none}.cc .sn{display:inline}.clubs .cc .top{gap:6px}.clubs .cc h3{font-size:19px}.clubs .cc .pos{font-size:28px}.clubs .cc .pos small{font-size:10px}.clubs .cc .top .badge{width:28px;height:31px}}
 @container (max-width:1000px){.mainc .hero{grid-template-columns:minmax(0,1fr)}}
 @container (min-width:900px) and (max-width:1000px){.mainc .mc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 24px;align-items:center}.mainc .mc>.comp{grid-column:1/-1}.mainc .mc>.vs{grid-row:2/5}}
 header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -80,7 +88,7 @@ nav.main a:hover{color:var(--ink);background:var(--panel)}
 nav.main a.on{color:var(--ink);background:var(--panel2)}
 .upd{font-size:13px;color:var(--soft);white-space:nowrap}
 @media(max-width:1500px){.upd{display:none}}
-.ticker{border-top:1px solid var(--line);overflow:hidden;height:40px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ticker{border-top:1px solid var(--line);background:linear-gradient(90deg,#c7f25a0a,#ffffff05,#c7f25a0a);overflow:hidden;height:40px;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .track{display:flex;gap:28px;white-space:nowrap;animation:roll 70s linear infinite;padding-left:16px;font-size:14px}
 .ticker:hover .track{animation-play-state:paused}
 .tk{flex:none;display:flex;align-items:center;gap:7px;color:var(--soft)}
@@ -89,15 +97,16 @@ nav.main a.on{color:var(--ink);background:var(--panel2)}
 .tk.mine b{color:var(--acc)}
 @keyframes roll{to{transform:translateX(-50%)}}
 main{padding-bottom:48px}
-section{margin-top:clamp(24px,3.5vw,44px)}
+section{margin-top:clamp(20px,2.6vw,32px)}
 .sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .sh h2{font-size:clamp(28px,3vw,36px)}
+.sh>h2:first-child,.sh>div>h2:first-child{display:flex;align-items:center;gap:10px}.sh>h2:first-child::before,.sh>div>h2:first-child::before{content:"";flex:none;width:6px;height:.72em;border-radius:3px;background:var(--acc);box-shadow:0 0 14px #c7f25a99}
 .sh a{font-size:15px;color:var(--soft)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.panel{background:linear-gradient(180deg,#ffffff09,#ffffff02 140px),var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:inset 0 1px 0 #ffffff0d,0 14px 34px -18px #000c}
 .badge{flex:none;display:inline-block;vertical-align:middle}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;margin-top:20px}
-.mc{padding:22px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(160deg,#1a2430,#10161d 60%);position:relative;overflow:hidden}
+.mc{padding:22px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--hc,#1a2430) 26%,transparent),transparent 46%),linear-gradient(260deg,color-mix(in srgb,var(--ac,#1a2430) 20%,transparent),transparent 46%),linear-gradient(160deg,#1c2733,#10161d 65%);position:relative;overflow:hidden}
 .mc::after{content:"";position:absolute;inset:-40% -30% auto auto;width:320px;height:320px;background:radial-gradient(circle,#ffffff1f,transparent 65%);pointer-events:none}
 .comp{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;color:var(--soft);font-size:14px;font-weight:600}
 .comp b{color:var(--acc)}
@@ -148,8 +157,8 @@ a.chip.tvb{flex:none;display:flex;align-items:center;gap:4px;min-height:36px;pad
 .sbar i{display:block;height:100%;border-radius:4px}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--soft);white-space:nowrap}
 /* clubs */
-.clubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-.cc{display:block;text-decoration:none;padding:18px 20px;border-radius:14px;position:relative;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.clubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.cc{display:block;text-decoration:none;padding:18px 20px;border-radius:14px;position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,transparent 100px,color-mix(in srgb,var(--c) 12%,var(--panel)) 101px,var(--panel));box-shadow:0 16px 36px -20px var(--c);transition:transform .2s,box-shadow .2s}.cc:hover{transform:translateY(-2px);box-shadow:0 20px 40px -18px var(--c)}
 .cc::before{content:"";position:absolute;inset:0 0 auto 0;height:100px;background:var(--c)}
 .cc>*{position:relative}
 .cc .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;color:var(--ct);min-height:64px}
@@ -183,7 +192,8 @@ a.chip.tvb{flex:none;display:flex;align-items:center;gap:4px;min-height:36px;pad
 .nw h3{font:700 18px/1.3 Inter,sans-serif}
 .nw p{margin:0;color:var(--soft);font-size:15px}
 .nw .src{margin-top:auto;font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:8px;padding-top:6px}
-.nw.big{grid-column:span 2;background:linear-gradient(135deg,#1d2733,#121820)}
+.nw.big{grid-column:span 2;background:radial-gradient(600px 260px at 0% 0%,#c7f25a1f,transparent 70%),linear-gradient(135deg,#1f2a37,#131b24)}
+.nw{transition:border-color .2s,transform .2s}.nw:hover{transform:translateY(-2px)}
 .nw.big h3{font:800 clamp(26px,2.6vw,34px)/1.05 "Big Shoulders Display",sans-serif}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .chip{min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--soft);font-weight:600;font-size:14px;cursor:pointer}
@@ -355,7 +365,7 @@ table.pl td:nth-child(2),table.pl th:nth-child(2),table.ha td:nth-child(2),table
 
 .recp{padding:18px 20px;margin-top:8px;border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
 .rch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}.rch h2{font-size:32px;margin-bottom:4px}.rch a{text-decoration:none}
-.rts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-bottom:14px}
+.rts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:10px;margin-bottom:14px}
 .rt2{background:var(--panel2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:1px}
 .rt2 b{font:800 32px/1 "Big Shoulders Display",sans-serif;font-variant-numeric:tabular-nums}.rt2 span{font-size:13px;font-weight:600}.rt2 small{font-size:12px;color:var(--soft)}
 .rt2.hot b{color:var(--win)}
@@ -598,7 +608,7 @@ function railRight(){
 }
 /* ---------- home widgets: each person picks which blocks show on Home and in what order ---------- */
 const WIDGETS=[['hero','Next match','Countdown, lineups and match centre for your next game'],['clubs','Your clubs','Position, form and next game for each of your teams'],['standings','Standings','Mini tables for your teams\' leagues'],['around','Around the leagues','This week\'s scores in every league'],['coming','Coming up','Your teams\' next games, with TV channels'],['results','Latest results','Your teams\' most recent scores'],['headlines','Headlines','Top stories from around the leagues'],['goldenboot','Golden Boot race','Top scorers in each league'],['record','My bet record','Your props, parlays, hit rate and units, plus what\'s still open'],['streaks','Hot streaks','Win runs, unbeaten runs, clean sheets and overs, your teams first']];
-const WSIDE=new Set(['standings','around','goldenboot']),WHALF=new Set(['coming','results','streaks']),HKEY='mhq-home';
+const WSIDE=new Set(['standings','around','goldenboot']),WHALF=new Set(['coming','results','streaks','record']),HKEY='mhq-home';
 function normHome(v){const ids=WIDGETS.map(w=>w[0]);const o=(v&&Array.isArray(v.o)?v.o:[]).filter(i=>ids.includes(i));ids.forEach(i=>{if(!o.includes(i))o.push(i)});return {o:[...new Set(o)],x:(v&&Array.isArray(v.x)?v.x:[]).filter(i=>ids.includes(i))}}
 function loadHome(){try{return normHome(JSON.parse(localStorage.getItem(HKEY)||'null'))}catch(e){return normHome(null)}}
 let HOME=loadHome(),wOpen=false;
@@ -628,7 +638,7 @@ function home(){
  const rr=railRight();
  const W={
   hero:()=>FEAT?`<div class="hero">
-  <div class="panel mc"><div class="comp"><b>${f.status==='live'?'Live':f.status==='ft'?'Result':'Next up'}</b>${esc(f.comp)}</div>
+  <div class="panel mc" style="--hc:${hc.c};--ac:${ac.c}"><div class="comp"><b>${f.status==='live'?'Live':f.status==='ft'?'Result':'Next up'}</b>${esc(f.comp)}</div>
    <div class="vs"><div>${badge(f.home,64,kitOf(hc))}<div class="tn">${esc(f.home)}</div></div>
     <div class="ko">${f.score?esc(f.score):fmtTime(f.ko)}<small>${f.score?'':fmtDay(f.ko)+' · CT'}</small></div>
     <div>${badge(f.away,64,kitOf(ac))}<div class="tn">${esc(f.away)}</div></div></div>
@@ -638,7 +648,7 @@ function home(){
   <div class="panel centre"><div class="tabs" role="tablist">${[['lineups','Lineups'],['timeline','Timeline'],['stats','Stats'],['preview','Preview']].map(([k,v])=>`<button class="tab ${k===mcTab?'on':''}" role="tab" aria-selected="${k===mcTab}" data-mc="${k}">${v}</button>`).join('')}</div><div class="pane" id="pane">${centrePane()}</div></div>
  </div>`:`<div class="panel empty" style="margin-top:20px">No upcoming games for your teams in the next few weeks.</div>`,
   clubs:()=>`<section><div class="sh"><h2>Your clubs</h2><button class="chip" data-pick="1">Edit teams</button></div><div class="clubs">${Object.entries(C).map(([k,c])=>{const p=posIn(c.league,c.tableName),u=posIn('ucl',c.uclName),nx=upcoming().find(x=>x.club===k||x.home===c.name||x.away===c.name);
-  return `<a class="cc" href="#${k}" style="--c:${c.c};--ct:${c.ct}"><div class="top">${badge(c.name,46)}<h3>${esc(c.generic?short(c.name):c.name)}</h3><div class="pos">${p?ord(p.pos):'–'}<small>${D.tables[c.league].name}</small></div></div>
+  return `<a class="cc" href="#${k}" style="--c:${c.c};--ct:${c.ct}"><div class="top">${badge(c.name,46)}<h3><span class="ln">${esc(c.generic?short(c.name):c.name)}</span><span class="sn">${esc(short(c.name))}</span></h3><div class="pos">${p?ord(p.pos):'–'}<small>${D.tables[c.league].name}</small></div></div>
   <div class="row"><span>${p?p.pts+' pts':''}${u?` · UCL ${ord(u.pos)}`:''}</span>${formChips(c.form)}</div>
   <div class="spark"><svg id="sp-${k}" aria-label="Points this season"></svg></div>
   ${nx?`<div class="nx"><span>Next · ${fmtDay(nx.ko)}, ${fmtTime(nx.ko)} CT · ${esc(tvFor(nx))}</span>${esc(nx.home)} v ${esc(nx.away)}</div>`:''}</a>`}).join('')}</div></section>`,
@@ -649,12 +659,12 @@ function home(){
    const t=(v,l,sm,cls)=>`<div class="rt2 ${cls||''}"><b>${v}</b><span>${l}</span>${sm?`<small>${sm}</small>`:''}</div>`;
    const open=R.L.filter(x=>x.g!=='W'&&x.g!=='L').sort((a,b)=>a.p.fx.ko<b.p.fx.ko?-1:1).slice(0,4);
    const none=!R.L.length&&!PR.L.length;
-   return `<section><div class="sh"><h2>My bet record</h2><a href="#bets">Bet Center</a></div><div class="panel recp">${none?`<div class="empty" style="padding:6px 0">No props or parlays yet. Head to the <a href="#bets">Bet Center</a> and tap a price to start your record.</div>`:`
+   return `<div><div class="sh"><h2>My bet record</h2><a href="#bets">Bet Center</a></div><div class="panel recp">${none?`<div class="empty" style="padding:0 0 12px;text-align:left">No props or parlays yet. Head to the <a href="#bets">Bet Center</a> and tap a price to start your record.</div>`:''}
    <div class="rts">${t(`${R.W}-${R.Lo}`,'Props won-lost',R.pend?`${R.pend} open`:'',R.W>R.Lo?'hot':'')}${t(R.rate==null?'–':R.rate+'%','Hit rate',R.streak?`Streak ${R.streak}`:'')}${t(`${PR.W}-${PR.Lo}`,'Parlays won-lost',PR.open?`${PR.open} open`:'',PR.W>PR.Lo?'hot':'')}${t((u>0?'+':'')+u.toFixed(2),'Units','1 unit a bet',u>0?'hot':'')}</div>
-   ${open.length?`<div class="rsub" style="padding:0 0 6px">Still open</div><div class="list">${open.map(({p})=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(p.fx.home,20)}</span><div class="m">${esc(propLabel(p))}<small>${esc(short(p.fx.home))} v ${esc(short(p.fx.away))} · ${fmtDay(p.fx.ko)}</small></div><div class="r">${p.odds!=null?`<b>${fmtOdds(p.odds)}</b>`:''}</div></div>`).join('')}</div>`:''}`}</div></section>`},
+   ${open.length?`<div class="rsub" style="padding:0 0 6px">Still open</div><div class="list">${open.map(({p})=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(p.fx.home,20)}</span><div class="m">${esc(propLabel(p))}<small>${esc(short(p.fx.home))} v ${esc(short(p.fx.away))} · ${fmtDay(p.fx.ko)}</small></div><div class="r">${p.odds!=null?`<b>${fmtOdds(p.odds)}</b>`:''}</div></div>`).join('')}</div>`:''}</div></div>`},
   streaks:()=>{const mine=n=>!!clubOf(n);const all=LGK.flatMap(lg=>teamsIn(lg).flatMap(t=>streaks(t,teamGames(lg,t)).map(x=>({...x,lg}))));
    const st=all.sort((a,b)=>(mine(b.team)-mine(a.team))||b.n-a.n).slice(0,7);
-   return `<div><div class="sh"><h2>Hot streaks</h2><a href="#bets">More in Bet Center</a></div><div class="panel list">${st.length?st.map(x=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(x.team,22)}</span><div class="m">${esc(x.team)}${mine(x.team)?' <span class="tag">Your team</span>':''}<small>${esc(x.t)} · ${esc(LGS[x.lg])}</small></div><div class="r"><span class="rt ${x.h}">${x.n}</span></div></div>`).join(''):'<div class="fx">No notable streaks right now.</div>'}</div></div>`},
+   return `<div><div class="sh"><h2>Hot streaks</h2><a href="#bets">More in Bet Center</a></div><div class="panel list">${st.length?st.map(x=>`<div class="fx" style="grid-template-columns:auto minmax(0,1fr) auto"><span>${badge(x.team,22)}</span><div class="m">${esc(x.team)}${mine(x.team)?' <span class="yt">Your team</span>':''}<small>${esc(x.t)} · ${esc(LGS[x.lg])}</small></div><div class="r"><span class="rt ${x.h}">${x.n}</span></div></div>`).join(''):'<div class="fx">No notable streaks right now.</div>'}</div></div>`},
   headlines:()=>`<section><div class="sh"><h2>Headlines</h2><a href="#news">All news</a></div><div class="news">${newsCards(D.news.slice(0,5),true)}</div></section>`
  };
  const on=HOME.o.filter(wOn),sides=on.filter(i=>WSIDE.has(i));
@@ -1090,6 +1100,7 @@ function pickFeat(){
  return first?genFeat(first):null;
 }
 function rebuild(){
+ try{document.documentElement.style.setProperty('--t1',(K[myTeams[0]]||['#c7f25a'])[0])}catch(e){}
  C={};myTeams.forEach(n=>{const ck=Object.keys(CUR).find(k=>CUR[k].tableName===n);if(ck)C[ck]=CUR[ck];else C[slug(n)]=genClub(n)});
  pages=[["home","Home"],...Object.entries(C).map(([k,c])=>[k,navLabel(k,c)]),["scores","Scores"],["standings","Standings"],["bets","Bet Center"],["news","News"]];
  FEAT=pickFeat();renderTicker();
