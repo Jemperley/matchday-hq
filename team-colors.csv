@@ -1,0 +1,249 @@
+league,espn_id,abbr,team,primary,secondary
+NFL,22,ARI,Arizona Cardinals,#a40227,#ffffff
+NFL,1,ATL,Atlanta Falcons,#a71930,#000000
+NFL,33,BAL,Baltimore Ravens,#29126f,#000000
+NFL,2,BUF,Buffalo Bills,#00338d,#d50a0a
+NFL,29,CAR,Carolina Panthers,#0085ca,#000000
+NFL,3,CHI,Chicago Bears,#0b1c3a,#e64100
+NFL,4,CIN,Cincinnati Bengals,#fb4f14,#000000
+NFL,5,CLE,Cleveland Browns,#472a08,#ff3c00
+NFL,6,DAL,Dallas Cowboys,#002a5c,#b0b7bc
+NFL,7,DEN,Denver Broncos,#0a2343,#fc4c02
+NFL,8,DET,Detroit Lions,#0076b6,#bbbbbb
+NFL,9,GB,Green Bay Packers,#204e32,#ffb612
+NFL,34,HOU,Houston Texans,#021018,#eb0028
+NFL,11,IND,Indianapolis Colts,#003b75,#ffffff
+NFL,30,JAX,Jacksonville Jaguars,#007487,#d7a22a
+NFL,12,KC,Kansas City Chiefs,#e31837,#ffb612
+NFL,13,LV,Las Vegas Raiders,#000000,#a5acaf
+NFL,24,LAC,Los Angeles Chargers,#0080c6,#ffc20e
+NFL,14,LAR,Los Angeles Rams,#003594,#ffd100
+NFL,15,MIA,Miami Dolphins,#008e97,#fc4c02
+NFL,16,MIN,Minnesota Vikings,#4f2683,#ffc62f
+NFL,17,NE,New England Patriots,#002a5c,#c60c30
+NFL,18,NO,New Orleans Saints,#d3bc8d,#000000
+NFL,19,NYG,New York Giants,#003c7f,#c9243f
+NFL,20,NYJ,New York Jets,#115740,#ffffff
+NFL,21,PHI,Philadelphia Eagles,#06424d,#000000
+NFL,23,PIT,Pittsburgh Steelers,#000000,#ffb612
+NFL,25,SF,San Francisco 49ers,#aa0000,#b3995d
+NFL,26,SEA,Seattle Seahawks,#002a5c,#69be28
+NFL,27,TB,Tampa Bay Buccaneers,#bd1c36,#3e3a35
+NFL,10,TEN,Tennessee Titans,#4495d2,#001532
+NFL,28,WSH,Washington Commanders,#5a1414,#ffb612
+NBA,1,ATL,Atlanta Hawks,#c8102e,#fdb927
+NBA,2,BOS,Boston Celtics,#008348,#ffffff
+NBA,17,BKN,Brooklyn Nets,#000000,#ffffff
+NBA,30,CHA,Charlotte Hornets,#008ca8,#1d1060
+NBA,4,CHI,Chicago Bulls,#ce1141,#000000
+NBA,5,CLE,Cleveland Cavaliers,#860038,#bc945c
+NBA,6,DAL,Dallas Mavericks,#0064b1,#bbc4ca
+NBA,7,DEN,Denver Nuggets,#0e2240,#fec524
+NBA,8,DET,Detroit Pistons,#1d428a,#c8102e
+NBA,9,GS,Golden State Warriors,#fdb927,#1d428a
+NBA,10,HOU,Houston Rockets,#ce0e2d,#000000
+NBA,11,IND,Indiana Pacers,#0c2340,#ffd520
+NBA,12,LAC,LA Clippers,#12173f,#c8102e
+NBA,13,LAL,Los Angeles Lakers,#552583,#fdb927
+NBA,29,MEM,Memphis Grizzlies,#5d76a9,#12173f
+NBA,14,MIA,Miami Heat,#98002e,#000000
+NBA,15,MIL,Milwaukee Bucks,#00471b,#eee1c6
+NBA,16,MIN,Minnesota Timberwolves,#266092,#79bc43
+NBA,3,NO,New Orleans Pelicans,#0a2240,#b4975a
+NBA,18,NY,New York Knicks,#1d428a,#f58426
+NBA,25,OKC,Oklahoma City Thunder,#007ac1,#ef3b24
+NBA,19,ORL,Orlando Magic,#0150b5,#9ca0a3
+NBA,20,PHI,Philadelphia 76ers,#1d428a,#e01234
+NBA,21,PHX,Phoenix Suns,#29127a,#e56020
+NBA,22,POR,Portland Trail Blazers,#e03a3e,#000000
+NBA,23,SAC,Sacramento Kings,#5a2d81,#6a7a82
+NBA,24,SA,San Antonio Spurs,#000000,#c4ced4
+NBA,28,TOR,Toronto Raptors,#d91244,#000000
+NBA,26,UTAH,Utah Jazz,#4e008e,#79a3dc
+NBA,27,WSH,Washington Wizards,#e31837,#002b5c
+NHL,25,ANA,Anaheim Ducks,#fc4c02,#000000
+NHL,1,BOS,Boston Bruins,#231f20,#fdb71a
+NHL,2,BUF,Buffalo Sabres,#00468b,#fdb71a
+NHL,3,CGY,Calgary Flames,#dd1a32,#000000
+NHL,7,CAR,Carolina Hurricanes,#e30426,#000000
+NHL,4,CHI,Chicago Blackhawks,#e31937,#000000
+NHL,17,COL,Colorado Avalanche,#860038,#005ea3
+NHL,29,CBJ,Columbus Blue Jackets,#002d62,#e31937
+NHL,9,DAL,Dallas Stars,#20864c,#000000
+NHL,5,DET,Detroit Red Wings,#e30526,#ffffff
+NHL,6,EDM,Edmonton Oilers,#00205b,#ff4c00
+NHL,26,FLA,Florida Panthers,#e51937,#002d62
+NHL,8,LA,Los Angeles Kings,#121212,#a2aaad
+NHL,30,MIN,Minnesota Wild,#124734,#ae122a
+NHL,10,MTL,Montreal Canadiens,#c41230,#013a81
+NHL,27,NSH,Nashville Predators,#fdba31,#002d62
+NHL,11,NJ,New Jersey Devils,#e30b2b,#000000
+NHL,12,NYI,New York Islanders,#00529b,#f47d31
+NHL,13,NYR,New York Rangers,#0056ae,#e51937
+NHL,14,OTT,Ottawa Senators,#dd1a32,#b79257
+NHL,15,PHI,Philadelphia Flyers,#fe5823,#000000
+NHL,16,PIT,Pittsburgh Penguins,#000000,#fdb71a
+NHL,18,SJ,San Jose Sharks,#00788a,#070707
+NHL,124292,SEA,Seattle Kraken,#000d33,#a3dce4
+NHL,19,STL,St. Louis Blues,#0070b9,#fdb71a
+NHL,20,TB,Tampa Bay Lightning,#003e7e,#ffffff
+NHL,21,TOR,Toronto Maple Leafs,#003e7e,#ffffff
+NHL,129764,UTAH,Utah Mammoth,#000000,#7ab2e1
+NHL,22,VAN,Vancouver Canucks,#003e7e,#008752
+NHL,37,VGK,Vegas Golden Knights,#344043,#b4975a
+NHL,23,WSH,Washington Capitals,#d71830,#0b1f41
+NHL,28,WPG,Winnipeg Jets,#002d62,#c41230
+MLB,29,ARI,Arizona Diamondbacks,#aa182c,#000000
+MLB,11,ATH,Athletics,#003831,#efb21e
+MLB,15,ATL,Atlanta Braves,#0c2340,#ba0c2f
+MLB,1,BAL,Baltimore Orioles,#df4601,#000000
+MLB,2,BOS,Boston Red Sox,#0d2b56,#bd3039
+MLB,16,CHC,Chicago Cubs,#0e3386,#cc3433
+MLB,4,CHW,Chicago White Sox,#000000,#c4ced4
+MLB,17,CIN,Cincinnati Reds,#c6011f,#ffffff
+MLB,5,CLE,Cleveland Guardians,#002b5c,#e31937
+MLB,27,COL,Colorado Rockies,#33006f,#000000
+MLB,6,DET,Detroit Tigers,#0a2240,#ff4713
+MLB,18,HOU,Houston Astros,#002d62,#eb6e1f
+MLB,7,KC,Kansas City Royals,#004687,#7ab2dd
+MLB,3,LAA,Los Angeles Angels,#ba0021,#c4ced4
+MLB,19,LAD,Los Angeles Dodgers,#005a9c,#ffffff
+MLB,28,MIA,Miami Marlins,#00a3e0,#000000
+MLB,8,MIL,Milwaukee Brewers,#13294b,#ffc72c
+MLB,9,MIN,Minnesota Twins,#031f40,#e20e32
+MLB,21,NYM,New York Mets,#002d72,#ff5910
+MLB,10,NYY,New York Yankees,#132448,#c4ced4
+MLB,22,PHI,Philadelphia Phillies,#e81828,#003278
+MLB,23,PIT,Pittsburgh Pirates,#000000,#fdb827
+MLB,25,SD,San Diego Padres,#2f241d,#ffc425
+MLB,26,SF,San Francisco Giants,#000000,#fd5a1e
+MLB,12,SEA,Seattle Mariners,#005c5c,#0c2c56
+MLB,24,STL,St. Louis Cardinals,#be0a14,#001541
+MLB,30,TB,Tampa Bay Rays,#092c5c,#8fbce6
+MLB,13,TEX,Texas Rangers,#003278,#c0111f
+MLB,14,TOR,Toronto Blue Jays,#134a8e,#6cace5
+MLB,20,WSH,Washington Nationals,#ab0003,#11225b
+NCAA,2579,SC,South Carolina Gamecocks,#73000a,#000000
+NCAA,61,UGA,Georgia Bulldogs,#ba0c2f,#2c2a29
+NCAA,2628,TCU,TCU Horned Frogs,#4d1979,#ffffff
+NCAA,254,UTAH,Utah Utes,#be0000,#ffffff
+NCAA,333,ALA,Alabama Crimson Tide,#9e1b32,#ffffff
+NCAA,236,UTC,Chattanooga Mocs,#00386b,#dca71d
+NCAA,130,MICH,Michigan Wolverines,#00274c,#ffcb05
+NCAA,26,UCLA,UCLA Bruins,#2774ae,#f2a900
+NCAA,251,TEX,Texas Longhorns,#af5c37,#ffffff
+NCAA,8,ARK,Arkansas Razorbacks,#a32136,#ffffff
+NCAA,239,BAY,Baylor Bears,#154734,#ffb81c
+NCAA,87,ND,Notre Dame Fighting Irish,#062340,#c99700
+NCAA,2567,SMU,SMU Mustangs,#a80000,#0033a1
+NCAA,2390,MIA,Miami Hurricanes,#f47423,#035131
+NCAA,259,VT,Virginia Tech Hokies,#6a2c3e,#cf4520
+NCAA,264,WASH,Washington Huskies,#33006f,#e8d3a2
+NCAA,84,IU,Indiana Hoosiers,#970310,#ffffff
+NCAA,2633,TENN,Tennessee Volunteers,#ff8200,#ffffff
+NCAA,99,LSU,LSU Tigers,#461d76,#fdd023
+NCAA,2305,KU,Kansas Jayhawks,#0051ba,#e8000d
+NCAA,252,BYU,BYU Cougars,#0047ba,#002e5d
+NCAA,59,GT,Georgia Tech Yellow Jackets,#b3a369,#ffffff
+NCAA,154,WAKE,Wake Forest Demon Deacons,#ceb888,#2c2a29
+NCAA,2641,TTU,Texas Tech Red Raiders,#da291c,#000000
+NCAA,158,NEB,Nebraska Cornhuskers,#e31937,#ffffff
+NCAA,194,OSU,Ohio State Buckeyes,#ba0c2f,#a8adb4
+NCAA,356,ILL,Illinois Fighting Illini,#ff5f05,#13294b
+NCAA,2294,IOWA,Iowa Hawkeyes,#231f20,#fcd116
+NCAA,142,MIZ,Missouri Tigers,#f1b82d,#000000
+NCAA,96,UK,Kentucky Wildcats,#0033a0,#ffffff
+NCAA,68,BOIS,Boise State Broncos,#0033a0,#d64309
+NCAA,21,SDSU,San Diego State Aztecs,#a6192e,#000000
+NCAA,30,USC,USC Trojans,#9d2235,#ffc72c
+NCAA,120,MD,Maryland Terrapins,#ce1126,#ffffff
+NCAA,2306,KSU,Kansas State Wildcats,#330a57,#e2e3e4
+NCAA,12,ARIZ,Arizona Wildcats,#cc0033,#003366
+NCAA,277,WVU,West Virginia Mountaineers,#eaaa00,#002855
+NCAA,248,HOU,Houston Cougars,#c8102e,#ffffff
+NCAA,201,OU,Oklahoma Sooners,#990000,#ffffff
+NCAA,245,TA&M,Texas A&M Aggies,#500000,#ffffff
+NCAA,97,LOU,Louisville Cardinals,#c9001f,#ffffff
+NCAA,221,PITT,Pittsburgh Panthers,#003594,#ffb81c
+NCAA,57,FLA,Florida Gators,#0021a5,#fa4616
+NCAA,238,VAN,Vanderbilt Commodores,#000000,#cfae70
+NCAA,145,MISS,Ole Miss Rebels,#13294b,#cf142b
+NCAA,2747,WOF,Wofford Terriers,#533b23,#f0f0f0
+NCAA,2132,CIN,Cincinnati Bearcats,#000000,#e00122
+NCAA,38,COLO,Colorado Buffaloes,#cfb87c,#000000
+NCAA,103,BC,Boston College Eagles,#8c2232,#dbcca6
+NCAA,183,SYR,Syracuse Orange,#000e54,#ff431b
+NCAA,135,MINN,Minnesota Golden Gophers,#5e0a2f,#fab41c
+NCAA,77,NU,Northwestern Wildcats,#492f92,#ffffff
+NCAA,2509,PUR,Purdue Boilermakers,#ceb888,#000000
+NCAA,275,WIS,Wisconsin Badgers,#a00000,#ffffff
+NCAA,349,ARMY,Army Black Knights,#000000,#d3bc8d
+NCAA,151,ECU,East Carolina Pirates,#582c83,#ffc72c
+NCAA,2426,NAVY,Navy Midshipmen,#00225b,#b5a67c
+NCAA,235,MEM,Memphis Tigers,#004991,#8e908f
+NCAA,2655,TULN,Tulane Green Wave,#006747,#418fde
+NCAA,249,UNT,North Texas Mean Green,#068f33,#ffffff
+NCAA,258,UVA,Virginia Cavaliers,#232d4b,#f84c1e
+NCAA,153,UNC,North Carolina Tar Heels,#7bafd4,#13294b
+NCAA,344,MSST,Mississippi State Bulldogs,#5d1725,#c1c6c8
+NCAA,2635,TNTC,Tennessee Tech Golden Eagles,#5a4099,#ffde00
+NCAA,2335,LIB,Liberty Flames,#0a254e,#b72025
+NCAA,98,WKU,Western Kentucky Hilltoppers,#e13a3e,#ffffff
+NCAA,202,TLSA,Tulsa Golden Hurricane,#003595,#d0b787
+NCAA,2429,CLT,Charlotte 49ers,#005035,#a49665
+NCAA,55,JXST,Jacksonville State Gamecocks,#cc0000,#000000
+NCAA,2623,MOST,Missouri State Bears,#5e0009,#ffffff
+NCAA,2534,SHSU,Sam Houston Bearkats,#f56423,#ffffff
+NCAA,2393,MTSU,Middle Tennessee Blue Raiders,#036eb7,#ffffff
+NCAA,2226,FAU,Florida Atlantic Owls,#003366,#cc0000
+NCAA,58,USF,South Florida Bulls,#006747,#cfc493
+NCAA,2026,APP,App State Mountaineers,#000000,#ffcd00
+NCAA,2433,ULM,UL Monroe Warhawks,#840029,#fdb913
+NCAA,309,UL,Louisiana Ragin' Cajuns,#ce181e,#000000
+NCAA,324,CCU,Coastal Carolina Chanticleers,#006f71,#a27752
+NCAA,166,NMSU,New Mexico State Aggies,#7e141b,#231f20
+NCAA,48,DEL,Delaware Blue Hens,#00539f,#ffd200
+NCAA,338,KENN,Kennesaw State Owls,#fdbb30,#0b1315
+NCAA,2229,FIU,Florida International Panthers,#091f3f,#c3993f
+NCAA,2,AUB,Auburn Tigers,#002b5c,#f26522
+NCAA,2535,SAM,Samford Bulldogs,#005485,#bc0023
+NCAA,52,FSU,Florida State Seminoles,#782f40,#ceb888
+NCAA,152,NCSU,NC State Wolfpack,#cc0000,#ffffff
+NCAA,213,PSU,Penn State Nittany Lions,#061440,#ffffff
+NCAA,164,RUTG,Rutgers Scarlet Knights,#ce0e2d,#ffffff
+NCAA,41,CONN,UConn Huskies,#0c2340,#a2aaad
+NCAA,295,ODU,Old Dominion Monarchs,#003768,#a1d2f1
+NCAA,2449,NDSU,North Dakota State Bison,#01402a,#ffffff
+NCAA,2459,NIU,Northern Illinois Huskies,#c8102e,#000000
+NCAA,2653,TROY,Troy Trojans,#862633,#b1b1b1
+NCAA,290,GASO,Georgia Southern Eagles,#041e42,#a3aaae
+NCAA,276,MRSH,Marshall Thundering Herd,#00b140,#000000
+NCAA,2247,GAST,Georgia State Panthers,#0039a6,#ffffff
+NCAA,2572,USM,Southern Miss Golden Eagles,#ffc72c,#231f20
+NCAA,6,USA,South Alabama Jaguars,#00205b,#bf0d3e
+NCAA,326,TXST,Texas State Bobcats,#501214,#6a5638
+NCAA,265,WSU,Washington State Cougars,#a60f2d,#4d4d4d
+NCAA,23,SJSU,San José State Spartans,#0038a8,#ffb81a
+NCAA,2439,UNLV,UNLV Rebels,#cf0a2c,#cac8c8
+NCAA,2348,LT,Louisiana Tech Bulldogs,#003087,#cb333b
+NCAA,2032,ARST,Arkansas State Red Wolves,#cc092f,#000000
+NCAA,25,CAL,California Golden Bears,#041e42,#ffc72c
+NCAA,24,STAN,Stanford Cardinal,#8c1515,#ffffff
+NCAA,278,FRES,Fresno State Bulldogs,#b1102b,#13284c
+NCAA,36,CSU,Colorado State Rams,#004c23,#c8c372
+NCAA,5,UAB,UAB Blazers,#1a5632,#fdb913
+NCAA,2636,UTSA,UTSA Roadrunners,#0c2340,#f15a22
+NCAA,9,ASU,Arizona State Sun Devils,#ffc627,#8c1d40
+NCAA,197,OKST,Oklahoma State Cowboys,#fe5c00,#000000
+NCAA,204,ORST,Oregon State Beavers,#dc4405,#000000
+NCAA,328,USU,Utah State Aggies,#0f2439,#ffffff
+NCAA,2440,NEV,Nevada Wolf Pack,#041e42,#8a8d8f
+NCAA,62,HAW,Hawai'i Rainbow Warriors,#005737,#000000
+NCAA,150,DUKE,Duke Blue Devils,#00539b,#ffffff
+NCAA,2000,ACU,Abilene Christian Wildcats,#592d82,#b1b3b3
+NCAA,2005,AF,Air Force Falcons,#003594,#ffffff
+NCAA,2006,AKR,Akron Zips,#041e42,#c5b783
+NCAA,2010,AAMU,Alabama A&M Bulldogs,#790000,#ffffff
+NCAA,2011,ALST,Alabama State Hornets,#e9a900,#0a0a0a
+NCAA,2016,ALCN,Alcorn State Braves,#4b0058,#46166a
+NCAA,2029,UAPB,Arkansas-Pine Bluff Golden Lions,#e0aa0f,#eaaa00
