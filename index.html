@@ -1686,7 +1686,7 @@ function usW(sp,L,st){
  teams:()=>fav.length?`<section><div class="sh"><h2>Your teams</h2><button class="chip" data-uspick="1">Edit teams</button></div><div class="clubs">${fav.map(t=>{const ev=L.find(e=>e.home.id===t.id||e.away.id===t.id),me=ev?(ev.home.id===t.id?ev.home:ev.away):null,sr=standRow(st,t.id);
   return `<a class="cc" href="#s/${sp}/team/${t.id}" style="--c:#${t.color};--ct:${lum('#'+t.color)>.6?'#0a0e13':'#ffffff'}"><div class="top">${usBadge(t,46)}<h3><span class="ln">${esc(t.name)}</span><span class="sn">${esc(t.abbr)}</span></h3><div class="pos">${esc((me&&me.rec)||(sr&&sr.rec)||'–')}<small>${esc(sr&&sr.grp||cf.short)}</small></div></div>
   <div class="row"><span>${sr&&sr.streak?'Streak '+esc(sr.streak):''}</span></div>
-  ${ev?`<div class="nx"><span>${ev.state==='in'?'Live now':ev.state==='post'?'Latest':'Next'} · ${ev.state==='pre'?fmtDay(ev.ko)+', '+fmtTime(ev.ko)+' CT':esc(ev.detail)}${ev.tv?' · '+esc(ev.tv):''}</span>${esc(ev.away.abbr)} ${ev.state!=='pre'?`${ev.away.score}–${ev.home.score}`:'@'} ${esc(ev.home.abbr)}</div>`:''}</a>`}).join('')}</div></section>`
+  ${nextLine(sp,t.id)}</a>`}).join('')}</div></section>`
   :`<div class="panel intro"><div><b>Make it yours.</b> Pick your ${esc(cf.name)} teams to get their games first, their own pages and highlights across the site.</div><button class="chip on" data-uspick="1">Pick your ${esc(cf.short)} teams</button></div>`,
  games:()=>`<section><div class="sh"><h2>${L.some(e=>e.state==='in')?'Live and today':'Games'}</h2><a href="#s/${sp}/scores">All scores</a></div><div class="ugrid">${L.slice().sort((a,b)=>(a.state==='in'?0:a.state==='pre'?1:2)-(b.state==='in'?0:b.state==='pre'?1:2)||(evMine(sp,b)-evMine(sp,a))||(a.ko<b.ko?-1:1)).slice(0,12).map(usCard).join('')||'<div class="panel empty">No games today.</div>'}</div></section>`,
  post:()=>{const P=postEvents(sp);return P&&P.length?usPost(sp,true):''},
@@ -2016,6 +2016,27 @@ async function socLiveRun(){
 }
 function updLabel(){const el=document.getElementById('upd');if(!el)return;const live=Object.keys(SOCLIVE.tables).length;el.innerHTML='<span class="lvdot"></span>'+(live?'Live scores and tables · news updated ':'Live scores · tables and news updated ')+esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' CT';el.title=live?'Scores and tables come live from ESPN. Lineups, news and match previews refresh hourly on match days.':'Scores update live during games. Tables, lineups and news refresh hourly on match days.'}
 let socLiveT=null;function socLiveLoop(){clearTimeout(socLiveT);socLiveRun().finally(()=>{socLiveT=setTimeout(socLiveLoop,LIVE.some(g=>g.state==='in')?120000:600000)})}
+/* a team's next and last game: today's slate first, then the team's schedule, then a scan of the scoreboard around today */
+function teamNext(sp,id){
+ const L=slate(sp)||[],td=L.find(e=>(e.home.id===id||e.away.id===id));
+ const sch=want(sp,`teams/${id}/schedule`,30*6e4),sk=sp+'|teams/'+id+'/schedule';
+ let evs=null,full=false;
+ if(sch){evs=(sch.events||[]).map(e=>evParse(e,sp));full=true}
+ else if(FAIL[sk]){const g=US[sp].groups?'&groups='+US[sp].groups:'',fw=sp==='cbb'?10:sp==='nba'||sp==='nhl'?14:45,bw=sp==='cbb'?10:30;
+  const f=want(sp,`scoreboard?dates=${todayCT().replace(/-/g,'')}-${addDay(todayCT(),fw).replace(/-/g,'')}${g}&limit=1000`,60*6e4),b=want(sp,`scoreboard?dates=${addDay(todayCT(),-bw).replace(/-/g,'')}-${todayCT().replace(/-/g,'')}${g}&limit=1000`,60*6e4);
+  if(f||b)evs=[...((b||{}).events||[]),...((f||{}).events||[])].map(e=>evParse(e,sp)).filter(e=>e.home.id===id||e.away.id===id)}
+ const now=Date.now();
+ const next=td&&td.state!=='post'?td:evs?evs.filter(e=>!e.done&&e.state!=='post'&&parse(e.ko).getTime()>now-4*36e5).sort((a,b)=>a.ko<b.ko?-1:1)[0]||null:null;
+ const last=td&&td.state==='post'?td:evs?evs.filter(e=>e.done||e.state==='post').sort((a,b)=>a.ko<b.ko?1:-1)[0]||null:null;
+ let over=!!(evs&&full&&!next);
+ let nx=next;if(!nx&&sp==='cfb'){const P=postEvents(sp);if(P){nx=P.find(e=>(e.home.id===id||e.away.id===id)&&e.state!=='post')||null;const m=+todayCT().slice(5,7);if(!nx&&(m===12||m===1))over=true}}
+ return {next:nx,last,loading:!evs&&!td,full,over};
+}
+function nextLine(sp,id,x){const r=x||teamNext(sp,id),n=r.next,l=r.last;const vs=e=>{const home=e.home.id===id,op=home?e.away:e.home;return `${home?'vs':'@'} ${op.abbr||op.name}`};
+ const lastTxt=l?(()=>{const me=l.home.id===id?l.home:l.away,op=l.home.id===id?l.away:l.home,w=me.winner,tie=me.score===op.score;return `<div class="nx"><span>Last · ${fmtDay(l.ko)}${l.note?' · '+esc(bowlName(l)):''}</span>${w?'W':tie?'T':'L'} ${esc(me.score)}–${esc(op.score)} ${esc(vs(l))}</div>`})():'';
+ const nextTxt=n?`<div class="nx"><span>${n.state==='in'?'Live now':'Next'} · ${n.state==='in'?esc(n.detail):fmtDay(n.ko)+', '+fmtTime(n.ko)+' CT'}${n.tv?' · '+esc(n.tv):''}${n.note?' · '+esc(bowlName(n)):''}</span>${n.state==='in'?`${esc(n.away.abbr)} ${n.away.score}–${n.home.score} ${esc(n.home.abbr)}`:esc(vs(n))}</div>`
+  :r.loading?'<div class="nx"><span>Next</span>Looking up the schedule…</div>':r.over?`<div class="nx"><span>Next</span>Season's over — no more games scheduled</div>`:'<div class="nx"><span>Next</span>No games in the next few weeks</div>';
+ return nextTxt+lastTxt}
 /* ---------- My Teams: every team you follow, in every sport, on one page ---------- */
 function myTeamsPage(){
  const t=todayCT();
@@ -2032,7 +2053,7 @@ function myTeamsPage(){
    const cards=fav.map(tm=>{const ev=L.find(e=>e.home.id===tm.id||e.away.id===tm.id),me=ev?(ev.home.id===tm.id?ev.home:ev.away):null,sr=standRow(st,tm.id);
     return `<a class="cc" href="#s/${sp}/team/${tm.id}" style="--c:#${tm.color};--ct:${lum('#'+tm.color)>.6?'#0a0e13':'#ffffff'}"><div class="top">${usBadge(tm,46)}<h3><span class="ln">${esc(tm.name)}</span><span class="sn">${esc(tm.abbr)}</span></h3><div class="pos">${esc((me&&me.rec)||(sr&&sr.rec)||'–')}<small>${esc(sr&&sr.grp||US[sp].short)}</small></div></div>
     <div class="row"><span>${sr&&sr.streak?'Streak '+esc(sr.streak):''}</span></div>
-    ${ev?`<div class="nx"><span>${ev.state==='in'?'Live now':ev.state==='post'?'Latest':'Next'} · ${ev.state==='pre'?fmtDay(ev.ko)+', '+fmtTime(ev.ko)+' CT':esc(ev.detail)}${ev.tv?' · '+esc(ev.tv):''}</span>${esc(ev.away.abbr)} ${ev.state!=='pre'?`${ev.away.score}–${ev.home.score}`:'@'} ${esc(ev.home.abbr)}</div>`:`<div class="nx"><span>No game today</span>Tap for schedule, roster and stats</div>`}</a>`}).join('');
+    ${nextLine(sp,tm.id)}</a>`}).join('');
    html+=sec(sp,US[sp].name,spIcon(sp),`<button class="chip" data-mypick="${sp}">Edit ${esc(US[sp].short)} teams</button>`,cards)}finally{SPX=null}});
  if(none.length)html+=`<section><div class="sh"><h2>Add more sports</h2></div><div class="chips">${none.map(sp=>`<button class="chip mych" data-mypick="${sp}">${spIcon(sp)} Add ${esc(US[sp].name)} teams</button>`).join('')}</div></section>`;
  return `<div class="wrap"><section><div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">My Teams</h2><span class="tag">${myTeams.length+Object.values(USS.fav).reduce((n,L)=>n+(L||[]).length,0)} teams · every sport</span></div></section>${html}</div>`;
