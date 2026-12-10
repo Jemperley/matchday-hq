@@ -772,7 +772,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=81;
+const APPV=82;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -1533,6 +1533,41 @@ function mpStats(){const T=((MP.S||{}).boxscore||{}).teams||[];const h=T.find(t=
  if(known.length)return known;
  return (h.statistics||[]).slice(0,10).map(x=>{const y=get(a,x.name);return y?[x.label||x.name,x.displayValue,y.displayValue]:null}).filter(Boolean)}
 function mpPlayers(w){const R=((MP.S||{}).rosters||[]).find(r=>r.homeAway===w);if(!R)return null;const L=(R.roster||[]).map(p=>({n:(p.athlete||{}).displayName||'',sn:(p.athlete||{}).shortName||(p.athlete||{}).displayName||'',no:p.jersey||'',pos:((p.position||{}).abbreviation)||'',st:!!p.starter,inn:!!p.subbedIn,out:!!p.subbedOut,fp:+p.formationPlace||99}));return {formation:R.formation||'',xi:L.filter(p=>p.st).sort((a,b)=>a.fp-b.fp),bench:L.filter(p=>!p.st)}}
+/* ---------- soccer match "Lines & props" tab: three-way line, total goals, handicap, implied chances, last-5 goals vs the line, goal and assist chances ---------- */
+function mpLinesTab(S,state,H,A,hn,an,hk,ak){
+ if(typeof cDist==='function'&&hk&&ak&&cDist(hk.c,ak.c)<90){const alt=ak.c2&&cDist(hk.c,ak.c2)>=90?ak.c2:'#8a95a5';ak={...ak,c:alt,ct:lum(alt)>.5?'#0a0e13':'#fff',c2:lum(alt)>.5?'#0a0e13':'#fff'}}
+ const pc=(S.pickcenter||[])[0]||null,ho=pc&&pc.homeTeamOdds||{},ao=pc&&pc.awayTeamOdds||{},dr=pc&&pc.drawOdds||{},src=pc&&(pc.provider||{}).name;
+ const fo=v=>v==null||isNaN(+v)?'–':(+v>0?'+':'')+Math.round(+v),fl=v=>v==null||isNaN(+v)?'–':(+v>0?'+':'')+(+v);
+ const sh=n=>esc(short(n)),dot=k=>`<i class="lpdot" style="background:${k.c}"></i>`;
+ const ml=v=>v==null||isNaN(+v)?'':+v<0?`bet $${-Math.round(+v)} to win $100`:`bet $100 to win $${Math.round(+v)}`;
+ const row=(lab,k,big,small,fav)=>`<div class="lpside"><span class="lpn">${k?dot(k):''}${lab}${fav?'<span class="lpfav">FAV</span>':''}</span><span class="lpv"><b>${big}</b><small>${small}</small></span></div>`;
+ const hFav=ho.moneyLine!=null&&ao.moneyLine!=null&&+ho.moneyLine<+ao.moneyLine;
+ const sp=pc&&pc.spread!=null?+pc.spread:null;
+ const lines=pc?`<div class="lpg3">
+  <div class="lpc"><div class="lpk">Match result</div>${ho.moneyLine!=null?row(sh(hn),hk,fo(ho.moneyLine),ml(ho.moneyLine),hFav)+row('Draw',null,fo(dr.moneyLine),ml(dr.moneyLine))+row(sh(an),ak,fo(ao.moneyLine),ml(ao.moneyLine),!hFav):'<p class="fine">No result line posted.</p>'}</div>
+  <div class="lpc"><div class="lpk">Total goals</div>${pc.overUnder!=null?row('Over',null,pc.overUnder,fo(pc.overOdds))+row('Under',null,pc.overUnder,fo(pc.underOdds)):'<p class="fine">No total posted.</p>'}</div>
+  <div class="lpc"><div class="lpk">Handicap</div>${sp!=null?row(sh(hn),hk,fl(sp),fo(ho.spreadOdds))+row(sh(an),ak,fl(-sp),fo(ao.spreadOdds)):'<p class="fine">No handicap posted.</p>'}<p class="fine" style="margin:6px 0 0">−0.5 means the team must win; +0.5 means a draw or a win.</p></div></div>`:`<div class="empty">No sportsbook lines are posted for this match yet. They usually appear a few days before.</div>`;
+ /* line move + our clubs' players out */
+ const flip=pc&&state==='pre'&&ao.favoriteAtOpen!=null&&ho.favoriteAtOpen!=null&&((ao.favoriteAtOpen&&ho.favorite)||(ho.favoriteAtOpen&&ao.favorite));
+ const injOf=n=>{const m=clubOf(n);return m&&Array.isArray(m[1].injuries)?m[1].injuries:[]},outN=new Set([...injOf(hn),...injOf(an)].filter(x=>/out|suspend|ruled/i.test(x[1]||'')).map(x=>x[0]));
+ const LD=S.leaders||[],topN=[];LD.forEach(t=>(t.leaders||[]).filter(c=>/goals|assists/i.test(c.name||'')).forEach(c=>(c.leaders||[]).slice(0,2).forEach(l=>{const nm=(l.athlete||{}).displayName;if(outN.has(nm)&&!topN.includes(nm))topN.push(nm)})));
+ const move=state==='pre'&&(flip||topN.length)?`<div class="lpmove">${flip?`↔ <b>Line move:</b> ${sh(ao.favoriteAtOpen?an:hn)} were favored when lines opened. Now ${sh(ao.favorite?an:hn)} are favored. `:''}${topN.length?`${flip?'':'<b>Heads up:</b> '}${topN.slice(0,3).map(esc).join(', ')} ${topN.length>1?'are':'is'} out.`:''}</div>`:'';
+ /* implied chances, cut removed */
+ const w=v=>v==null||isNaN(+v)?null:(+v<0?-v/(-v+100):100/(+v+100)),ph=w(ho.moneyLine),pd=w(dr.moneyLine),pa=w(ao.moneyLine),tt=ph&&pd&&pa?ph+pd+pa:null;
+ const fav=tt?`<div class="lpsec"><h3 class="mph">Who's favored</h3><p class="lpsrc">What the match-result line implies, with the sportsbook's cut removed</p><div class="lpbar" style="height:34px"><i style="width:${ph/tt*100}%;background:${hk.c};color:${hk.ct||hk.c2||'#fff'}">${sh(hn)} ${Math.round(ph/tt*100)}%</i><i style="width:${pd/tt*100}%;background:#5a6a7c;color:#fff;justify-content:center">Draw ${Math.round(pd/tt*100)}%</i><i style="width:${pa/tt*100}%;background:${ak.c};color:${ak.ct||ak.c2||'#fff'};justify-content:flex-end">${Math.round(pa/tt*100)}% ${sh(an)}</i></div></div>`:'';
+ /* last 5: total goals vs the line, both teams scoring */
+ const ou=pc&&pc.overUnder!=null?+pc.overUnder:null,L5=S.lastFiveGames||[];
+ const l5=tm=>{const g=(L5.find(x=>((x.team||{}).id)===((tm.team||{}).id))||{}).events||[];return g.slice(0,5).map(e=>{const sc=String(e.score||'').split('-').map(Number);if(sc.length!==2||sc.some(isNaN))return null;const mine=e.gameResult==='W'?Math.max(...sc):e.gameResult==='L'?Math.min(...sc):sc[0];return {tot:sc[0]+sc[1],mine,theirs:sc[0]+sc[1]-mine,btts:sc[0]>0&&sc[1]>0,op:((e.opponent||{}).abbreviation||''),at:e.atVs==='@'?'@':''}}).filter(Boolean).reverse()};
+ const card=(tm,n)=>{const G=l5(tm);if(!G.length)return '';const mx=Math.max(ou||0,...G.map(g=>g.tot),3)*1.15,ov=ou!=null?G.filter(g=>g.tot>ou).length:null,bt=G.filter(g=>g.btts).length,avg=a=>(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1);
+  return `<div class="lpou"><div class="lpt"><b>${esc(n)}</b>${ov!=null?`<span>${ov} of ${G.length} went over</span>`:''}</div><div class="lpplot">${ou!=null?`<div class="lpline" style="bottom:${(ou/mx*100).toFixed(1)}%"><span>${ou}</span></div>`:''}${G.map(g=>{const h=(g.tot/mx*100).toFixed(1);return `<div class="lpb"><i class="${ou==null?'':g.tot>ou?'o':'u'}" style="height:${Math.max(2,h)}%"></i><em style="bottom:calc(${Math.max(2,h)}% + 2px)">${g.tot}</em></div>`}).join('')}</div><div class="lplabs">${G.map(g=>`<small>${g.at}${esc(g.op)}</small>`).join('')}</div><div class="lpavg"><span>Scored <b>${avg(G.map(g=>g.mine))}</b> a game</span><span>Conceded <b>${avg(G.map(g=>g.theirs))}</b></span><span>Both teams scored <b>${bt} of ${G.length}</b></span></div></div>`};
+ const ouS=L5.length?`<div class="lpsec"><h3 class="mph">${ou!=null?'Over/under check':'Recent goals'}</h3><p class="lpsrc">Total goals in each team's last 5 matches (all competitions)${ou!=null?` against this match's line of ${ou}`:''}</p><div class="lptwo">${card(H,hn)}${card(A,an)}</div></div>`:'';
+ /* goal and assist chances from each team's leaders */
+ const cards=[];LD.forEach(T=>{const isH=((T.team||{}).id)===((H.team||{}).id),k=isH?hk:ak,tn=isH?hn:an;(T.leaders||[]).forEach(c=>{const kind=/goals/i.test(c.name||'')?'goal':/assists/i.test(c.name||'')?'assist':null;if(!kind)return;(c.leaders||[]).slice(0,kind==='goal'?2:1).forEach(l=>{const d=String(l.displayValue||''),m=+((d.match(/Matches:\s*(\d+)/)||[])[1]),v=+((d.match(/(?:Goals|Assists):\s*(\d+)/)||[])[1]);if(!m||isNaN(v))return;const nm=(l.athlete||{}).displayName||'',out=outN.has(nm),pr=1-Math.exp(-v/m);
+   cards.push({g:kind==='goal'?'Goals':'Assists',html:`<div class="lppc ${out?'out':''}"><div class="lpwho"><span class="lpav" style="background:${k.c};color:${k.ct||k.c2||'#fff'}">${esc(nm.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><div><b>${esc(nm)}</b><small>${sh(tn)}</small></div></div>${out?`<div class="lpst">${kind==='goal'?'To score':'To assist'}<b>—</b></div><div class="lphit">Out for this match.</div><span class="lpout">OUT</span>`:`<div class="lpst">${kind==='goal'?'Chance to score':'Chance to get an assist'} · Projection<b>${Math.round(pr*100)}%</b></div><div class="lphit">${v} ${kind==='goal'?'goal':'assist'}${v===1?'':'s'} in ${m} matches this season</div>`}</div>`})})})});
+ const G=[...new Set(cards.map(c=>c.g))],fg=MP.lpf&&G.includes(MP.lpf)?MP.lpf:'All';
+ const props=cards.length?`<div class="lpsec"><h3 class="mph">Player props</h3><p class="lpsrc">Our projection for each team's top scorers and creators, from their league numbers this season. Not sportsbook prices.</p>${G.length>1?`<div class="chips" style="margin:0 0 12px">${['All',...G].map(g=>`<button class="chip ${g===fg?'on':''}" data-mlpf="${g}">${g}</button>`).join('')}</div>`:''}<div class="lpprops">${cards.filter(c=>fg==='All'||c.g===fg).map(c=>c.html).join('')}</div></div>`:'';
+ return `<h3 class="mph">Match lines</h3><p class="lpsrc">${src?esc(src)+' via ESPN · updates until kick-off':'Sportsbook lines via ESPN'}${state!=='pre'&&pc?' · these were the closing lines':''}</p>${lines}${move}${fav}${ouS}${props}<p class="fine" style="margin-top:22px">Lines are for information and fun with friends. Matchday HQ doesn't take bets. Projections are our estimates from season stats, not sportsbook prices. If you bet, you must be 21+ (18+ in some states). Gambling problem? Call 1-800-GAMBLER.</p>`;
+}
 function matchPage(lg,day,home,away){
  const key=[lg,day,home,away].join('|');if(MP.key!==key)setTimeout(()=>mpLoad(key,lg,day,home,away),0),MP={key,S:null,ev:null,err:'',loading:true,tab:'overview',t:null};
  const S=MP.S,c=mpComp(),st=mpStatus(),H=sideOf(c,'home'),A=sideOf(c,'away');
@@ -1545,7 +1580,7 @@ function matchPage(lg,day,home,away){
  const goals=w=>ev.filter(e=>e.type==='goal'&&e.side===w).map(e=>`<li>${esc(e.player||'Goal')} ${esc(e.min)}′${e.pen?' (pen)':''}${e.og?' (OG)':''}</li>`).join('');
  const hk=kit(hn),ak=kit(an);
  const statusTxt=state==='in'?`<span class="live">Live${clock?' · '+esc(clock):''}</span>`:state==='post'?'<span class="tag">Full time</span>':ko?`<span class="tag">${fmtDay(ko)} · ${fmtTime(ko)} ${TZL}</span>`:'';
- const tabs=[['overview','Overview'],['stats','Stats'],['lineups','Lineups'],['commentary','Commentary'],['h2h','Head to head']];
+ const tabs=[['overview','Overview'],['stats','Stats'],['lineups','Lineups'],['commentary','Commentary'],['h2h','Head to head'],...(linesOn()?[['lines','Lines & props']]:[])];if(!linesOn()&&MP.tab==='lines')MP.tab='overview';
  let body='';
  if(!S&&MP.loading)body='<div class="empty">Loading match details from ESPN…</div>';
  else if(!S)body=`<div class="empty">${MP.err==='notfound'?'ESPN doesn\'t list this game yet, so match details aren\'t available. Check back closer to kick-off.':'Match details couldn\'t be reached just now. Scores still update on the rest of the site.'}</div>`;
@@ -1569,6 +1604,7 @@ function matchPage(lg,day,home,away){
    const newsS=mN.length?`<h3 class="mph" style="margin-top:22px">Latest news</h3><div class="gnews">${mN.map(x=>`<a href="${esc(x.links.web.href)}" target="_blank" rel="noopener"><b>${esc(x.headline)}</b><small>${esc(x.src||'ESPN')}${x.published?' · '+esc(fmtDay(x.published)):''}</small></a>`).join('')}</div>`:'';
    body+=injS+newsS}
  }
+ else if(MP.tab==='lines')body=mpLinesTab(S,state,H,A,hn,an,hk,ak);
  else if(MP.tab==='stats'){const X=mpStats();
   body=X.length?`${state==='pre'?'<p class="fine" style="margin-top:0">Before kick-off ESPN shows season numbers. Match stats replace these once the game starts.</p>':''}<div class="pk" style="margin-bottom:4px"><span>${badge(hn,16)} <b>${esc(short(hn))}</b></span><span><b>${esc(short(an))}</b> ${badge(an,16)}</span></div>${X.map(s=>{const a=parseFloat(s[1]),b=parseFloat(s[2]);const pa=!isNaN(a)&&!isNaN(b)&&a+b>0?a/(a+b)*100:50;return `<div class="stat"><span class="v">${esc(s[1])}</span><div><div class="lb">${esc(s[0])}</div><div class="sbar"><i style="width:${pa}%;background:${hk.c}"></i><i style="width:${100-pa}%;background:${ak.c.toLowerCase()==='#ffffff'?'#cfd6dc':ak.c}"></i></div></div><span class="v">${esc(s[2])}</span></div>`}).join('')}`:'<div class="empty">Stats appear once the game is under way.</div>';
  }
@@ -3593,6 +3629,7 @@ function route(){
  if(CL(h)&&sub!=='stats'){mount('season',svg=>drawSeason(svg,CL(h),false));if(CL(h).lineup)mount('tpitch',svg=>drawPitch(svg,[{side:'full',c:CL(h).c,ring:CL(h).ct==='#ffffff'?'#ffffffaa':CL(h).ct,formation:CL(h).lineup.formation,players:CL(h).lineup.players}]))}
  view.querySelectorAll('[data-pick]').forEach(b=>b.onclick=openPicker);
  view.querySelectorAll('[data-mpt]').forEach(b=>b.onclick=()=>{MP.tab=b.dataset.mpt;keep()});
+ view.querySelectorAll('[data-mlpf]').forEach(b=>b.onclick=()=>{MP.lpf=b.dataset.mlpf;keep()});
  view.querySelectorAll('[data-sctab]').forEach(b=>b.onclick=()=>{SC.tab=b.dataset.sctab;keep()});
  view.querySelectorAll('[data-sfav]').forEach(b=>b.onclick=()=>{const n=b.dataset.sfav;if(!myTeams.includes(n)&&myTeams.length<MAXT){myTeams=[...myTeams,n];persistTeams();rebuild();location.hash=clubHref(null,n)}});
  view.querySelectorAll('[data-mh]').forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;location.hash=r.dataset.mh});
