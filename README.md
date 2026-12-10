@@ -15,7 +15,7 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 - **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v59), and set `APPV` in `index.html` to the same number. The version shows in the footer, so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
-- **Trivia** (`#trivia` or `#s/<sport>/trivia`, opened from the ? button in the header) has three parts.
+- **Trivia** (`#trivia` or `#s/<sport>/trivia`, the Trivia tab next to Pick'em) has three parts.
   - **Daily Challenge:** 10 questions, the same for everyone. About 5 are live, from yesterday's ESPN finals, this morning's standings and the top scorers (`tvLive()`). The rest are classic questions from `trivia.json`. The first player of the day saves the set to `trivia_days`, so everyone gets the same questions.
   - **Scores:** one try a day, saved to `trivia_scores`, ranked by right answers with ties going to the fastest player. Practice rounds (classic questions only) don't count.
   - **Adding questions:** put them in `trivia.json`, correct answer first.
