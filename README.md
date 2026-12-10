@@ -1,6 +1,6 @@
 # Matchday HQ
 
-A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Serie A, Ligue 1 and the Champions League, plus the NFL, NBA, MLB, NHL, college football and men's college basketball. It has scores, standings, team pages with stats, news, and Pick'em with friends.
+A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, MLS and the Champions League, plus the NFL, NBA, MLB, NHL, college football and men's college basketball. It has scores, standings, team pages with stats, news, and Pick'em with friends.
 
 ## How it works
 
@@ -13,7 +13,9 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v48), or visitors keep seeing the old version for a while.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v49), and set `APPV` in `index.html` to the same number. The version shows in the footer, so anyone can check they have the latest.
+- **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
+- **MLS** is live-only. Its table (both conferences), results and schedule come from ESPN (`usa.1`), not `data.json`.
 - **Pull before editing.** The scheduled task pushes `data.json` four times a day, so run `git pull` first to avoid push conflicts. Leave `data.json` to the refresh task unless a change needs it.
 - **Team pages share one layout across all sports.** That's a team-colored striped header (`thOpen()`), Overview and Stats tabs, and the same section styles.
   - Soccer favorites are rendered by `team()` and `teamStats()`.
