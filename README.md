@@ -1,6 +1,6 @@
 # Matchday HQ
 
-A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, MLS and the Champions League, plus the NFL, NBA, MLB, NHL, college football and men's college basketball. It has scores, standings, team pages with stats, news, and Pick'em with friends.
+A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, MLS and the Champions League, plus the NFL, NBA, MLB, NHL, college football and men's college basketball. It has scores, standings, team pages with stats, news, Pick'em with friends, and a daily Trivia challenge.
 
 ## How it works
 
@@ -9,12 +9,16 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 - `data.json` holds the hand-curated soccer layer: news, the featured match (lineups, TV, events), club storylines and last XI, and the fixture list for Arsenal, Manchester United and Villarreal, plus player stats, top scorers and squads. The page loads it on every visit.
 - A scheduled Claude task refreshes `data.json` at 6:43 AM, 10:43 AM, 2:43 PM and 6:43 PM Central and commits only that file. It reads ESPN's feed first and falls back to ESPN's web pages. The 6:43 AM run also refreshes players, scorers and squads.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable ("Add to Home Screen"). `sw.js` caches the app on each device.
-- Sign-in and Pick'em use Supabase (`config.js`, `supabase/pickem.sql`). Favorite teams are saved in the visitor's browser and synced to their account when signed in.
+- Sign-in, Pick'em and Trivia use Supabase (`config.js`, `supabase/pickem.sql`, `supabase/trivia.sql`). Favorite teams are saved in the visitor's browser and synced to their account when signed in.
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v57), and set `APPV` in `index.html` to the same number. The version shows in the footer, so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v58), and set `APPV` in `index.html` to the same number. The version shows in the footer, so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
+- **Trivia** (`#trivia` or `#s/<sport>/trivia`, opened from the ? button in the header) has three parts.
+  - **Daily Challenge:** 10 questions, the same for everyone. About 5 are live, from yesterday's ESPN finals, this morning's standings and the top scorers (`tvLive()`). The rest are classic questions from `trivia.json`. The first player of the day saves the set to `trivia_days`, so everyone gets the same questions.
+  - **Scores:** one try a day, saved to `trivia_scores`, ranked by right answers with ties going to the fastest player. Practice rounds (classic questions only) don't count.
+  - **Adding questions:** put them in `trivia.json`, correct answer first.
 - **Playoff brackets** share one component (`bracketHTML()`).
   - US Standings pages open with "If the playoffs started today", built from ESPN's `playoffSeed` (`usProjBracket()`). College football uses the CFP rankings or links to the real bracket (`cfbProjBracket()`).
   - The soccer Standings page shows the live MLS Cup Playoffs bracket (`mlsBracket()`, built from `MLSPOE`) and a Champions League knockout projection (`uclProj()`).
