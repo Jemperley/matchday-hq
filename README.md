@@ -13,13 +13,17 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v43), or visitors keep seeing the old version for a while.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v44), or visitors keep seeing the old version for a while.
 - **Pull before editing.** The scheduled task pushes `data.json` four times a day, so run `git pull` first to avoid push conflicts. Leave `data.json` to the refresh task unless a change needs it.
 - **Team pages share one layout across all sports.** That's a team-colored striped header (`thOpen()`), Overview and Stats tabs, and the same section styles.
   - Soccer favorites are rendered by `team()` and `teamStats()`.
   - A soccer team opened from a link but not followed uses the same page, through `TMPC`/`CL()`. Only teams that aren't in any league table fall back to `soccerClub()`.
   - Other sports use `usTeam()`, which also has Roster and Schedule tabs. Its helpers are `usGames`, `usWinsSvg`, `usScoreSvg`, `usLeaders`, `usStory` and `usMiniTable`. Division standings come from ESPN's `standings?level=3`.
 - **Followed soccer clubs load full squads and team news live** through `liveTeam()` and `wantS()`, with `data.json` as the fallback.
-- **Wording:** the site says "Schedule", not "Fixtures".
+- **Pick'em** stages picks in the browser (`PK.draft`, saved in localStorage) until the visitor presses Submit (`pkSubmit()`). The leaderboard shows right, wrong and points (1 per correct pick).
+- **Game lines** (spread, over/under, moneyline) come from ESPN's odds feed via `oddsOf()`. They're shown with `linesMini()` and `linesFull()` on scores, game pages and Pick'em cards. Game pages prefer the summary's `pickcenter`.
+- **Where to watch:** `tvLinks()` turns every network or app into its own chip and links the ones in `TVL`. Add new networks to `TVL`.
+- **US standings** (`usStandings()`): pro sports have Divisions, Conference (or League) and Whole league views from `standings?level=3`. College sports pick one conference at a time and show conference record first. `confName()` gives conferences their everyday names.
+- **Wording:** the site says "Schedule", not "Fixtures", and "Standings", not "Tables".
 
 Club badges are original designs in each club's colors, not official crests.
