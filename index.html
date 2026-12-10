@@ -157,7 +157,7 @@ html[data-theme=light] .ticker{background:linear-gradient(90deg,#5a8c0010,#fffff
 .th .stats .st{background:var(--c2)!important;color:var(--c2t)!important;box-shadow:0 6px 18px #0004}.th .stats .st span{opacity:.85}.thsash{position:absolute;top:0;bottom:8px;left:0;width:10px;background:var(--c2)}
 .tnb::after{content:'';display:block;width:min(120px,60%);height:5px;margin:10px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--p) 0 60%,var(--s) 60% 100%);box-shadow:0 0 0 1px #ffffff22}
 html[data-theme=light] #view.tacc a.tvc,html[data-theme=light] #view.tacc .rs.me b,html[data-theme=light] #view.tacc .yt,html[data-theme=light] #view.tacc .addp.on,html[data-theme=light] #view.tacc .plus,html[data-theme=light] #view.tacc .gtl b{color:#fff}
-.appv{display:inline-flex;vertical-align:middle;margin-left:8px}.appball{display:block}
+.appv{display:inline-flex;vertical-align:middle;margin-left:8px}.fupd{color:var(--ink);font-weight:600}.appball{display:block}
 .brsec{margin:6px 0 8px}.brconfs.one{grid-template-columns:minmax(0,1fr)}.brcup{max-width:340px}.brconfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:14px}
 .brw{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;overflow-x:auto}.brti{font:800 20px "Big Shoulders Display",sans-serif;margin:0 0 8px}
 .brk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:12px;min-width:min-content}.brcl{display:flex;flex-direction:column}.brhd{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:700;margin-bottom:8px}
@@ -715,8 +715,8 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=66;
-document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="appv">${ballSvg(APPV,36)}</span>`);
+const APPV=67;
+document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
 const tickMine=n=>Object.values(C).some(c=>[c.name,c.tableName,short(c.tableName),short(c.name)].includes(n));
