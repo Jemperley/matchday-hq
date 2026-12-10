@@ -1,15 +1,25 @@
 # Matchday HQ
 
-A personal football hub for the Premier League, La Liga, Bundesliga, Serie A, Ligue 1 and the Champions League: scores, standings, club pages with stats, news, and a Bet Center with model odds, props, parlays and a free score-picks game.
+A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Serie A, Ligue 1 and the Champions League, plus the NFL, NBA, MLB, NHL, college football and men's college basketball. It has scores, standings, team pages with stats, news, and Pick'em with friends.
 
 ## How it works
 
 - `index.html` is the whole app (HTML, CSS and JavaScript in one file).
-- `data.json` holds all the football data: results, fixtures, standings, players, lineups, news and the curated club pages. The page loads it on every visit.
-- A scheduled Claude task refreshes `data.json` and commits it to this repository (hourly on match days), so the site updates without redeploying anything.
-- `manifest.webmanifest`, `sw.js` and `icons/` make it installable as an app ("Add to Home Screen" on iPhone, "Install app" on Android and desktop Chrome).
-- Picks, slips, parlays and team choices are saved in each visitor's own browser.
+- Most data loads live from ESPN's public feed (`site.api.espn.com`) in the visitor's browser: scores, standings, schedules, rosters, player stats, team leaders and team news, for every team in every sport.
+- `data.json` holds the hand-curated soccer layer: news, the featured match (lineups, TV, events), club storylines and last XI, and the fixture list for Arsenal, Manchester United and Villarreal, plus player stats, top scorers and squads. The page loads it on every visit.
+- A scheduled Claude task refreshes `data.json` at 6:43 AM, 10:43 AM, 2:43 PM and 6:43 PM Central and commits only that file. It reads ESPN's feed first and falls back to ESPN's web pages. The 6:43 AM run also refreshes players, scorers and squads.
+- `manifest.webmanifest`, `sw.js` and `icons/` make it installable ("Add to Home Screen"). `sw.js` caches the app on each device.
+- Sign-in and Pick'em use Supabase (`config.js`, `supabase/pickem.sql`). Favorite teams are saved in the visitor's browser and synced to their account when signed in.
 
-Odds on the site are the site's own estimates from a goals model, not sportsbook prices. For fun only: if you bet for real you must be 21+ where it's legal; help is available at 1-800-GAMBLER.
+## Notes for making changes
 
-Club badges are original designs in each club's colours, not official crests.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v43), or visitors keep seeing the old version for a while.
+- **Pull before editing.** The scheduled task pushes `data.json` four times a day, so run `git pull` first to avoid push conflicts. Leave `data.json` to the refresh task unless a change needs it.
+- **Team pages share one layout across all sports.** That's a team-colored striped header (`thOpen()`), Overview and Stats tabs, and the same section styles.
+  - Soccer favorites are rendered by `team()` and `teamStats()`.
+  - A soccer team opened from a link but not followed uses the same page, through `TMPC`/`CL()`. Only teams that aren't in any league table fall back to `soccerClub()`.
+  - Other sports use `usTeam()`, which also has Roster and Schedule tabs. Its helpers are `usGames`, `usWinsSvg`, `usScoreSvg`, `usLeaders`, `usStory` and `usMiniTable`. Division standings come from ESPN's `standings?level=3`.
+- **Followed soccer clubs load full squads and team news live** through `liveTeam()` and `wantS()`, with `data.json` as the fallback.
+- **Wording:** the site says "Schedule", not "Fixtures".
+
+Club badges are original designs in each club's colors, not official crests.
