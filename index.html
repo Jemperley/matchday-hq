@@ -244,6 +244,8 @@ a#gear.on{border-color:var(--acc);color:var(--acc)}@media(max-width:600px){#gear
 @media(max-width:820px){.lpg3,.lptwo,.lpprops{grid-template-columns:1fr}.lprow{grid-template-columns:1fr;gap:4px}}
 .lphr{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;margin:2px 0 8px}.lphr b{color:var(--win)}.lphr span{color:var(--soft);font-size:12px}.lpgames{display:flex;gap:6px}.lpgames span{flex:1;text-align:center;border-radius:8px;padding:5px 0 3px;background:color-mix(in srgb,var(--ink) 7%,transparent)}.lpgames span.o{background:color-mix(in srgb,var(--win) 28%,transparent)}.lpgames b{display:block;font-size:14px}.lpgames small{display:block;font-size:10px;color:var(--soft)}
 .lprw{border-top:1px solid var(--line);padding:10px 0 4px;margin-top:10px}.lprw .lphr{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.lplab{flex:1;color:var(--soft);font-size:13px}.lprw .lpln{font:800 20px Arial,sans-serif;color:var(--ink)}.lprw .lpok.lo{color:var(--soft)}.lpok{color:var(--win);font-size:13px}.lpav2{font-size:11px;color:var(--soft);margin-top:4px;text-align:right}
+.prsec{margin:0 0 18px}.prsec h4{margin:0 0 6px;font-size:15px}.prsec h4 small{color:var(--soft);font-weight:500;font-size:12px;margin-left:6px}.prw{display:grid;grid-template-columns:minmax(170px,1.3fr) 80px 110px minmax(220px,2fr);gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.prwho{display:flex;align-items:center;gap:10px;min-width:0}.prwho b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prwho small{display:block;color:var(--soft);font-size:12px}.prln b{display:block;font:800 19px Arial,sans-serif}.prln small{color:var(--soft);font-size:11px}.prok{font-size:13px;font-weight:700;color:var(--win)}.prok.lo{color:var(--soft);font-weight:600}.prw .lpgames span{padding:4px 0 2px}
+@media(max-width:720px){.prw{grid-template-columns:1fr auto;gap:6px 10px}.prw .prln{text-align:right}.prw .prok{grid-column:1}.prw .lpgames{grid-column:1/-1}}
 .rncam{position:absolute;left:0;right:0;top:0;height:200%;animation:rndrop 1.6s cubic-bezier(.65,0,.3,1) forwards}.rnsc{height:50%}.rnsc .rnsvg{height:100%}@keyframes rndrop{0%{transform:translateY(0);filter:blur(0)}45%{filter:blur(3px)}100%{transform:translateY(-50%);filter:blur(0)}}
 .rndroplab{position:absolute;left:50%;top:46%;z-index:4;transform:translate(-50%,-50%);text-align:center;pointer-events:none;animation:rndl 1.9s ease forwards}.rndroplab small{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#c7f25a}.rndroplab b{font:800 clamp(36px,6vw,64px)/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 4px 30px #000}@keyframes rndl{0%{opacity:0;transform:translate(-50%,-30%)}30%,70%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-70%);visibility:hidden}}
 .rnstage:has(.rncam) .rnpl{animation:rnrise .5s 1.5s both}.rnstage:has(.rncam) .rnhud,.rnstage:has(.rncam) .rnmeter{animation:rnrise .4s 1.3s both}
@@ -774,7 +776,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=83;
+const APPV=84;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -1567,8 +1569,8 @@ function mpLinesTab(S,state,H,A,hn,an,hk,ak){
  const outS=new Map([...injOf(hn),...injOf(an)].filter(x=>/out|suspend|ruled/i.test(x[1]||'')).map(x=>[x[0],x[1]]));
  const evS=tm=>((L5.find(x=>((x.team||{}).id)===((tm.team||{}).id))||{}).events)||[],getS=id=>wantS(`all/summary?event=${id}`,6*36e5);
  const parts=[];let loading=false;
- [[H,hn,hk],[A,an,ak]].forEach(([tm,n,k])=>{const R=recentLines(evS(tm),getS,(tm.team||{}).id,'soccer');if(!R){loading=true;return}parts.push(propCards('soccer',short(n),R,null,outS,{c:k.c,t:k.ct||k.c2||'#fff'},4))});
- const props=L5.length?propsSection(parts,loading&&!parts.length,'mlpf',MP,"Each team's most involved attackers over their last 5 matches (all competitions)."):'';
+ [[H,hn,hk],[A,an,ak]].forEach(([tm,n,k])=>{const R=recentLines(evS(tm),getS,(tm.team||{}).id,'soccer');if(!R){loading=true;return}const pc2=propCards('soccer',short(n),R,null,outS,{c:k.c,t:k.ct||k.c2||'#fff'});pc2.partial=R.partial;parts.push(pc2)});
+ const props=L5.length?propsSection(parts,loading&&!parts.length,'mlpf',MP,"From each team's last 5 matches (all competitions).",'soccer'):'';
  return `<h3 class="mph">Match lines</h3><p class="lpsrc">${src?esc(src)+' via ESPN · updates until kick-off':'Sportsbook lines via ESPN'}${state!=='pre'&&pc?' · these were the closing lines':''}</p>${lines}${move}${fav}${ouS}${props}<p class="fine" style="margin-top:22px">Lines are for information and fun with friends. Matchday HQ doesn't take bets. Projections are our estimates from season stats, not sportsbook prices. If you bet, you must be 21+ (18+ in some states). Gambling problem? Call 1-800-GAMBLER.</p>`;
 }
 function matchPage(lg,day,home,away){
@@ -2408,25 +2410,27 @@ function boxLines(S,teamId,kind){const out={},tid=String(teamId);
 /* a team's recent games (oldest first) with player lines; null while still loading */
 function recentLines(events,get,teamId,kind){const G=[];let wait=false;(events||[]).slice(0,5).forEach(e=>{const S=get(e.id);if(!S){wait=true;return}G.push({op:((e.opponent||{}).abbreviation||''),at:e.atVs==='@'?'@':'',L:boxLines(S,teamId,kind)})});return wait&&!G.length?null:{G:G.reverse(),partial:wait}}
 /* prop cards for one team. starters: names to feature (football depth chart); outs: Map name -> status */
-function propCards(kind,tm,R,starters,outs,col,max){const defs=PROPDEF[kind]||[],cards=[],G=R.G,spos=(starters&&starters.pos)||{};if(!G.length)return {cards,sk:[]};
+/* low bars so every player who's actually involved shows up in each category */
+const PROPMIN={football:{passingYards:20,passingTouchdowns:.2,rushingYards:5,receptions:.8,receivingYards:5},basketball:{points:2,rebounds:1,assists:.8,threePointFieldGoalsMade:.3},hockey:{shotsTotal:.5,pts:.2,goals:.1},baseball:{hits:.3,homeRuns:.1,RBIs:.2,strikeouts_p:1},soccer:{totalShots:.3,shotsOnTarget:.2,totalGoals:.1,goalAssists:.1}};
+/* rows for one team: every available player in every category. starters: names (football depth chart) */
+function propCards(kind,tm,R,starters,outs,col){const defs=PROPDEF[kind]||[],rows=[],G=R.G,spos=(starters&&starters.pos)||{},mins=PROPMIN[kind]||{};
  const names={};G.forEach(g=>Object.entries(g.L).forEach(([n,o])=>{names[n]=names[n]||o.pos}));
- const avgOf=(n,k)=>{const v=G.filter(g=>g.L[n]).map(g=>g.L[n].st[k]||0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
- let pool;if(starters&&starters.length)pool=starters;else{const k0=defs[0][0];pool=Object.keys(names).sort((a,b)=>(avgOf(b,defs[0][0])+avgOf(b,(defs[1]||defs[0])[0]))-(avgOf(a,defs[0][0])+avgOf(a,(defs[1]||defs[0])[0]))).slice(0,max||4)}
- const sk=[];Object.keys(names).filter(n=>outs.has(n)&&!pool.includes(n)).sort((a,b)=>G.filter(g=>g.L[b]).length-G.filter(g=>g.L[a]).length).slice(0,4).forEach(n=>sk.push(`${n} (${outs.get(n)})`));
- pool.forEach(n=>{if(outs.has(n)){sk.push(`${n} (${outs.get(n)})`);return}
-  const played=G.filter(g=>g.L[n]);
-  if(!played.length){cards.push({none:1,html:`<div class="lppc"><div class="lpwho"><span class="lpav" style="background:${col.c};color:${col.t}">${esc(n.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><div><b>${esc(n)}</b><small>${esc(tm)}${spos[n]?' · '+esc(spos[n]):''}${starters?' · starter':''}</small></div></div><div class="lpst">No recent games<b>—</b></div><div class="lphit">Hasn't played for ${esc(tm)} in their last ${G.length} games, so there's no recent record to project from.</div></div>`});return}
-  const rows=[];defs.forEach(([k,lab,grp,min])=>{const vals=played.map(g=>({v:g.L[n].st[k]||0,op:g.at+g.op}));const av=vals.reduce((a,b)=>a+b.v,0)/vals.length;if(av<min||vals.length<2)return;
+ const sk=Object.keys(names).filter(n=>outs.has(n)).map(n=>`${n} (${tm}, ${outs.get(n)})`);
+ (starters||[]).filter(n=>outs.has(n)&&!(n in names)).forEach(n=>sk.push(`${n} (${tm}, ${outs.get(n)})`));
+ const ini=n=>esc(n.split(' ').map(w=>w[0]).slice(0,2).join(''));
+ Object.keys(names).filter(n=>!outs.has(n)).forEach(n=>{const played=G.filter(g=>g.L[n]);
+  defs.forEach(([k,lab])=>{const vals=played.map(g=>({v:g.L[n].st[k]||0,op:g.at+g.op}));if(!vals.length)return;const av=vals.reduce((a,b)=>a+b.v,0)/vals.length;if(av<(mins[k]??0.01))return;
    const fl=Math.floor(av),line=Math.max(.5,av-fl>=.5?fl+.5:fl-.5),hit=vals.filter(x=>x.v>line).length;
-   rows.push({g:grp,html:`<div class="lprw"><div class="lphr"><span class="lplab">${esc(lab)}</span><b class="lpln">${line}</b><b class="lpok ${hit/vals.length<.5?'lo':''}">Over ${hit} of ${vals.length}</b></div><div class="lpgames">${vals.map(x=>`<span class="${x.v>line?'o':''}"><b>${Math.round(x.v*10)/10}</b><small>${esc(x.op)}</small></span>`).join('')}</div><div class="lpav2">avg ${av>=10?av.toFixed(1):av.toFixed(2)} over last ${vals.length}</div></div>`})});
-  if(rows.length)cards.push({rows,head:`<div class="lpwho"><span class="lpav" style="background:${col.c};color:${col.t}">${esc(n.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><div><b>${esc(n)}</b><small>${esc(tm)}${(names[n]||spos[n])?' · '+esc(names[n]||spos[n]):''}${starters?' · starter':''}</small></div></div>`})});
- return {cards,sk}}
-function propsSection(parts,loading,filtKey,state,note){
+   rows.push({k,av,html:`<div class="prw"><span class="prwho"><span class="lpav" style="background:${col.c};color:${col.t}">${ini(n)}</span><span><b>${esc(n)}</b><small>${esc(tm)}${(names[n]||spos[n])?' · '+esc(names[n]||spos[n]):''}${starters&&starters.includes(n)?' · starter':''}</small></span></span><span class="prln"><b>${line}</b><small>avg ${av>=10?av.toFixed(1):av.toFixed(2)}</small></span><span class="prok ${hit/vals.length<.5?'lo':''}">Over ${hit} of ${vals.length}</span><span class="lpgames">${vals.map(x=>`<span class="${x.v>line?'o':''}"><b>${Math.round(x.v*10)/10}</b><small>${esc(x.op)}</small></span>`).join('')}</span></div>`})})});
+ /* a starter with no recent games for this team (e.g. a newly signed QB) still gets listed in his category */
+ (starters||[]).filter(n=>!(n in names)&&!outs.has(n)).forEach(n=>{const pos=spos[n]||'',k=pos==='QB'?'passingYards':pos==='RB'?'rushingYards':'receivingYards';rows.push({k,av:-1,html:`<div class="prw"><span class="prwho"><span class="lpav" style="background:${col.c};color:${col.t}">${ini(n)}</span><span><b>${esc(n)}</b><small>${esc(tm)}${pos?' · '+esc(pos):''} · starter</small></span></span><span class="prln"><b>—</b></span><span class="prok lo">No games for ${esc(tm)} in their last ${G.length}</span><span></span></div>`})});
+ return {rows,sk}}
+function propsSection(parts,loading,filtKey,state,note,kind){
  if(loading)return `<div class="lpsec"><h3 class="mph">Player props</h3><div class="empty">Loading each team's last 5 games…</div></div>`;
- const cards=parts.flatMap(p=>p.cards),sk=parts.flatMap(p=>p.sk);if(!cards.length&&!sk.length)return '';
- const G=[...new Set(cards.flatMap(c=>(c.rows||[]).map(r=>r.g)))],fg=state.lpf&&G.includes(state.lpf)?state.lpf:'All';
- const html=cards.map(c=>{if(c.none)return fg==='All'?c.html:'';const R=c.rows.filter(r=>fg==='All'||r.g===fg);return R.length?`<div class="lppc">${c.head}${R.map(r=>r.html).join('')}</div>`:''}).join('');
- return `<div class="lpsec"><h3 class="mph">Player props</h3><p class="lpsrc">${note} Each line is our projection from the player's last 5 games, with how often he went over it (green). Not sportsbook prices.</p>${G.length>1?`<div class="chips" style="margin:0 0 12px">${['All',...G].map(g=>`<button class="chip ${g===fg?'on':''}" data-${filtKey}="${g}">${g}</button>`).join('')}</div>`:''}<div class="lpprops">${html}</div>${sk.length?`<p class="fine" style="margin-top:12px"><b>Not playing:</b> ${sk.map(esc).join(', ')}.</p>`:''}</div>`}
+ const defs=PROPDEF[kind]||[],rows=parts.flatMap(p=>p.rows),sk=parts.flatMap(p=>p.sk);if(!rows.length&&!sk.length)return '';
+ const G=[...new Set(defs.filter(d=>rows.some(r=>r.k===d[0])).map(d=>d[2]))],fg=state.lpf&&G.includes(state.lpf)?state.lpf:(G[0]||'All');
+ const secs=defs.filter(d=>(fg==='All'||d[2]===fg)).map(([k,lab])=>{const R=rows.filter(r=>r.k===k).sort((a,b)=>b.av-a.av);return R.length?`<div class="prsec"><h4>${esc(lab)} <small>${R.length} player${R.length>1?'s':''}</small></h4>${R.map(r=>r.html).join('')}</div>`:''}).join('');
+ return `<div class="lpsec"><h3 class="mph">Player props</h3><p class="lpsrc">${note} Every available player, by category. Each line is our projection from his last 5 games, with how often he went over it (green). Not sportsbook prices.</p>${G.length>1?`<div class="chips" style="margin:0 0 12px">${[...G,'All'].map(g=>`<button class="chip ${g===fg?'on':''}" data-${filtKey}="${g}">${g}</button>`).join('')}</div>`:''}${secs}${parts.some(p=>p.partial)?'<p class="fine">Still loading some games…</p>':''}${sk.length?`<p class="fine" style="margin-top:12px"><b>Not playing:</b> ${sk.map(esc).join(', ')}.</p>`:''}</div>`}
 /* ---------- game page "Lines & props" tab: sportsbook lines (via ESPN), line move, implied chances vs ESPN's predictor, recent totals vs the line, player projections ---------- */
 function usLinesTab(sp,S,ev,A,H){
  const pc=(S.pickcenter||[])[0]||null,ao=pc&&pc.awayTeamOdds||{},ho=pc&&pc.homeTeamOdds||{},src=pc&&(pc.provider||{}).name;
@@ -2467,8 +2471,8 @@ function usLinesTab(sp,S,ev,A,H){
   const pick=[['qb',0],['rb',0],['wr1',0],['wr2',0],['wr3',0],['te',0]].map(([p,i])=>{let n=nm(p,i);let d=1;while(n&&outM.has(n)&&p!=='qb'&&nm(p,d)){n=nm(p,d);d++}return n}).filter(Boolean);
   if(nm('qb')&&outM.has(nm('qb')))pick.splice(1,0,nm('qb',1));const out=[...new Set(pick)];out.pos={};['qb','rb','wr1','wr2','wr3','te'].forEach(p=>((P[p]||{}).athletes||[]).slice(0,3).forEach(a=>{if(a.displayName&&!out.pos[a.displayName])out.pos[a.displayName]=p.replace(/\d/,'').toUpperCase()}));return out};
  const parts=[],max=kind==='basketball'?5:4;let loading=false;
- [A,H].forEach(tm=>{const R=recentLines(evs(tm),get,tm.id,kind);if(!R){loading=true;return}const st=dc(tm);parts.push(propCards(kind,tm.abbr,R,st,outM,{c:usKit(tm).c,t:usKit(tm).c2||'#fff'},max))});
- const props=L5.length?propsSection(parts,loading&&!parts.length,'lpf',UG,kind==='football'?"Each team's expected starters from ESPN's depth chart.":"Each team's main contributors over their last 5 games."):'';
+ [A,H].forEach(tm=>{const R=recentLines(evs(tm),get,tm.id,kind);if(!R){loading=true;return}const st=dc(tm);const pc2=propCards(kind,tm.abbr,R,st,outM,{c:usKit(tm).c,t:usKit(tm).c2||'#fff'});pc2.partial=R.partial;parts.push(pc2)});
+ const props=L5.length?propsSection(parts,loading&&!parts.length,'lpf',UG,"From each team's last 5 games.",kind):'';
  return `<h3 class="mph">Game lines</h3><p class="lpsrc">${src?esc(src)+' via ESPN · updates every few minutes until the start':'Sportsbook lines via ESPN'}${ev.state!=='pre'&&pc?' · these were the closing lines':''}</p>${lines}${move}${fav}${ouS}${props}<p class="fine" style="margin-top:22px">Lines are for information and fun with friends. Matchday HQ doesn't take bets. Projections are our estimates from season stats, not sportsbook prices. If you bet, you must be 21+ (18+ in some states). Gambling problem? Call 1-800-GAMBLER.</p>`;
 }
 /* Bet Center */
