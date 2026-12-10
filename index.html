@@ -191,6 +191,10 @@ body.notick .ticker,body.notick #ticker{display:none!important}
 a#gear.on{border-color:var(--acc);color:var(--acc)}@media(max-width:600px){#gear{display:none}.wsw2{min-width:0}.wsw2 span{display:none}.setsp li{gap:8px;padding:8px}.setsp li b{font-size:15px;overflow-wrap:anywhere}.grip{display:none}}
 /* header: theme is in Settings, My Teams is in the sport menu, so the top bar has room for full team names */
 #thm,#myteams,#upd{display:none!important}nav.main a{padding:8px 10px}nav.main{gap:2px}@media(max-width:1200px) and (min-width:601px){.logo{font-size:22px}nav.main a{padding:8px 8px;font-size:14px}header.top .bar{gap:12px}}
+.trvsw{margin:-6px 0 14px}.rnq{padding:16px 18px;max-width:820px}.rnv{display:block;width:100%;height:auto;margin:12px 0 4px;border-radius:10px;overflow:hidden}.rnball{transition:transform 1.3s cubic-bezier(.2,.8,.2,1)}
+.rnform{display:flex;gap:8px;margin-top:4px}.rnform input{flex:1;min-height:50px;font-size:18px;border-radius:12px;padding:0 16px}.rnform .chip{min-height:50px;padding:0 22px;font-weight:800;border-radius:12px}#rnsec{font:800 22px "Big Shoulders Display",sans-serif;color:var(--ink)}#rnbar{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}#rnhint.warn{color:#ffd76a}
+.rnres{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}.rnres b{font:800 34px "Big Shoulders Display",sans-serif}.rnres.deep b{color:var(--win)}.rnres.ok b{color:var(--acc)}.rnres.miss b{color:var(--soft)}
+.rnsum{flex-direction:column;align-items:stretch}.rnlegs{display:flex;flex-direction:column;gap:6px;width:100%}.rnleg{display:grid;grid-template-columns:1.6em minmax(0,1fr) 2.4em minmax(0,1.2fr);gap:8px;align-items:center;font-size:14px}.rnleg i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--acc) var(--w),var(--panel2) var(--w));border:1px solid var(--line)}.rnleg b{text-align:right}.rnleg small{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rnfa{display:inline-block;margin:0 12px 2px 0;font-size:13px}
 .pkt{display:table!important;width:100%;border-collapse:collapse;font-size:15px}.pkt thead{display:table-header-group!important}.pkt tbody{display:table-row-group!important}.pkt tr{display:table-row!important}.pkt td,.pkt th{display:table-cell!important}.pkt th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}.pkt td{padding:8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}.pkt td .pkav{display:inline-grid;margin-right:10px;vertical-align:middle;width:30px;height:30px}.pkt td small{color:var(--soft)}.pkt tr.me td{background:color-mix(in srgb,var(--acc) 10%,transparent)}.pkt .pkr{font-size:20px;width:2.2em}.pkrt{color:var(--win);font-weight:800}.pkwr{color:var(--loss);font-weight:800}.pkpt{font:800 22px/1 "Big Shoulders Display",sans-serif}
 .pko.pend{border-style:dashed}.rt.pendt{color:var(--acc);border-color:var(--acc)}.pkwho{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px}.pkwho b{color:var(--ink);font-weight:700}
 .pksub{position:relative;z-index:30;margin:18px auto 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px 10px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px #0008;font-size:14px}.pksub>span{flex:1 1 180px}.pksub.has{border-color:var(--acc);position:sticky;bottom:12px}@media(max-width:600px){.pksub.has{bottom:calc(72px + env(safe-area-inset-bottom))}}.pksbtn{min-height:44px;padding:8px 18px;font-weight:800}.pksbtn:disabled{opacity:.5;cursor:default}
@@ -715,7 +719,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=67;
+const APPV=68;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -2351,7 +2355,7 @@ function usRoute(){
  view.querySelectorAll('[data-wcfg]').forEach(b=>b.onclick=openWidgets);
  view.querySelectorAll('[data-mypick]').forEach(b=>b.onclick=()=>openUSPicker(b.dataset.mypick));
  view.querySelectorAll('[data-pick]').forEach(b=>b.onclick=openPicker);
- pkBind();applyTeamAcc();tvBind();settingsBind();{const g=document.getElementById('gear');if(g){g.setAttribute('href',setHref());g.classList.toggle('on',/settings$/.test(location.hash))}}
+ pkBind();applyTeamAcc();tvBind();rnBind();settingsBind();{const g=document.getElementById('gear');if(g){g.setAttribute('href',setHref());g.classList.toggle('on',/settings$/.test(location.hash))}}
  view.querySelectorAll('[data-ub]').forEach(b=>b.onclick=()=>{toggleBet(b.dataset.ub);keep()});
  view.querySelectorAll('[data-ugt]').forEach(b=>b.onclick=()=>{UG.tab=b.dataset.ugt;keep()});
  view.querySelectorAll('[data-utab]').forEach(b=>b.onclick=e=>{e.preventDefault();UT.tab=b.dataset.utab;keep()});
@@ -2748,7 +2752,7 @@ function golfRoute(){
  const ev=gEvent();
 golfTicker();
  view.innerHTML=pg==='settings'?settingsPage():pg==='trivia'?triviaPage():pg==='pickem'?pickemPage('golf'):pg==='leaderboard'?golfLeaderboard():pg==='schedule'?golfSchedule():pg==='standings'?golfStandings():pg==='mine'?golfMine():pg==='news'?golfNewsPage():golfHome();
- pkBind();applyTeamAcc();tvBind();settingsBind();{const g=document.getElementById('gear');if(g){g.setAttribute('href',setHref());g.classList.toggle('on',/settings$/.test(location.hash))}}golfBind();
+ pkBind();applyTeamAcc();tvBind();rnBind();settingsBind();{const g=document.getElementById('gear');if(g){g.setAttribute('href',setHref());g.classList.toggle('on',/settings$/.test(location.hash))}}golfBind();
  clearTimeout(gLiveT);if(ev&&ev.state==='in')gLiveT=setTimeout(()=>{if(/^#s\/golf/.test(location.hash)){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view input')))keep()}},60000);
 }
 function golfBind(){
@@ -2800,7 +2804,7 @@ function settingsBind(){
  const f=document.getElementById('setname');if(f)f.onsubmit=async e=>{e.preventDefault();const v=document.getElementById('setnm').value.trim().slice(0,24);if(!v||!SB||!SBU)return;const {error}=await SB.from('profiles').upsert({user_id:SBU.id,name:v,updated_at:new Date().toISOString()});if(error){flash('Couldn\'t save your name. Try again.');keep();return}PK.profiles[SBU.id]=v;TV.profiles[SBU.id]=v;flash('Name saved.');keep()};
 }
 /* =================== TRIVIA: one Daily Challenge for everyone (5 live questions from ESPN + 5 classic), practice, friends leaderboard =================== */
-let TV={at:0,loading:false,err:'',scores:[],profiles:{},day:null,dayQ:null,building:false,mode:'menu',run:null,period:'today',bank:null,msg:''};
+let TV={game:(()=>{try{return localStorage.getItem('mhq-trivia-game')||'run'}catch(e){return 'run'}})(),at:0,loading:false,err:'',scores:[],profiles:{},day:null,dayQ:null,building:false,mode:'menu',run:null,period:'today',bank:null,msg:''};
 const TVN=10,TVLIVE=5,TVSEC=20;
 const tvHash=str=>{let h=2166136261;for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const tvRng=seed=>{let a=seed>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}};
@@ -2857,10 +2861,10 @@ const fmtMs=ms=>{const s=Math.round(ms/1000);return s>=60?`${Math.floor(s/60)}:$
 function tvBoard(){const me=SBU&&SBU.id,t=todayCT(),ws=weekStart(),rows={};
  TV.scores.forEach(r=>{if(TV.period==='today'&&r.day!==t)return;if(TV.period==='week'&&Date.parse(r.day+'T12:00:00Z')<ws)return;const o=rows[r.user_id]||(rows[r.user_id]={u:r.user_id,name:TV.profiles[r.user_id]||PK.profiles[r.user_id]||'Player',c:0,n:0,ms:0,days:0});o.c+=r.correct;o.n+=r.total;o.ms+=r.ms;o.days++});
  return Object.values(rows).sort((a,b)=>b.c-a.c||a.ms-b.ms||a.name.localeCompare(b.name));}
-function triviaPage(){
+function quizPage(){
  if((TV.err==='signin'||TV.err==='off')&&SB&&SBU){TV.err='';TV.at=0}
  if(!TV.at&&!TV.loading&&!TV.err)setTimeout(tvLoad,0);
- const me=SBU&&SBU.id,t=todayCT(),head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Trivia</h2><span class="tag">Daily Challenge · ${TVN} questions · every sport</span></div>`;
+ const me=SBU&&SBU.id,t=todayCT(),head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Trivia</h2><span class="tag">Quiz · ${TVN} questions · every sport</span></div>${trvSwitch()}`;
  if(TV.err==='off'||TV.err==='signin')return `<div class="wrap"><section>${head}<div class="panel empty">Sign in to play the Daily Challenge with everyone on the site.</div></section></div>`;
  if(TV.err==='setup')return `<div class="wrap"><section>${head}<div class="panel empty">Trivia needs a one-time setup in Supabase. Run the <b>supabase/trivia.sql</b> script from the GitHub repo in the Supabase SQL Editor, then refresh.</div></section></div>`;
  const R=TV.run;
@@ -2881,6 +2885,148 @@ function triviaPage(){
   ${myRank?`<p class="fine" style="margin:8px 0 0">You're <b style="color:var(--ink)">${ord(myRank)}</b> of ${B.length}.</p>`:''}</div>`;
  return `<div class="wrap"><section>${head}${nameCard}${top}</section><section>${board}<p class="fine">Live questions come from ESPN. Classic questions are fixed facts from sports history.</p></section></div>`;
 }
+/* =================== DAILY RUN: 7 prompts, 7 venues; name anything that fits, deeper cuts travel further =================== */
+const RV=[{k:'pitch',sp:'soccer',name:'Soccer pitch'},{k:'court',sp:'nba',name:'Basketball court'},{k:'field',sp:'nfl',name:'Football field'},{k:'diamond',sp:'mlb',name:'Baseball diamond'},{k:'rink',sp:'nhl',name:'Hockey rink'},{k:'hole',sp:'golf',name:'Golf hole'},{k:'track',sp:'college',name:'The home straight'}];
+const RNSEC=20;
+let RN={at:0,loading:false,err:'',scores:[],day:null,prompts:null,building:false,mode:'menu',run:null,period:'today',msg:''};
+const rnNorm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/ß/g,'ss').replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+function rnLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+/* match a typed answer to the list: full name, unique last name, or a near miss on either */
+function rnMatch(P,input){const x=rnNorm(input);if(x.length<2)return {i:-1};const L=P.list.map(it=>rnNorm(it[0]));
+ let i=L.indexOf(x);if(i>=0)return {i};
+ const last=L.map(n=>n.split(' ').slice(-1)[0]),lh=last.map((l,k)=>l===x?k:-1).filter(k=>k>=0);if(lh.length===1)return {i:lh[0]};if(lh.length>1)return {i:-1,amb:true};
+ const tol=x.length>=9?2:x.length>=5?1:0;if(!tol)return {i:-1};
+ const cand=[];L.forEach((n,k)=>{const d=Math.min(rnLev(n,x),last.filter(l=>l===last[k]).length===1?rnLev(last[k],x):99);if(d<=tol)cand.push([d,k])});
+ if(!cand.length)return {i:-1};cand.sort((a,b)=>a[0]-b[0]);if(cand.length>1&&cand[0][0]===cand[1][0])return {i:-1,amb:true};return {i:cand[0][1]}}
+const rnPts=(P,i)=>i<0?0:P.list.length<2?50:Math.round(10+90*i/(P.list.length-1));
+/* keep everyone tied with the last entry (so "top 25" never cuts a tie in half) */
+const rnTop=(arr,n,val)=>{if(arr.length<=n)return arr;const b=val(arr[n-1]);return arr.filter((x,i)=>i<n||val(x)===b)};
+const rnSeason=j=>((j&&j.season&&(j.season.displayName||j.season.year))||'')+'';
+async function rnLeaders(sp,cats,limit){for(const l of [limit,25,15,10].filter((x,i,a)=>x<=limit&&a.indexOf(x)===i)){try{const u=espnUrl(sp,`v3:leaders?limit=${l}`);const j=await getJSON([u]);const C=((j.leaders||{}).categories||[]).filter(c=>cats[c.name]&&(c.leaders||[]).length>=Math.min(8,l));if(C.length)return {C,j}}catch(x){}}return {C:[],j:null}}
+async function rnStats(sp,cats){const u=espnUrl(sp,'statistics');const j=await getJSON([u,altUrl(u)]);const s=j.stats||{},C=((Array.isArray(s)?s:s.categories)||[]).filter(c=>cats[c.name]&&(c.leaders||[]).length>=15);return {C,j}}
+const rnAth=l=>{const a=l.athlete||{},t=l.team||a.team||{};return [a.displayName||a.fullName||'',(t.abbreviation||'')+'',+l.value]};
+async function rnPrompt(v,rnd){
+ const pick=a=>a[Math.floor(rnd()*a.length)];
+ if(v.sp==='soccer'){const L=['pl','ll','bl','sa','l1'].filter(k=>((D.players||{})[k]||[]).length>=30);if(!L.length)return null;const lg=pick(L),P=(D.players[lg]||[]).filter(p=>p[3]>0).slice().sort((a,b)=>b[3]-a[3]);const top=rnTop(P,40,p=>p[3]);
+  return {v:v.k,s:'soccer',q:`Name one of ${inLg(lg)}'s top 40 goal scorers this season.`,unit:'goals',list:top.map(p=>[p[0],short(p[1]),p[3]])}}
+ if(v.sp==='nba'||v.sp==='cbb'){const M={pointsPerGame:['scorers','PPG'],reboundsPerGame:['rebounders','RPG'],assistsPerGame:['assist men','APG'],stealsPerGame:['ball thieves (steals)','SPG'],blocksPerGame:['shot blockers','BPG']};
+  const {C,j}=await rnLeaders(v.sp,M,v.sp==='nba'?50:25);if(!C.length)return null;const c=pick(C),L=(c.leaders||[]).map(rnAth).filter(x=>x[0]).sort((a,b)=>b[2]-a[2]),top=rnTop(L,50,x=>x[2]);
+  return {v:v.k,s:v.sp,q:`Name one of ${v.sp==='nba'?'the NBA':'college basketball'}'s top ${Math.min(50,top.length)} ${M[c.name][0]} this season (${M[c.name][1]}).`,unit:M[c.name][1],list:top.map(x=>[x[0],x[1],+x[2].toFixed(1)])}}
+ if(v.sp==='nfl'||v.sp==='cfb'){const M={passingYards:['passing yards','yds'],rushingYards:['rushing yards','yds'],receivingYards:['receiving yards','yds'],sacks:['sacks','sacks'],...(v.sp==='nfl'?{totalTackles:['tackles','tkl']}:{interceptions:['interceptions','INT']})};
+  const {C}=await rnLeaders(v.sp,M,25);if(!C.length)return null;const c=pick(C),L=(c.leaders||[]).map(rnAth).filter(x=>x[0]).sort((a,b)=>b[2]-a[2]),top=rnTop(L,50,x=>x[2]);
+  return {v:v.k,s:v.sp,q:`Name one of ${v.sp==='nfl'?'the NFL':'college football'}'s top ${Math.min(50,top.length)} in ${M[c.name][0]} this season.`,unit:M[c.name][1],list:top.map(x=>[x[0],x[1],x[2]])}}
+ if(v.sp==='mlb'){const M={homeRuns:['home runs','HR'],RBIs:['RBIs','RBI'],strikeouts:['strikeouts (pitching)','K'],wins:['pitching wins','W'],saves:['saves','SV'],stolenBases:['stolen bases','SB'],hits:['hits','H']};
+  const {C,j}=await rnLeaders('mlb',M,25);if(!C.length)return null;const c=pick(C),L=(c.leaders||[]).map(rnAth).filter(x=>x[0]).sort((a,b)=>b[2]-a[2]);
+  return {v:v.k,s:'mlb',q:`Name one of MLB's top ${L.length} in ${M[c.name][0]} for the ${rnSeason(j)||'latest'} season.`,unit:M[c.name][1],list:L.map(x=>[x[0],x[1],x[2]])}}
+ if(v.sp==='nhl'){const M={goals:['goal scorers','G'],assists:['assist leaders','A'],points:['point scorers','PTS'],wins:['goalies by wins','W']};
+  const {C}=await rnLeaders('nhl',M,50);if(!C.length)return null;const c=pick(C),L=(c.leaders||[]).map(rnAth).filter(x=>x[0]).sort((a,b)=>b[2]-a[2]),top=rnTop(L,40,x=>x[2]);
+  return {v:v.k,s:'nhl',q:`Name one of the NHL's top ${Math.min(40,top.length)} ${M[c.name][0]} this season.`,unit:M[c.name][1],list:top.map(x=>[x[0],x[1],x[2]])}}
+ if(v.sp==='golf'){let ev=gEvent();if(!ev||ev.none||ev.state==='pre'||!ev.players.length){const u=espnUrl('golf','scoreboard');try{const j=await getJSON([u,altUrl(u)]);const e=(j.events||[])[0];ev=e?gParse(e):null}catch(x){ev=null}}
+  if(!ev||!ev.players||ev.players.length<25||ev.state==='pre')return null;const L=ev.players.filter(p=>p.posN),top=rnTop(L,25,p=>p.posN);
+  return {v:v.k,s:'golf',q:`Name a golfer ${ev.done?'who finished':'currently'} in the top 25 at the ${ev.name}.`,unit:'pos',list:top.map(p=>[p.name,p.pos,gTP(p.score)])}}
+ return null;
+}
+async function rnBuild(seedStr){const rnd=tvRng(tvHash(seedStr));const out=[];
+ for(const v of RV){let P=null;const tries=v.sp==='college'?tvShuffle([{...v,sp:'cbb'},{...v,sp:'cfb'}],rnd):[v];
+  for(const t of tries){try{P=await rnPrompt(t,rnd)}catch(x){P=null}if(P)break}
+  if(!P){for(const alt of ['soccer','nba','nhl','nfl']){try{P=await rnPrompt({...v,sp:alt},rnd)}catch(x){}if(P){P.v=v.k;break}}}
+  if(P)out.push(P)}
+ return out}
+/* ---------- the seven venues (top-down drawings), with a ball that travels as far as your answer earns ---------- */
+function rnPathPt(k,f){f=Math.max(0,Math.min(1,f));
+ if(k==='diamond'){const P=[[200,104],[264,60],[200,16],[136,60],[200,104]];const seg=f*4,i=Math.min(3,Math.floor(seg)),t=seg-i;return [P[i][0]+(P[i+1][0]-P[i][0])*t,P[i][1]+(P[i+1][1]-P[i][1])*t]}
+ if(k==='hole'){const x=34+332*f,y=60+Math.sin(f*Math.PI)*-18+(f>.5?(f-.5)*10:0);return [x,y]}
+ return [30+340*f,60]}
+function rnVenue(k,f,anim){const [x,y]=rnPathPt(k,f||0),[x0,y0]=rnPathPt(k,0);
+ const art={
+  pitch:`<rect x="10" y="10" width="380" height="100" rx="6" fill="#2f8a43"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${10+i*47.5}" y="10" width="23.75" height="100" fill="#34964a"/>`).join('')}<g fill="none" stroke="#e9f5ea" stroke-width="1.6" opacity=".9"><rect x="14" y="14" width="372" height="92"/><path d="M200 14v92"/><circle cx="200" cy="60" r="16"/><rect x="14" y="34" width="34" height="52"/><rect x="352" y="34" width="34" height="52"/></g>`,
+  court:`<rect x="10" y="10" width="380" height="100" rx="6" fill="#c98b4e"/>${[...Array(12)].map((_,i)=>`<path d="M10 ${18+i*8}h380" stroke="#b97b40" stroke-width="1"/>`).join('')}<g fill="none" stroke="#fff6ea" stroke-width="1.6"><rect x="14" y="14" width="372" height="92"/><path d="M200 14v92"/><circle cx="200" cy="60" r="14"/><rect x="14" y="40" width="56" height="40" fill="#b5462e" fill-opacity=".55"/><rect x="330" y="40" width="56" height="40" fill="#b5462e" fill-opacity=".55"/><path d="M14 22c70 0 96 18 96 38s-26 38-96 38M386 22c-70 0-96 18-96 38s26 38 96 38"/></g>`,
+  field:`<rect x="10" y="10" width="380" height="100" rx="6" fill="#2e7d3e"/><rect x="10" y="10" width="30" height="100" fill="#8a2432"/><rect x="360" y="10" width="30" height="100" fill="#20457a"/>${[...Array(11)].map((_,i)=>`<path d="M${40+i*32} 14v92" stroke="#e9f5ea" stroke-width="${i%5===0?2:1}" opacity=".85"/>`).join('')}${[1,2,3,4,5,4,3,2,1].map((n,i)=>`<text x="${72+i*32}" y="102" font-size="9" fill="#e9f5ea" text-anchor="middle" font-family="Arial" font-weight="700">${n}0</text>`).join('')}`,
+  diamond:`<rect x="10" y="10" width="380" height="100" rx="6" fill="#2f8a43"/><path d="M200 112 300 40C250 -2 150 -2 100 40z" fill="#3a9a52"/><path d="M200 104 264 60 200 16 136 60z" fill="#b8814f"/><path d="M200 96 252 60 200 24 148 60z" fill="#3a9a52"/><circle cx="200" cy="60" r="7" fill="#b8814f"/>${[[264,60],[200,16],[136,60]].map(([a,b])=>`<rect x="${a-4}" y="${b-4}" width="8" height="8" fill="#fff" transform="rotate(45 ${a} ${b})"/>`).join('')}<path d="M195 104h10l-5 6z" fill="#fff"/>`,
+  rink:`<rect x="10" y="10" width="380" height="100" rx="40" fill="#eef4f8" stroke="#b9c7d2"/><g fill="none"><path d="M200 12v96" stroke="#d6262e" stroke-width="3"/><path d="M140 12v96M260 12v96" stroke="#2a5bd7" stroke-width="3"/><path d="M40 16v88M360 16v88" stroke="#d6262e" stroke-width="1.4"/><circle cx="200" cy="60" r="15" stroke="#2a5bd7" stroke-width="1.4"/><circle cx="90" cy="36" r="11" stroke="#d6262e" stroke-width="1.2"/><circle cx="90" cy="84" r="11" stroke="#d6262e" stroke-width="1.2"/><circle cx="310" cy="36" r="11" stroke="#d6262e" stroke-width="1.2"/><circle cx="310" cy="84" r="11" stroke="#d6262e" stroke-width="1.2"/></g>`,
+  hole:`<rect x="10" y="10" width="380" height="100" rx="6" fill="#2b6f37"/><path d="M20 70C80 40 140 30 210 44S320 70 380 50" fill="none" stroke="#4caf5f" stroke-width="40" stroke-linecap="round"/><ellipse cx="250" cy="82" rx="26" ry="10" fill="#e3cf94"/><ellipse cx="120" cy="24" rx="18" ry="7" fill="#e3cf94"/><circle cx="364" cy="56" r="20" fill="#6cc97c"/><rect x="26" y="58" width="16" height="10" rx="2" fill="#86d696"/><path d="M366 56V30" stroke="#fff" stroke-width="1.6"/><path d="M366 30l14 5-14 5z" fill="#ff5d5d"/><circle cx="366" cy="56" r="2.4" fill="#0a0e13"/>`,
+  track:`<rect x="10" y="10" width="380" height="100" rx="6" fill="#b4472f"/>${[0,1,2,3,4].map(i=>`<path d="M10 ${22+i*20}h380" stroke="#f3e1d8" stroke-width="1.2" opacity=".85"/>`).join('')}<g>${[...Array(10)].map((_,i)=>`<rect x="362" y="${10+i*10}" width="8" height="10" fill="${i%2?'#0a0e13':'#fff'}"/><rect x="370" y="${10+i*10}" width="8" height="10" fill="${i%2?'#fff':'#0a0e13'}"/>`).join('')}</g>`};
+ const trail=k==='diamond'?`<path d="M200 104 264 60 200 16 136 60 200 104" fill="none" stroke="#ffffff55" stroke-width="2" stroke-dasharray="3 4"/>`:'';
+ return `<svg class="rnv" viewBox="0 0 400 120" role="img" aria-label="${esc((RV.find(v=>v.k===k)||{}).name||'')}">${art[k]||''}${trail}<g class="rnball" data-to="${anim?`${x-x0},${y-y0}`:''}" style="transform:translate(${anim?0:x-x0}px,${anim?0:y-y0}px)"><circle cx="${x0}" cy="${y0}" r="8" fill="#c7f25a" stroke="#0a0e13" stroke-width="2"/></g></svg>`}
+/* ---------- data, leaderboard ---------- */
+async function rnLoad(){
+ if(!SB||!SBU){RN.err=CLOUD_ON?'signin':'off';return}if(RN.loading)return;RN.loading=true;const day=todayCT();
+ try{const [sc,dy]=await Promise.all([SB.from('run_scores').select('user_id,day,dist,answers').order('day',{ascending:false}).limit(20000),SB.from('run_days').select('day,prompts').eq('day',day).limit(1)]);
+  const e=sc.error||dy.error;if(e)RN.err=/relation|does not exist|schema cache/i.test(e.message||'')?'setup':'net';else{RN.err='';RN.scores=sc.data||[];const d=Array.isArray(dy.data)?dy.data[0]:dy.data;RN.day=day;RN.prompts=d&&d.prompts||null;RN.at=Date.now()}}
+ catch(x){RN.err='net'}RN.loading=false;tvRerender()}
+let rnBuildP=null;async function rnEnsureDay(){const day=todayCT();if(RN.prompts&&RN.day===day)return RN.prompts;if(RN.building&&rnBuildP)return rnBuildP;RN.building=true;rnBuildP=(async()=>{
+ try{const P=await rnBuild('run'+day);if(P.length<5)return null;let saved=P;const {error}=await SB.from('run_days').insert({day,prompts:P});
+  if(error){const r=await SB.from('run_days').select('day,prompts').eq('day',day);const d=(r.data||[])[0];if(d&&d.prompts)saved=d.prompts}RN.day=day;RN.prompts=saved;return saved}catch(x){return null}finally{RN.building=false}})();return rnBuildP}
+const rnKey='mhq-run-progress';
+const rnSave=()=>{try{if(RN.run&&!RN.run.practice)localStorage.setItem(rnKey,JSON.stringify(RN.run))}catch(e){}};
+const rnResume=()=>{try{const r=JSON.parse(localStorage.getItem(rnKey)||'null');return r&&r.day===todayCT()?r:null}catch(e){return null}};
+function rnBoard(){const me=SBU&&SBU.id,t=todayCT(),ws=weekStart(),rows={};
+ RN.scores.forEach(r=>{if(RN.period==='today'&&r.day!==t)return;if(RN.period==='week'&&Date.parse(r.day+'T12:00:00Z')<ws)return;const o=rows[r.user_id]||(rows[r.user_id]={u:r.user_id,name:TV.profiles[r.user_id]||PK.profiles[r.user_id]||'Player',d:0,n:0,best:0});o.d+=r.dist;o.n++;o.best=Math.max(o.best,r.dist)});
+ return Object.values(rows).sort((a,b)=>b.d-a.d||a.name.localeCompare(b.name))}
+const rnTier=p=>p>=70?'🟩':p>=40?'🟨':p>0?'🟧':'⬜';
+const RVI={pitch:'⚽',court:'🏀',field:'🏈',diamond:'⚾',rink:'🏒',hole:'⛳',track:'🏁'};
+function rnShare(R){return `Matchday HQ Daily Run · ${fmtDay(R.day+'T12:00:00Z')}\n${R.prompts.map((P,i)=>RVI[P.v]+rnTier((R.ans[i]||{}).p||0)).join(' ')}\n${R.dist} yards`}
+/* ---------- page ---------- */
+function trvSwitch(){return `<div class="chips trvsw" role="tablist"><button class="chip ${TV.game!=='quiz'?'on':''}" data-trvg="run" role="tab" aria-selected="${TV.game!=='quiz'}">🏁 Daily Run</button><button class="chip ${TV.game==='quiz'?'on':''}" data-trvg="quiz" role="tab" aria-selected="${TV.game==='quiz'}">❓ Quiz</button></div>`}
+function runPage(){
+ if((RN.err==='signin'||RN.err==='off')&&SB&&SBU){RN.err='';RN.at=0}
+ if(!RN.at&&!RN.loading&&!RN.err)setTimeout(rnLoad,0);if(!TV.at&&!TV.loading&&!TV.err)setTimeout(tvLoad,0);
+ const me=SBU&&SBU.id,t=todayCT(),head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Trivia</h2><span class="tag">Daily Run · 7 venues · deep cuts go further</span></div>${trvSwitch()}`;
+ if(RN.err==='off'||RN.err==='signin')return `<div class="wrap"><section>${head}<div class="panel empty">Sign in to play the Daily Run with everyone on the site.</div></section></div>`;
+ if(RN.err==='setup')return `<div class="wrap"><section>${head}<div class="panel empty">The Daily Run needs a one-time setup in Supabase. Run the <b>supabase/run.sql</b> script from the GitHub repo in the Supabase SQL Editor, then refresh.</div></section></div>`;
+ const R=RN.run;
+ if(R&&RN.mode==='play'&&R.i<R.prompts.length){const P=R.prompts[R.i],a=R.ans[R.i],V=RV.find(v=>v.k===P.v)||RV[0];
+  const deep=P.list.slice(-3).reverse(),obv=P.list.slice(0,2);
+  return `<div class="wrap"><section class="tvplay">${head}<div class="panel rnq"><div class="tvtop"><span class="tag">${R.practice?'Practice':'Daily Run'} · ${R.i+1} of ${R.prompts.length} · ${esc(V.name)}</span><span class="tvsp">${spIcon(P.s==='golf'?'golf':US[P.s]?P.s:'soccer')} <b>${R.dist} yds</b></span></div>
+   ${rnVenue(P.v,a?a.p/100:0,!!a&&!a.shown)}
+   <h3 class="tvqq">${esc(P.q)}</h3>
+   ${a?`<div class="rnres ${a.p>=70?'deep':a.p>0?'ok':'miss'}"><b>${a.p?`+${a.p} yds`:'0 yds'}</b><span>${a.p?`${esc(P.list[a.i][0])} · ${a.p>=70?'Deep cut!':a.p>=40?'Solid pick.':'Popular pick.'}`:a.t?`"${esc(a.t)}" isn't on the list.`:'Time\'s up.'}</span></div>
+    <p class="fine" style="margin:8px 0 0">Most obvious: <b>${obv.map(x=>esc(x[0])).join(', ')}</b> · Deepest cuts: <b>${deep.map(x=>esc(x[0])).join(', ')}</b> <span class="gdim">(${P.list.length} answers)</span></p>
+    <div class="tvfoot"><span></span><button class="chip on" data-rnnext="1">${R.i+1<R.prompts.length?'Next venue →':'See your run →'}</button></div>`
+   :`<form id="rnform" class="rnform" autocomplete="off"><input class="sel" id="rnin" placeholder="Type a name…" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="chip on" type="submit">Go</button></form><div class="tvbarw" aria-hidden="true"><i id="rnbar"></i></div><div class="tvfoot"><span id="rnhint" class="gdim">${RN.msg?esc(RN.msg):'Rarer answers go further. One answer per venue.'}</span><span id="rnsec">${RNSEC}s</span></div>`}</div></section></div>`}
+ const mine=RN.scores.find(r=>r.user_id===me&&r.day===t);let top='';
+ if(R&&RN.mode==='done'){top=rnSummary(R)}
+ else if(mine)top=`<div class="panel tvres"><div><b class="tvbig">${mine.dist} yds</b><span>Today's Daily Run</span></div><p>You've run today. A new course opens at midnight ${esc(TZN)}.</p><div class="tvbtns"><button class="chip" data-rnprac="1">Practice run</button></div></div>${rnFriends(t)}`;
+ else{const res=rnResume();top=`<div class="panel tvstart"><div><h3>Today's Daily Run</h3><p>Seven prompts on seven venues: a soccer pitch, basketball court, football field, baseball diamond, hockey rink, golf hole and the home straight. Type any answer that fits. The less obvious it is, the further you travel, up to 100 yards a venue. ${RNSEC} seconds each, one run a day.</p></div>${RN.msg?`<p class="fine" style="color:#ffd76a;margin:0">${esc(RN.msg)}</p>`:''}<div class="tvbtns"><button class="chip on tvgo" data-rnstart="1" ${!me||!RN.at||RN.building?'disabled':''}>${RN.building?'Setting up today\'s course…':res?`Resume (venue ${res.i+1})`:'Start today\'s run'}</button><button class="chip" data-rnprac="1">Practice run</button></div></div>`}
+ const B=rnBoard(),myRank=B.findIndex(r=>r.u===me)+1;
+ const board=`<div class="panel recp pkb"><div class="rch"><div><h2>Leaderboard</h2><span class="tag">${RN.period==='today'?'Today':RN.period==='week'?'This week (Mon–Sun)':'All time'} · total yards</span></div><div class="chips" style="margin:0">${[['today','Today'],['week','This week'],['all','All time']].map(([k,l])=>`<button class="chip ${RN.period===k?'on':''}" data-rnp="${k}">${l}</button>`).join('')}</div></div>
+  ${!RN.at?'<div class="empty">Loading the leaderboard…</div>':B.length?`<table class="pkt"><thead><tr><th>#</th><th style="text-align:left">Player</th><th>Yards</th>${RN.period==='today'?'':'<th>Runs</th><th>Best</th>'}</tr></thead><tbody>${B.map((r,i)=>`<tr class="${r.u===me?'me':''}"><td class="pkr">${i+1}</td><td style="text-align:left"><span class="pkav">${esc(initials(r.name))}</span><b>${esc(r.name)}</b>${r.u===me?' <small>(you)</small>':''}</td><td class="pkpt">${r.d}</td>${RN.period==='today'?'':`<td>${r.n}</td><td>${r.best}</td>`}</tr>`).join('')}</tbody></table>`:`<div class="empty">${RN.period==='today'?'Nobody has run today yet. Be the first.':'No runs yet.'}</div>`}
+  ${myRank?`<p class="fine" style="margin:8px 0 0">You're <b style="color:var(--ink)">${ord(myRank)}</b> of ${B.length}.</p>`:''}</div>`;
+ return `<div class="wrap"><section>${head}${top}</section><section>${board}<p class="fine">Answers and rankings come live from ESPN's stats. A name counts if it's on the list; deeper on the list means more yards (10 for the most obvious, 100 for the last name on it).</p></section></div>`;
+}
+function rnSummary(R){return `<div class="panel tvres rnsum"><div><b class="tvbig">${R.dist} yds</b><span>${R.practice?'Practice run':'Daily Run'} · ${R.prompts.length} venues</span></div>
+ <div class="rnlegs">${R.prompts.map((P,i)=>{const a=R.ans[i]||{};return `<div class="rnleg"><span>${RVI[P.v]}</span><i style="--w:${a.p||0}%"></i><b>${a.p||0}</b><small>${a.i>=0?esc(P.list[a.i][0]):a.t?'“'+esc(a.t)+'”':'—'}</small></div>`}).join('')}</div>
+ <p>${R.practice?'Practice runs don\'t count on the leaderboard.':RN.msg||'Saved to the leaderboard.'}</p><div class="tvbtns">${R.practice?'':`<button class="chip on" data-rnshare="1">Copy result</button>`}<button class="chip" data-rnprac="1">Practice run</button></div></div>${R.practice?'':rnFriends(R.day)}`}
+function rnFriends(day){const me=SBU&&SBU.id,P=RN.prompts,S=RN.scores.filter(r=>r.day===day&&r.user_id!==me&&Array.isArray(r.answers));if(!P||!S.length)return '';
+ return `<div class="panel rp" style="margin-top:12px"><div class="rh"><b>Friends' answers today</b></div>${P.map((p,i)=>`<div class="rr" style="display:block"><span>${RVI[p.v]} <small class="gdim">${esc(p.q)}</small></span><div style="margin-top:4px">${S.map(r=>{const a=r.answers[i]||{};return `<span class="rnfa"><b>${esc(TV.profiles[r.user_id]||PK.profiles[r.user_id]||'Player')}:</b> ${a.i>=0&&p.list[a.i]?esc(p.list[a.i][0])+` <small>(${rnPts(p,a.i)})</small>`:'<span class="gdim">—</span>'}</span>`}).join('')}</div></div>`).join('')}</div>`}
+let rnTimer=null;
+function rnTick(){clearInterval(rnTimer);const R=RN.run;if(!R||RN.mode!=='play'||R.ans[R.i])return;R.t0=R.t0||performance.now();
+ const inp=document.getElementById('rnin');if(inp&&document.activeElement!==inp)setTimeout(()=>{try{inp.focus()}catch(e){}},30);
+ rnTimer=setInterval(()=>{if(!RN.run||RN.mode!=='play'||!/trivia/.test(location.hash)){clearInterval(rnTimer);return}const left=Math.max(0,RNSEC*1000-(performance.now()-R.t0)),b=document.getElementById('rnbar'),s=document.getElementById('rnsec');if(b)b.style.width=(left/(RNSEC*10))+'%';if(s)s.textContent=Math.ceil(left/1000)+'s';if(left<=0){clearInterval(rnTimer);const i=document.getElementById('rnin');rnAnswer(i?i.value:'',true)}},100)}
+function rnAnswer(text,timeout){const R=RN.run;if(!R||R.ans[R.i])return;const P=R.prompts[R.i],m=rnMatch(P,text);
+ if(m.amb&&!timeout){RN.msg='More than one name fits that. Add a first name.';const h=document.getElementById('rnhint');if(h){h.textContent=RN.msg;h.classList.add('warn')}return}
+ const p=rnPts(P,m.i);R.ans[R.i]={i:m.i,t:String(text||'').trim().slice(0,40),p};R.dist+=p;R.t0=0;RN.msg='';rnSave();keep()}
+async function rnNext(){const R=RN.run;if(!R)return;R.i++;R.t0=0;
+ if(R.i>=R.prompts.length){RN.mode='done';if(!R.practice){try{localStorage.removeItem(rnKey)}catch(e){}const row={user_id:SBU.id,day:R.day,dist:R.dist,answers:R.ans.map(a=>({i:a.i,t:a.t}))};const {error}=await SB.from('run_scores').insert(row);RN.msg=error?(/duplicate|unique/i.test(error.message||'')?'You had already run today, so this one wasn\'t saved again.':'Couldn\'t save your run. Check your connection and refresh.'):'';if(!error)RN.scores=[row,...RN.scores.filter(r=>!(r.user_id===row.user_id&&r.day===row.day))]}}else rnSave();keep()}
+async function rnStart(){if(!SB||!SBU)return;const day=todayCT(),res=rnResume();if(res){RN.run=res;RN.run.t0=0;RN.mode='play';keep();return}
+ if(RN.scores.some(r=>r.user_id===SBU.id&&r.day===day))return;RN.msg='';const pe=rnEnsureDay();keep();const P=await pe;
+ if(!P||!P.length){RN.msg='Couldn\'t set up today\'s course. Try again in a minute.';keep();return}RN.run={day,prompts:P,i:0,ans:[],dist:0,practice:false};RN.mode='play';rnSave();keep()}
+async function rnPractice(){RN.building=true;keep();const P=await rnBuild('practice'+Date.now()+Math.random());RN.building=false;if(!P.length){RN.msg='Couldn\'t load practice prompts.';keep();return}RN.run={day:todayCT(),prompts:P,i:0,ans:[],dist:0,practice:true};RN.mode='play';keep()}
+function rnBind(){
+ if(!/trivia/.test(location.hash||''))return;
+ view.querySelectorAll('[data-trvg]').forEach(b=>b.onclick=()=>{TV.game=b.dataset.trvg;try{localStorage.setItem('mhq-trivia-game',TV.game)}catch(e){}keep()});
+ view.querySelectorAll('[data-rnstart]').forEach(b=>b.onclick=()=>rnStart());
+ view.querySelectorAll('[data-rnprac]').forEach(b=>b.onclick=()=>rnPractice());
+ view.querySelectorAll('[data-rnnext]').forEach(b=>b.onclick=()=>{const R=RN.run;if(R&&R.ans[R.i])R.ans[R.i].shown=1;rnNext()});
+ view.querySelectorAll('[data-rnp]').forEach(b=>b.onclick=()=>{RN.period=b.dataset.rnp;keep()});
+ view.querySelectorAll('[data-rnshare]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(rnShare(RN.run));b.textContent='Copied!'}catch(e){b.textContent='Couldn\'t copy'}});
+ const f=document.getElementById('rnform');if(f)f.onsubmit=e=>{e.preventDefault();rnAnswer(document.getElementById('rnin').value,false)};
+ /* roll the ball to where the answer landed */
+ view.querySelectorAll('.rnball[data-to]').forEach(g=>{const to=g.dataset.to;if(!to)return;const [x,y]=to.split(',').map(Number);requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translate(${x}px,${y}px)`}));const R=RN.run;if(R&&R.ans[R.i])R.ans[R.i].shown=1});
+ if(TV.game!=='quiz')rnTick();
+}
+
+function triviaPage(){return TV.game==='quiz'?quizPage():runPage()}
 let tvTimer=null;
 function tvTick(){clearInterval(tvTimer);const R=TV.run;if(!R||TV.mode!=='play'||R.ans[R.i]!=null)return;R.t0=R.t0||performance.now();
  tvTimer=setInterval(()=>{if(!TV.run||TV.mode!=='play'||!/trivia/.test(location.hash)){clearInterval(tvTimer);return}const el=performance.now()-R.t0,left=Math.max(0,TVSEC*1000-el),b=document.getElementById('tvbar'),sc=document.getElementById('tvsec');if(b)b.style.width=(left/(TVSEC*10))+'%';if(sc)sc.textContent=Math.ceil(left/1000)+'s';if(left<=0){clearInterval(tvTimer);tvAnswer(-1)}},100)}
@@ -2896,7 +3042,7 @@ function tvBind(){
  view.querySelectorAll('[data-tvstart]').forEach(b=>b.onclick=()=>tvStart());
  view.querySelectorAll('[data-tvprac]').forEach(b=>b.onclick=()=>tvPractice());
  view.querySelectorAll('[data-tvp]').forEach(b=>b.onclick=()=>{TV.period=b.dataset.tvp;keep()});
- if(/trivia/.test(location.hash||''))tvTick();
+ if(/trivia/.test(location.hash||'')&&TV.game==='quiz')tvTick();
 }
 function pkBind(){
  view.querySelectorAll('[data-pkx]').forEach(b=>b.onclick=()=>pkToggle(JSON.parse(b.dataset.pkx)));
@@ -2999,7 +3145,7 @@ async function onSession(session,first){
  if(SBU)document.documentElement.classList.remove('locked');
  if(SBU&&siGate){siGate=false;document.documentElement.classList.remove('locked');if(siStep!=='newpw'){siOpen=false;const g=document.getElementById('si');if(g)g.remove()}else renderSignIn()}
  if(SBU&&SBU.id!==was&&/pickem/.test(location.hash||'')){PK.at=0;PK.err='';setTimeout(pkLoad,0)}
- if(SBU&&SBU.id!==was){TV.at=0;TV.err='';if(/trivia/.test(location.hash||''))setTimeout(tvLoad,0)}
+ if(SBU&&SBU.id!==was){TV.at=0;TV.err='';RN.at=0;RN.err='';if(/trivia/.test(location.hash||'')){setTimeout(tvLoad,0);setTimeout(rnLoad,0)}}
  if(SBU&&SBU.id!==was){cloudState='loading';renderSync();if(siOpen&&siStep!=='newpw'){siStep='done';siErr='';renderSignIn()}try{await cloudPull(true)}catch(e){cloudState='error'}renderSync();renderSignIn()}
  if(!SBU){cloudState='idle';renderSync();setGate()}
 }
@@ -3149,7 +3295,7 @@ function route(){
  view.querySelectorAll('[data-mh]').forEach(r=>r.onclick=e=>{if(e.target.closest('a'))return;location.hash=r.dataset.mh});
  view.querySelectorAll('[data-wcfg]').forEach(b=>b.onclick=openWidgets);
  view.querySelectorAll('[data-mypick]').forEach(b=>b.onclick=()=>openUSPicker(b.dataset.mypick));
- pkBind();applyTeamAcc();tvBind();settingsBind();{const g=document.getElementById('gear');if(g){g.setAttribute('href',setHref());g.classList.toggle('on',/settings$/.test(location.hash))}}
+ pkBind();applyTeamAcc();tvBind();rnBind();settingsBind();{const g=document.getElementById('gear');if(g){g.setAttribute('href',setHref());g.classList.toggle('on',/settings$/.test(location.hash))}}
  renderSync();
  view.querySelectorAll('[data-goto]').forEach(a=>a.onclick=()=>{tabSel=a.dataset.goto});
  view.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tabSel=b.dataset.tab;route()});

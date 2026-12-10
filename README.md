@@ -13,7 +13,7 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v67), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v68), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
 - **Header:** the theme button, the My teams star and the LIVE badge are hidden with CSS, so the nav has room for full team names. Theme is in Settings, and My Teams is in the sport menu. `fitHeader()` still shortens names (ARS) or shows badges only when space runs out.
 - **Settings** (`#settings` or `#s/<sport>/settings`, the gear button in the header, or Account → Settings on phones) are stored in `PREF`. That's the `mhq-prefs` key in the browser, copied to `USS.prefs` so they sync with the account. They cover:
@@ -33,6 +33,10 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
   - **Daily Challenge:** 10 questions, the same for everyone. About 5 are live, from yesterday's ESPN finals, this morning's standings and the top scorers (`tvLive()`). The rest are classic questions from `trivia.json`. The first player of the day saves the set to `trivia_days`, so everyone gets the same questions.
   - **Scores:** one try a day, saved to `trivia_scores`, ranked by right answers with ties going to the fastest player. Practice rounds (classic questions only) don't count.
   - **Adding questions:** put them in `trivia.json`, correct answer first.
+- **Daily Run** is the default Trivia game (`runPage()`); the multiple-choice Quiz is the other tab.
+  - **Prompts:** 7 a day, one per venue (pitch, court, field, diamond, rink, golf hole, home straight), all built from ESPN's live leader lists (`rnPrompt()`).
+  - **Answers:** typed and matched loosely (`rnMatch()`). An answer scores 10–100 yards depending on how far down the list it is.
+  - **Storage:** the first player saves the day's prompts to `run_days`, and each player's runs go to `run_scores` (`supabase/run.sql`).
 - **Playoff brackets** share one component (`bracketHTML()`).
   - US Standings pages open with "If the playoffs started today", built from ESPN's `playoffSeed` (`usProjBracket()`). College football uses the CFP rankings or links to the real bracket (`cfbProjBracket()`).
   - The soccer Standings page shows the live MLS Cup Playoffs bracket (`mlsBracket()`, built from `MLSPOE`) and a Champions League knockout projection (`uclProj()`).
