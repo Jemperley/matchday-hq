@@ -753,7 +753,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=71;
+const APPV=72;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -3118,7 +3118,7 @@ function runPage(){
  if(R&&RN.mode==='done')top=rnSummary(R);
  else if(mine){const P=RN.prompts,A=Array.isArray(mine.answers)?mine.answers:[];
   top=P&&A.length===P.length&&A.every(a=>a&&'p' in a)?rnSummary({day:t,prompts:P,ans:A.map((a,j)=>({i:a.n?P[j].a.findIndex(x=>x[0]===a.n):-1,t:a.t,p:a.p})),dist:mine.dist,saved:1})
-  :rnStage(rnZone(mine.dist),`${rnHud(rnZone(mine.dist),mine.dist)}<div class="rncard rnend"><span class="rnk">Today's run</span><b class="rnbig">${mine.dist} ft</b><span class="rnreach">You reached <b>${esc(RZONES[rnZone(mine.dist)])}</b>.</span><p>A new run opens at midnight ${esc(TZN)}.</p><div class="tvbtns"><button class="chip" data-rnprac="1">Practice run</button></div></div>`)}
+  :rnStage(rnZone(mine.dist),`${rnHud(rnZone(mine.dist),mine.dist)}<div class="rncard rnend"><span class="rnk">Today's run</span><b class="rnbig">${mine.dist} ft</b><span class="rnreach">You reached <b>${esc(RZONES[rnZone(mine.dist)])}</b>.</span><p>A new run opens at midnight ${esc(TZN)}.</p>${RN.msg?`<p class="rnwarn">${esc(RN.msg)}</p>`:''}<div class="tvbtns"><button class="rngo" data-rnprac="1">Practice run</button></div></div>`)}
  else{const res=rnResume(),ready=me&&RN.at&&RN.prompts&&!RN.building;
   top=rnStage(0,`${rnHud(0,0)}<div class="rncard rnstart"><span class="rnk">Today's Daily Run · ${fmtDay(t+'T12:00:00Z')}</span><h3>How deep can you go?</h3><p>Seven doors, seven prompts from any sport. Name anything that fits. Everyone says the obvious answer, so it barely moves you. A deep cut sends you down through the Stands, the Concourse and the Players' Tunnel toward <b>The Vault</b>. Every prompt hides one 💎 gem worth the most.</p><p class="rnsm">${RNSEC} seconds a door · one run a day · rarity shifts as your friends play</p>${RN.msg?`<p class="rnwarn">${esc(RN.msg)}</p>`:''}<div class="tvbtns"><button class="rngo" data-rnstart="1" ${ready?'':'disabled'}>${!RN.prompts&&RN.at?'Opening the gate…':res?`Resume (door ${res.i+1})`:'Enter the stadium'}</button><button class="chip" data-rnprac="1">Practice run</button></div></div>`)}
  const B=rnBoard(),myRank=B.findIndex(r=>r.u===me)+1;
@@ -3150,9 +3150,9 @@ async function rnStart(){if(!SB||!SBU)return;rnSfx('none');const day=todayCT(),r
  if(RN.scores.some(r=>r.user_id===SBU.id&&r.day===day))return;RN.msg='';const P=await rnEnsureDay();
  if(!P||!P.length){RN.msg='Couldn\'t open today\'s run. Try again in a minute.';keep();return}RN.run={day,prompts:P,i:0,ans:[],dist:0,practice:false,t0:performance.now()+1300};RN.mode='play';RN.anim='door';rnSave();keep()}
 const rnSeenKey='mhq-run-seen';const rnSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem(rnSeenKey)||'[]'))}catch(e){return new Set()}};
-function rnPracPool(){const me=SBU&&SBU.id,seen=rnSeen(),played=new Set();RN.scores.forEach(r=>{if(r.user_id===me)(RN.dayIds&&RN.dayIds[r.day]||[]).forEach(x=>played.add(x))});return [...(RN.used||[])].filter(id=>rnById(id)&&!seen.has(id)&&!played.has(id))}
-async function rnPractice(){rnSfx('none');await rnBankLoad();const pool=rnPracPool().map(rnById);
- if(pool.length<3){RN.msg='Practice runs use questions from earlier days that you haven\'t played, so you never see a question twice. None are free yet. Check back after a few days of runs.';keep();return}
+function rnPracPool(){const me=SBU&&SBU.id,seen=rnSeen(),played=new Set();RN.scores.forEach(r=>{if(r.user_id===me)(RN.dayIds&&RN.dayIds[r.day]||[]).forEach(x=>played.add(x))});const mine=RN.scores.find(r=>r.user_id===me&&r.day===todayCT()),oldRun=mine&&!(Array.isArray(mine.answers)&&mine.answers.length&&mine.answers.every(a=>a&&a.id));const pool=[...(RN.used||[])];if(oldRun)(RN.prompts||[]).forEach(p=>pool.push(p.id));return [...new Set(pool)].filter(id=>rnById(id)&&!seen.has(id)&&!played.has(id))}
+async function rnPractice(){rnSfx('none');await rnBankLoad();if(!RN.prompts)await rnEnsureDay();const pool=rnPracPool().map(rnById);
+ if(pool.length<3){RN.msg='Practice runs only use questions from earlier days that you haven\'t seen, so you never get the same question twice. The first ones open tomorrow, once today\'s run is over.';keep();return}
  const ids=rnChoose(pool,Math.random,new Set());try{const seen=rnSeen();ids.forEach(x=>seen.add(x));localStorage.setItem(rnSeenKey,JSON.stringify([...seen].slice(-3000)))}catch(e){}
  RN.run={day:todayCT(),prompts:ids.map(rnById),i:0,ans:[],dist:0,practice:true,t0:performance.now()+1300};RN.mode='play';RN.anim='door';keep()}
 function rnBind(){
