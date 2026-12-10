@@ -13,8 +13,16 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v64), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v65), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
+- **Settings** (`#settings` or `#s/<sport>/settings`, the gear button in the header, or Account → Settings on phones) are stored in `PREF`. That's the `mhq-prefs` key in the browser, copied to `USS.prefs` so they sync with the account. They cover:
+  - sports order and hidden sports (`spAll()`, `spOrder()`)
+  - the starting sport
+  - theme (`mhq-theme-mode`: dark, light or auto)
+  - time zone (`TZ`, `TZL`, `TZN`; changing it reloads the page)
+  - ticker (all, my teams only, or off)
+  - game lines (`linesOn()`)
+  - leaderboard name
 - **Golf** (`#s/golf/...`, `golfRoute()`) is separate from the team sports. Its pages are Home, My Players, Leaderboard (with hole-by-hole scorecards), Schedule (with past winners), Standings, Pick'em, Trivia and News.
   - **Live data:** comes from ESPN `golf/pga/scoreboard`.
   - **Past results:** fetched one event at a time and cached in the browser (`mhq-golf-res-<year>`). Standings are Matchday HQ points on a FedEx-like scale, because ESPN doesn't publish the FedEx Cup list.
