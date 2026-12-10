@@ -13,8 +13,11 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v53), and set `APPV` in `index.html` to the same number. The version shows in the footer, so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v54), and set `APPV` in `index.html` to the same number. The version shows in the footer, so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
+- **Playoff brackets** share one component (`bracketHTML()`).
+  - US Standings pages open with "If the playoffs started today", built from ESPN's `playoffSeed` (`usProjBracket()`). College football uses the CFP rankings or links to the real bracket (`cfbProjBracket()`).
+  - The soccer Standings page shows the live MLS Cup Playoffs bracket (`mlsBracket()`, built from `MLSPOE`) and a Champions League knockout projection (`uclProj()`).
 - **MLS** is live-only. Its table (both conferences), results and schedule come from ESPN (`usa.1`), not `data.json`.
 - **Pull before editing.** The scheduled task pushes `data.json` four times a day, so run `git pull` first to avoid push conflicts. Leave `data.json` to the refresh task unless a change needs it.
 - **Team pages share one layout across all sports.** That's a team-colored striped header (`thOpen()`), Overview and Stats tabs, and the same section styles.
