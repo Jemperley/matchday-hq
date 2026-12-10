@@ -691,7 +691,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=61;
+const APPV=62;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are US Central. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -2512,6 +2512,7 @@ function pkEvents(gs){
  return R.filter(([,L])=>L&&L.length).map(([k,L])=>[k,L.slice().sort((a,b)=>a.ko<b.ko?-1:1)]);
 }
 function pickemPage(sp){
+ if((PK.err==='signin'||PK.err==='off')&&SB&&SBU){PK.err='';PK.at=0}
  if(!PK.at&&!PK.loading&&!PK.err)setTimeout(pkLoad,0);pkLoop();
  const me=SBU&&SBU.id,soc=sp==='soccer';
  const head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Pick'em</h2><span class="tag">1 point for every winner you get right</span></div>`;
@@ -2624,6 +2625,7 @@ function tvBoard(){const me=SBU&&SBU.id,t=todayCT(),ws=weekStart(),rows={};
  TV.scores.forEach(r=>{if(TV.period==='today'&&r.day!==t)return;if(TV.period==='week'&&Date.parse(r.day+'T12:00:00Z')<ws)return;const o=rows[r.user_id]||(rows[r.user_id]={u:r.user_id,name:TV.profiles[r.user_id]||PK.profiles[r.user_id]||'Player',c:0,n:0,ms:0,days:0});o.c+=r.correct;o.n+=r.total;o.ms+=r.ms;o.days++});
  return Object.values(rows).sort((a,b)=>b.c-a.c||a.ms-b.ms||a.name.localeCompare(b.name));}
 function triviaPage(){
+ if((TV.err==='signin'||TV.err==='off')&&SB&&SBU){TV.err='';TV.at=0}
  if(!TV.at&&!TV.loading&&!TV.err)setTimeout(tvLoad,0);
  const me=SBU&&SBU.id,t=todayCT(),head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Trivia</h2><span class="tag">Daily Challenge · ${TVN} questions · every sport</span></div>`;
  if(TV.err==='off'||TV.err==='signin')return `<div class="wrap"><section>${head}<div class="panel empty">Sign in to play the Daily Challenge with everyone on the site.</div></section></div>`;
@@ -2764,6 +2766,7 @@ async function onSession(session,first){
  if(SBU)document.documentElement.classList.remove('locked');
  if(SBU&&siGate){siGate=false;document.documentElement.classList.remove('locked');if(siStep!=='newpw'){siOpen=false;const g=document.getElementById('si');if(g)g.remove()}else renderSignIn()}
  if(SBU&&SBU.id!==was&&/pickem/.test(location.hash||'')){PK.at=0;PK.err='';setTimeout(pkLoad,0)}
+ if(SBU&&SBU.id!==was){TV.at=0;TV.err='';if(/trivia/.test(location.hash||''))setTimeout(tvLoad,0)}
  if(SBU&&SBU.id!==was){cloudState='loading';renderSync();if(siOpen&&siStep!=='newpw'){siStep='done';siErr='';renderSignIn()}try{await cloudPull(true)}catch(e){cloudState='error'}renderSync();renderSignIn()}
  if(!SBU){cloudState='idle';renderSync();setGate()}
 }
