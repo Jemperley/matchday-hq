@@ -13,13 +13,15 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v47), or visitors keep seeing the old version for a while.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v48), or visitors keep seeing the old version for a while.
 - **Pull before editing.** The scheduled task pushes `data.json` four times a day, so run `git pull` first to avoid push conflicts. Leave `data.json` to the refresh task unless a change needs it.
 - **Team pages share one layout across all sports.** That's a team-colored striped header (`thOpen()`), Overview and Stats tabs, and the same section styles.
   - Soccer favorites are rendered by `team()` and `teamStats()`.
   - A soccer team opened from a link but not followed uses the same page, through `TMPC`/`CL()`. Only teams that aren't in any league table fall back to `soccerClub()`.
   - Other sports use `usTeam()`, which also has Roster and Schedule tabs. Its helpers are `usGames`, `usWinsSvg`, `usScoreSvg`, `usLeaders`, `usStory` and `usMiniTable`. Division standings come from ESPN's `standings?level=3`.
 - **Team colours:** `thOpen()` paints the header in the primary colour with stat cards, side band and bottom bar in the secondary. `teamAcc()` picks a version of the team's colours that reads well on the page. `applyTeamAcc()` then sets it as `--acc` on team pages, so tabs, headings, buttons and charts match the team. Game and match headers put each team's colour on its own side, with a two-colour bar under each team name (`.tnb`).
+- **Team list:** `teams.json` lists all 1,380 teams in the NFL, MLB, NBA, NHL, college football, men's college basketball, Premier League, La Liga, Bundesliga, Serie A, Ligue 1 and MLS. Each team has its ESPN ID, name, abbreviation, league and colours. Rebuild it with `node scripts/build-teams.mjs`. The site uses it to colour badges for any team it doesn't already know. It deliberately has no logos: badges are original designs, not the teams' trademarked logos.
+- **Badges** are labelled images (`role="img"` with the team name), drawn at a fixed size per spot. Teams with no colours on record get a neutral dashed placeholder with their abbreviation (`phBadge()`).
 - **Followed soccer clubs load full squads and team news live** through `liveTeam()` and `wantS()`, with `data.json` as the fallback.
 - **Pick'em** stages picks in the browser (`PK.draft`, saved in localStorage) until the visitor presses Submit (`pkSubmit()`). The leaderboard shows right, wrong and points (1 per correct pick).
 - **Game lines** (spread, over/under, moneyline) come from ESPN's odds feed via `oddsOf()`. They're shown with `linesMini()` and `linesFull()` on scores, game pages and Pick'em cards. Game pages prefer the summary's `pickcenter`.
