@@ -761,7 +761,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=77;
+const APPV=78;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -2820,6 +2820,7 @@ function settingsPage(){
  <div class="setgrid">
  ${card('Sports menu','Put sports in your order. Hidden sports drop out of the sport menu and Pick\'em.',sports)}
  <div class="setcol">
+ ${card('Get the app',appInstalled()?'':'Put Matchday HQ on your home screen. It opens full screen like any other app.',appCard())}
  ${card('Start with','Which sport opens when you visit the site.',`<select class="sel" data-setsel="start" style="min-width:240px">${[['last','The sport I used last'],...all.map(k=>[k,SP_NAME[k]])].map(([v,l])=>`<option value="${v}" ${(PREF.start||'last')===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`)}
  ${card('Theme','',seg('theme',[['dark','Dark'],['light','Light'],['auto','Match my device']],mode))}
  ${card('Time zone','Game times show in this zone. The page reloads when you change it.',`<select class="sel" data-setsel="tz" style="min-width:240px">${TZOPT.map(([v,l])=>`<option value="${v}" ${(PREF.tz||'')===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`)}
@@ -2831,8 +2832,19 @@ function settingsPage(){
  <div><button class="chip" data-setreset="1">Reset these settings</button></div>
  </div></div></section></div>`;
 }
+/* installing as an app: the browser's own install prompt where it has one, instructions otherwise */
+let BIP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;if(/settings$/.test(location.hash||''))keep()});
+window.addEventListener('appinstalled',()=>{BIP=null;if(/settings$/.test(location.hash||''))keep()});
+const appInstalled=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+function appCard(){const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
+ if(appInstalled())return `<p class="fine" style="margin:0">You're using the Matchday HQ app. ✓</p>`;
+ if(BIP)return `<button class="chip on" data-install="1">Install Matchday HQ</button>`;
+ if(ios)return `<ol class="fine" style="margin:0;padding-left:18px;line-height:1.7"><li>Open this site in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`;
+ if(android)return `<p class="fine" style="margin:0">In Chrome, tap the <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>.</p>`;
+ return `<p class="fine" style="margin:0">In Chrome or Edge, click the install icon at the right of the address bar, or open the browser menu and choose <b>Install Matchday HQ</b>. On a phone, open the site and add it to your home screen.</p>`}
 function settingsBind(){
  if(!/settings$/.test(location.hash||''))return;
+ view.querySelectorAll('[data-install]').forEach(b=>b.onclick=async()=>{if(!BIP)return;BIP.prompt();try{await BIP.userChoice}catch(e){}BIP=null;keep()});
  const flash=m=>{SET.msg=m;clearTimeout(SET.t);SET.t=setTimeout(()=>{SET.msg='';if(/settings$/.test(location.hash))keep()},2500)};
  const after=()=>{savePrefs();renderSportBtn();renderTicker();flash('Saved.');keep()};
  view.querySelectorAll('[data-spmv]').forEach(b=>b.onclick=()=>{const o=spAll(),i=o.indexOf(b.dataset.spmv),j=i+(+b.dataset.d);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];PREF.order=o;after()});
