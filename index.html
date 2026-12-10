@@ -718,7 +718,7 @@ function fxRow(f,showTv){
  return `<div class="fx ${mc?'mine':''}" data-mh="${esc(matchHref(f.lg||Object.keys(LG).find(k=>LG[k]===f.comp)||'pl',f.home,f.away,localDay(f.ko)))}" ${mc?`style="--rc:${mc[1].c}"`:''}><div class="d"><b>${fmtDay(f.ko)}</b>${fmtTime(f.ko)}</div><div class="m">${teamCell(f.home)}${teamCell(f.away)}<small>${esc(f.comp)}${showTv!==false?' · '+tvLinks(tvFor(f)):''}</small>${f.meet?'<span class="meet">Two of your clubs meet</span>':''}</div><div></div></div>`;
 }
 function resRow(r,key){
- const c=C[key];const isHome=r.home===c.name;const my=isHome?r.hs:r.as,op=isHome?r.as:r.hs;const res=my>op?'W':my<op?'L':'D';
+ const c=CL(key);const isHome=r.home===c.name;const my=isHome?r.hs:r.as,op=isHome?r.as:r.hs;const res=my>op?'W':my<op?'L':'D';
  return `<div class="fx mine" data-mh="${esc(matchHref(r.lg||Object.keys(LG).find(k=>LG[k]===r.comp)||'pl',r.home,r.away,r.date))}" style="--rc:${c.c}"><div class="d"><b>${fmtDay(r.date)}</b>${esc(r.comp)}</div><div class="m">${teamCell(r.home)}${teamCell(r.away)}${r.note?`<small>${esc(r.note)}</small>`:''}</div><div class="r"><span>${r.hs}–${r.as}</span><span class="form"><i class="${res}">${res}</i></span></div></div>`;
 }
 function tableRows(key,opts={}){
@@ -836,15 +836,17 @@ function home(){
  ${main}
  </div>${right.length?`<aside class="rail" aria-label="Side column">${right.map(x=>W[x]()).join('')}</aside>`:''}</div></div>`;
 }
-function teamTabs(k,sub){return `<div class="wrap"><nav class="ttabs" aria-label="Club sections"><a href="#${k}" class="${sub!=='stats'?'on':''}">Overview</a><a href="#${k}-stats" class="${sub==='stats'?'on':''}">Stats</a></nav></div>`}
+/* TMPC: a club opened from a link (not in My Teams) gets the same full page, built on the fly */
+let TMPC={};const CL=k=>C[k]||TMPC[k];
+function teamTabs(k,sub){const c=CL(k)||{},o=c.href||'#'+k,s=c.href?c.href+'/stats':'#'+k+'-stats';return `<div class="wrap"><nav class="ttabs" aria-label="Club sections"><a href="${esc(o)}" class="${sub!=='stats'?'on':''}">Overview</a><a href="${esc(s)}" class="${sub==='stats'?'on':''}">Stats</a></nav></div>`}
 function team(k,sub){
- const c=C[k],p=posIn(c.league,c.tableName),u=posIn('ucl',c.uclName),S=seasonPts(c);
- const fx=upcoming().filter(x=>x.club===k||x.home===c.name||x.away===c.name);
+ const c=CL(k),p=posIn(c.league,c.tableName),u=posIn('ucl',c.uclName),S=seasonPts(c);
+ const fx=c.temp?allSch().filter(f=>(f.home===c.tableName||f.away===c.tableName)&&parse(f.ko).getTime()>Date.now()-3*36e5).sort((a,b)=>parse(a.ko)-parse(b.ko)).map(f=>({...f,comp:LG[f.lg]})):upcoming().filter(x=>x.club===k||x.home===c.name||x.away===c.name);
  let nw=D.news.filter(n=>n.tags.includes(k)||(c.generic&&(n.title+' '+n.sum).includes(short(c.name))));
  if(c.generic){const lt=liveTeam(k,c,{news:true});if(lt.news){const seen=new Set(nw.map(n=>n.url));nw=nw.concat(lt.news.filter(n=>!seen.has(n.url))).sort((a,b)=>a.date<b.date?1:-1).slice(0,12)}}
  const gf=S.reduce((a,m)=>a+m.gf,0),ga=S.reduce((a,m)=>a+m.ga,0),ppg=S.length?(S.at(-1).p/S.length).toFixed(2):'–';
  const homeP=S.filter(m=>m.ha==='H').reduce((a,m)=>a+(m.r==='W'?3:m.r==='D'?1:0),0),awayP=S.filter(m=>m.ha==='A').reduce((a,m)=>a+(m.r==='W'?3:m.r==='D'?1:0),0);
- return `<div class="th" style="--c:${c.c};--ct:${c.ct}"><svg class="stripes" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 10">${Array.from({length:10},(_,i)=>`<rect x="${i*10}" width="5" height="10" fill="${c.ct}"/>`).join('')}</svg><div class="wrap">${badge(c.name,96)}<div><h1>${esc(c.name)}</h1><p>${esc(c.blurb)}</p>${c.manager?`<p style="font-size:14px">Manager ${esc(c.manager)}${c.captain?' · Captain '+esc(c.captain):''}</p>`:''}</div>
+ return `<div class="th" style="--c:${c.c};--ct:${c.ct}"><svg class="stripes" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 10">${Array.from({length:10},(_,i)=>`<rect x="${i*10}" width="5" height="10" fill="${c.ct}"/>`).join('')}</svg><div class="wrap">${badge(c.name,96)}<div><h1>${esc(c.name)}</h1><p>${esc(c.blurb)}</p>${c.manager?`<p style="font-size:14px">Manager ${esc(c.manager)}${c.captain?' · Captain '+esc(c.captain):''}</p>`:''}${c.temp?(myTeams.length<MAXT?`<button class="chip on" data-sfav="${esc(c.name)}" style="margin-top:10px">★ Add to my teams</button>`:'<p style="font-size:14px">My Teams is full (six teams). Remove one to add this club.</p>'):''}</div>
   <div class="stats"><div class="st"><b>${p?ord(p.pos):'–'}</b><span>${D.tables[c.league].name}</span></div><div class="st"><b>${p?p.pts:'–'}</b><span>Points</span></div><div class="st"><b>${u?ord(u.pos):'–'}</b><span>Champions League</span></div></div></div></div>
  ${teamTabs(k,sub)}${sub==='stats'?teamStats(k):`<div class="wrap">
  <section><div class="sh"><h2>Season in points</h2><span style="display:flex;gap:10px;align-items:center;color:var(--soft);font-size:14px">League form ${formChips(c.form)}</span></div>
@@ -1161,7 +1163,7 @@ function drawGoals(svg,G,c){
  svg.innerHTML=s;
 }
 function teamStats(k){
- const c=C[k],lg=c.league,G=teamGames(lg,c.tableName),U=teamGames('ucl',c.uclName);
+ const c=CL(k),lg=c.league,G=teamGames(lg,c.tableName),U=teamGames('ucl',c.uclName);
  const n=G.length,w=G.filter(m=>m[3]>m[4]).length,d=G.filter(m=>m[3]===m[4]).length,l=n-w-d,gf=G.reduce((a,m)=>a+m[3],0),ga=G.reduce((a,m)=>a+m[4],0);
  const pc=f=>`${pct(G.filter(f).length,n)}%`;
  const atk=rankIn(lg,c.tableName,g=>g.reduce((a,m)=>a+m[3],0),true),def=rankIn(lg,c.tableName,g=>g.reduce((a,m)=>a+m[4],0),false),nT=teamsIn(lg).length;
@@ -2438,14 +2440,15 @@ function route(){
  if(/^#s\/(nfl|nba|mlb|nhl|cfb|cbb)(\/|$)/.test(location.hash)){usRoute();return}
  if(document.body.classList.contains('ussp')){document.body.classList.remove('ussp');clearTimeout(usLiveT);try{const cs=myTeams.map(n=>(K[n]||[])[0]).filter(c=>c&&lum(c)<.92);['--t1','--t2','--t3'].forEach((v,i)=>document.documentElement.style.setProperty(v,cs[i]||cs[0]||'#c7f25a'))}catch(e){}renderTicker()}
  renderSportBtn();
- let h=(location.hash||'#home').slice(1);if(h==='tables')h='standings';let sub='';const clm=h.match(/^club\/([a-z0-9]+)\/(.+)$/);if(clm){h='club'}const mpm=h.match(/^match\/([a-z0-9]+)\/(\d{4}-\d{2}-\d{2})\/([^/]+)\/([^/]+)$/);if(mpm){h='match';}const mm=h.match(/^(.+)-stats$/);if(mm&&C[mm[1]]){h=mm[1];sub='stats'}if(h!=='match'&&h!=='club'&&!pages.some(p=>p[0]===h))h='home';
+ let h=(location.hash||'#home').slice(1);if(h==='tables')h='standings';let sub='';const clm=h.match(/^club\/([a-z0-9]+)\/([^/]+)(?:\/(stats))?$/);if(clm){h='club'}const mpm=h.match(/^match\/([a-z0-9]+)\/(\d{4}-\d{2}-\d{2})\/([^/]+)\/([^/]+)$/);if(mpm){h='match';}const mm=h.match(/^(.+)-stats$/);if(mm&&C[mm[1]]){h=mm[1];sub='stats'}if(h!=='match'&&h!=='club'&&!pages.some(p=>p[0]===h))h='home';
+ if(h==='club'){const nm=decodeURIComponent(clm[2]),fk=clubOf(nm);if(fk&&C[fk[0]]){h=fk[0];sub=clm[3]?'stats':''}else if(ALLT.includes(nm)){const tk='x-'+slug(nm);TMPC={[tk]:Object.assign(genClub(nm),{temp:true,href:'#club/'+clm[1]+'/'+clm[2]})};h=tk;sub=clm[3]?'stats':''}}
  nav.innerHTML=pages.filter(([k])=>k!=='mine').map(([k,v])=>{const sv=C[k]?C[k].short:k==='bets'?'Bets':k==='standings'?'Table':v;return `<a href="#${k}" class="${k===h?'on':''}" ${C[k]?`title="${esc(v)}"`:''}>${C[k]?badge(C[k].name,16):''}<span class="nl">${v}</span><span class="ns">${esc(sv)}</span></a>`}).join('');fitHeader();
  tabbar.innerHTML=pages.filter(([k])=>!C[k]).map(([k,v])=>`<a href="#${k}" class="${k===h||(k==='mine'&&C[h])?'on':''}">${k==='mine'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>':icons[k]}${k==='mine'?'Mine':k==='pickem'?'Pick\'em':k==='bets'?'Bets':k==='standings'?'Table':v}</a>`).join('');
  view.innerHTML=h==='pickem'?pickemPage('soccer'):h==='mine'?myTeamsPage():h==='club'?soccerClub(clm[1],decodeURIComponent(clm[2])):h==='match'?matchPage(mpm[1],mpm[2],decodeURIComponent(mpm[3]),decodeURIComponent(mpm[4])):h==='home'?home():h==='standings'?tables():h==='bets'?bets():h==='scores'?scores():h==='news'?news():team(h,sub);
  if(h==='home'){if(FEAT)mountCentre();Object.keys(C).forEach(k=>mount('sp-'+k,svg=>drawSeason(svg,C[k],true)));tick();timer=setInterval(tick,1000);
   view.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{mcTab=b.dataset.mc;view.querySelectorAll('[data-mc]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});ros.forEach(r=>r.disconnect());document.getElementById('pane').innerHTML=centrePane();mountCentre();Object.keys(C).forEach(k=>mount('sp-'+k,svg=>drawSeason(svg,C[k],true)))})}
- if(C[h]&&sub==='stats'){mount('goals',svg=>drawGoals(svg,teamGames(C[h].league,C[h].tableName),C[h]))}
- if(C[h]&&sub!=='stats'){mount('season',svg=>drawSeason(svg,C[h],false));if(C[h].lineup)mount('tpitch',svg=>drawPitch(svg,[{side:'full',c:C[h].c,ring:C[h].ct==='#ffffff'?'#ffffffaa':C[h].ct,formation:C[h].lineup.formation,players:C[h].lineup.players}]))}
+ if(CL(h)&&sub==='stats'){mount('goals',svg=>drawGoals(svg,teamGames(CL(h).league,CL(h).tableName),CL(h)))}
+ if(CL(h)&&sub!=='stats'){mount('season',svg=>drawSeason(svg,CL(h),false));if(CL(h).lineup)mount('tpitch',svg=>drawPitch(svg,[{side:'full',c:CL(h).c,ring:CL(h).ct==='#ffffff'?'#ffffffaa':CL(h).ct,formation:CL(h).lineup.formation,players:CL(h).lineup.players}]))}
  view.querySelectorAll('[data-pick]').forEach(b=>b.onclick=openPicker);
  view.querySelectorAll('[data-mpt]').forEach(b=>b.onclick=()=>{MP.tab=b.dataset.mpt;keep()});
  view.querySelectorAll('[data-sctab]').forEach(b=>b.onclick=()=>{SC.tab=b.dataset.sctab;keep()});
