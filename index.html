@@ -776,7 +776,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=84;
+const APPV=85;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -2394,43 +2394,64 @@ function usGame(sp,id){
  <p class="fine">${ev.state==='in'?'Updates every 30 seconds while the game is on. ':''}Game data from ESPN.</p></section></div>`;
 }
 /* ---------- props from each team's last games: who's playing, a projected line, and how often they went over ---------- */
+/* prop categories per sport: id, label, group, value from a game's stat line, minimum recent average to list a player; yes-props (yes:) count games where it happened */
+const P_=(id,lab,g,v,min,o)=>({id,lab,g,v,min,...(o||{})}),sum=(...k)=>st=>k.reduce((a,x)=>a+(st[x]||0),0),one=k=>st=>st[k]||0;
 const PROPDEF={
- football:[['passingYards','Passing yards','Passing',100],['passingTouchdowns','Passing TDs','Passing',.7],['rushingYards','Rushing yards','Rushing',18],['receptions','Receptions','Receiving',2],['receivingYards','Receiving yards','Receiving',18]],
- basketball:[['points','Points','Points',8],['rebounds','Rebounds','Rebounds',4],['assists','Assists','Assists',3],['threePointFieldGoalsMade','3-pointers made','Threes',1]],
- hockey:[['shotsTotal','Shots on goal','Shots',1.5],['pts','Points','Points',.4],['goals','Goals','Goals',.3]],
- baseball:[['hits','Hits','Hitting',.6],['homeRuns','Home runs','Hitting',.2],['RBIs','RBIs','Hitting',.5],['strikeouts_p','Strikeouts (pitcher)','Pitching',3]],
- soccer:[['totalShots','Shots','Shots',.8],['shotsOnTarget','Shots on target','Shots',.5],['totalGoals','Goals','Goals',.25],['goalAssists','Assists','Assists',.2]]};
+ football:[P_('py','Passing yards','Passing',one('passing.passingYards'),20),P_('ptd','Passing TDs','Passing',one('passing.passingTouchdowns'),.2),P_('pint','Interceptions thrown','Passing',one('passing.interceptions'),.1),P_('pcmp','Completions','Passing',one('passing.completions'),5),P_('patt','Pass attempts','Passing',one('passing.passingAttempts'),8),
+  P_('ry','Rushing yards','Rushing',one('rushing.rushingYards'),5),P_('ratt','Rush attempts','Rushing',one('rushing.rushingAttempts'),2),
+  P_('rec','Receptions','Receiving',one('receiving.receptions'),.8),P_('recy','Receiving yards','Receiving',one('receiving.receivingYards'),5),P_('lrec','Longest reception','Receiving',one('receiving.longReception'),8),
+  P_('rry','Rushing + receiving yards','Rushing',sum('rushing.rushingYards','receiving.receivingYards'),15),
+  P_('atd','Anytime touchdown','Touchdowns',sum('rushing.rushingTouchdowns','receiving.receivingTouchdowns'),0,{yes:st=>(st['rushing.rushingTouchdowns']||0)+(st['receiving.receivingTouchdowns']||0)>=1,need:sum('rushing.rushingYards','receiving.receivingYards'),needMin:10}),
+  P_('tkl','Tackles','Defense',one('defensive.totalTackles'),1.5),P_('sck','Sacks','Defense',one('defensive.sacks'),.25),P_('dint','Interceptions','Defense',one('interceptions.interceptions'),.15),
+  P_('fgm','Field goals made','Kicking',one('kicking.fieldGoalsMade'),.5),P_('kpts','Kicking points','Kicking',one('kicking.totalKickingPoints'),2)],
+ basketball:[P_('pts','Points','Scoring',one('points'),2),P_('3pm','3-pointers made','Scoring',one('threePointFieldGoalsMade'),.3),P_('ftm','Free throws made','Scoring',one('freeThrowsMade'),1),
+  P_('reb','Rebounds','Boards & dimes',one('rebounds'),1),P_('ast','Assists','Boards & dimes',one('assists'),.8),
+  P_('pra','Points + rebounds + assists','Combos',sum('points','rebounds','assists'),6),P_('pr','Points + rebounds','Combos',sum('points','rebounds'),5),P_('pa','Points + assists','Combos',sum('points','assists'),5),P_('ra','Rebounds + assists','Combos',sum('rebounds','assists'),3),
+  P_('stl','Steals','Defense',one('steals'),.5),P_('blk','Blocks','Defense',one('blocks'),.5),P_('sb','Steals + blocks','Defense',sum('steals','blocks'),1),P_('to','Turnovers','Defense',one('turnovers'),1),
+  P_('dd','Double-double','Doubles',st=>['points','rebounds','assists','steals','blocks'].filter(k=>(st[k]||0)>=10).length,0,{yes:st=>['points','rebounds','assists','steals','blocks'].filter(k=>(st[k]||0)>=10).length>=2,need:sum('points','rebounds','assists'),needMin:15,showIf:1}),
+  P_('td','Triple-double','Doubles',st=>['points','rebounds','assists','steals','blocks'].filter(k=>(st[k]||0)>=10).length,0,{yes:st=>['points','rebounds','assists','steals','blocks'].filter(k=>(st[k]||0)>=10).length>=3,need:sum('rebounds','assists'),needMin:12,showIf:1})],
+ hockey:[P_('sog','Shots on goal','Shots',one('shotsTotal'),.5),P_('g','Anytime goal','Goals & points',one('goals'),0,{yes:st=>(st.goals||0)>=1,need:one('shotsTotal'),needMin:1}),P_('a','Assists','Goals & points',one('assists'),.2),P_('pts','Points','Goals & points',one('pts'),.2),
+  P_('blk','Blocked shots','Physical',one('blockedShots'),.8),P_('hit','Hits','Physical',one('hits'),1),P_('sv','Goalie saves','Goalies',one('saves'),10)],
+ baseball:[P_('h','Hits','Batting',one('batting.hits'),.3),P_('hr','To hit a home run','Batting',one('batting.homeRuns'),0,{yes:st=>(st['batting.homeRuns']||0)>=1,need:one('batting.hits'),needMin:.6}),P_('rbi','RBIs','Batting',one('batting.RBIs'),.2),P_('r','Runs','Batting',one('batting.runs'),.2),
+  P_('hrr','Hits + runs + RBIs','Batting',sum('batting.hits','batting.runs','batting.RBIs'),1),P_('bb','Walks','Batting',one('batting.walks'),.3),P_('bk','Strikeouts (batter)','Batting',one('batting.strikeouts'),.5),
+  P_('k','Strikeouts (pitcher)','Pitching',one('pitching.strikeouts'),2),P_('outs','Outs recorded','Pitching',one('pitching.outs'),6),P_('er','Earned runs allowed','Pitching',one('pitching.earnedRuns'),.3),P_('ha','Hits allowed','Pitching',one('pitching.hits'),1)],
+ soccer:[P_('sh','Shots','Shots',one('totalShots'),.3),P_('sot','Shots on target','Shots',one('shotsOnTarget'),.2),
+  P_('gl','Anytime goal','Goals & assists',one('totalGoals'),0,{yes:st=>(st.totalGoals||0)>=1,need:one('totalShots'),needMin:.6}),P_('as','To get an assist','Goals & assists',one('goalAssists'),0,{yes:st=>(st.goalAssists||0)>=1,need:sum('totalShots','goalAssists'),needMin:.6}),P_('ga','Goal or assist','Goals & assists',sum('totalGoals','goalAssists'),0,{yes:st=>(st.totalGoals||0)+(st.goalAssists||0)>=1,need:sum('totalShots','goalAssists'),needMin:.6}),
+  P_('fc','Fouls committed','Discipline',one('foulsCommitted'),.5),P_('card','To be booked (card)','Discipline',sum('yellowCards','redCards'),0,{yes:st=>(st.yellowCards||0)+(st.redCards||0)>=1,need:one('foulsCommitted'),needMin:.8}),P_('sv','Goalkeeper saves','Goalkeepers',one('saves'),.8)]};
 /* one game's player lines for a team: {name:{pos,st:{key:value}}} */
 function boxLines(S,teamId,kind){const out={},tid=String(teamId);
  if(kind==='soccer'){(S.rosters||[]).filter(t=>String((t.team||{}).id)===tid).forEach(t=>(t.roster||[]).forEach(p=>{const st={};(p.stats||[]).forEach(x=>{st[x.name]=+x.value||0});if(!(st.appearances||p.starter||p.subbedIn))return;out[(p.athlete||{}).displayName]={pos:((p.position||{}).abbreviation)||'',st}}));return out}
- ((((S.boxscore||{}).players)||[]).filter(t=>String((t.team||{}).id)===tid)).forEach(t=>(t.statistics||[]).forEach(g=>{const keys=g.keys||[],pit=/pitch/i.test(g.name||g.type||'');(g.athletes||[]).forEach(a=>{if(a.didNotPlay||!(a.stats||[]).length)return;const nm=(a.athlete||{}).displayName;if(!nm)return;const o=out[nm]||(out[nm]={pos:(((a.athlete||{}).position)||{}).abbreviation||'',st:{}});
-  keys.forEach((k,i)=>{const ks=String(k).split('-'),vs=String((a.stats||[])[i]??'').split('-');ks.forEach((kk,j)=>{const n=parseFloat(vs[j]);if(isNaN(n))return;const key=pit&&kk==='strikeouts'?'strikeouts_p':kk;o.st[key]=(o.st[key]||0)+n})});
+ ((((S.boxscore||{}).players)||[]).filter(t=>String((t.team||{}).id)===tid)).forEach(t=>(t.statistics||[]).forEach(g=>{const keys=g.keys||[];(g.athletes||[]).forEach(a=>{if(a.didNotPlay||!(a.stats||[]).length)return;const nm=(a.athlete||{}).displayName;if(!nm)return;const o=out[nm]||(out[nm]={pos:(((a.athlete||{}).position)||{}).abbreviation||'',st:{}});
+  const gn=g.name||g.type||'';keys.forEach((k,i)=>{const raw=String((a.stats||[])[i]??'');if(k==='fullInnings.partInnings'){const [f,pt]=raw.split('.').map(Number);if(!isNaN(f))o.st['pitching.outs']=f*3+(pt||0);return}const ks=String(k).split(/[-\/]/),vs=raw.split(/[-\/]/);ks.forEach((kk,j)=>{const n=parseFloat(vs[j]);if(isNaN(n))return;o.st[kk]=n;if(gn)o.st[gn+'.'+kk]=n})});
   if(kind==='hockey')o.st.pts=(o.st.goals||0)+(o.st.assists||0)})}));
  return out}
 /* a team's recent games (oldest first) with player lines; null while still loading */
 function recentLines(events,get,teamId,kind){const G=[];let wait=false;(events||[]).slice(0,5).forEach(e=>{const S=get(e.id);if(!S){wait=true;return}G.push({op:((e.opponent||{}).abbreviation||''),at:e.atVs==='@'?'@':'',L:boxLines(S,teamId,kind)})});return wait&&!G.length?null:{G:G.reverse(),partial:wait}}
 /* prop cards for one team. starters: names to feature (football depth chart); outs: Map name -> status */
 /* low bars so every player who's actually involved shows up in each category */
-const PROPMIN={football:{passingYards:20,passingTouchdowns:.2,rushingYards:5,receptions:.8,receivingYards:5},basketball:{points:2,rebounds:1,assists:.8,threePointFieldGoalsMade:.3},hockey:{shotsTotal:.5,pts:.2,goals:.1},baseball:{hits:.3,homeRuns:.1,RBIs:.2,strikeouts_p:1},soccer:{totalShots:.3,shotsOnTarget:.2,totalGoals:.1,goalAssists:.1}};
 /* rows for one team: every available player in every category. starters: names (football depth chart) */
-function propCards(kind,tm,R,starters,outs,col){const defs=PROPDEF[kind]||[],rows=[],G=R.G,spos=(starters&&starters.pos)||{},mins=PROPMIN[kind]||{};
- const names={};G.forEach(g=>Object.entries(g.L).forEach(([n,o])=>{names[n]=names[n]||o.pos}));
+function propCards(kind,tm,R,starters,outs,col){const defs=PROPDEF[kind]||[],rows=[],G=R.G,spos=(starters&&starters.pos)||{};
+ const names={};G.forEach(g=>Object.entries(g.L).forEach(([n,o])=>{if(!(n in names))names[n]=o.pos}));
  const sk=Object.keys(names).filter(n=>outs.has(n)).map(n=>`${n} (${tm}, ${outs.get(n)})`);
  (starters||[]).filter(n=>outs.has(n)&&!(n in names)).forEach(n=>sk.push(`${n} (${tm}, ${outs.get(n)})`));
  const ini=n=>esc(n.split(' ').map(w=>w[0]).slice(0,2).join(''));
- Object.keys(names).filter(n=>!outs.has(n)).forEach(n=>{const played=G.filter(g=>g.L[n]);
-  defs.forEach(([k,lab])=>{const vals=played.map(g=>({v:g.L[n].st[k]||0,op:g.at+g.op}));if(!vals.length)return;const av=vals.reduce((a,b)=>a+b.v,0)/vals.length;if(av<(mins[k]??0.01))return;
+ const who=n=>`<span class="prwho"><span class="lpav" style="background:${col.c};color:${col.t}">${ini(n)}</span><span><b>${esc(n)}</b><small>${esc(tm)}${(names[n]||spos[n])?' · '+esc(names[n]||spos[n]):''}${starters&&starters.includes(n)?' · starter':''}</small></span></span>`;
+ Object.keys(names).filter(n=>!outs.has(n)).forEach(n=>{const played=G.filter(g=>g.L[n]);if(!played.length)return;
+  defs.forEach(d=>{const sts=played.map(g=>({st:g.L[n].st,op:g.at+g.op})),avg=f=>sts.reduce((a,b)=>a+f(b.st),0)/sts.length;
+   if(d.yes){const hit=sts.filter(x=>d.yes(x.st)).length;if(!(hit>0||(d.need&&avg(d.need)>=d.needMin&&!d.showIf)))return;if(sts.length<2&&!hit)return;
+    const pct=Math.round((hit+.5)/(sts.length+1)*100);
+    rows.push({k:d.id,av:hit/sts.length+avg(d.v)/100,html:`<div class="prw">${who(n)}<span class="prln"><b>${pct}%</b><small>projected chance</small></span><span class="prok ${hit/sts.length<.5?'lo':''}">Happened ${hit} of ${sts.length}</span><span class="lpgames">${sts.map(x=>`<span class="${d.yes(x.st)?'o':''}"><b>${d.yes(x.st)?'✓':'–'}</b><small>${esc(x.op)}</small></span>`).join('')}</span></div>`});return}
+   const vals=sts.map(x=>({v:d.v(x.st),op:x.op})),av=vals.reduce((a,b)=>a+b.v,0)/vals.length;if(av<(d.min||0.01)||!vals.some(x=>x.v>0))return;
    const fl=Math.floor(av),line=Math.max(.5,av-fl>=.5?fl+.5:fl-.5),hit=vals.filter(x=>x.v>line).length;
-   rows.push({k,av,html:`<div class="prw"><span class="prwho"><span class="lpav" style="background:${col.c};color:${col.t}">${ini(n)}</span><span><b>${esc(n)}</b><small>${esc(tm)}${(names[n]||spos[n])?' · '+esc(names[n]||spos[n]):''}${starters&&starters.includes(n)?' · starter':''}</small></span></span><span class="prln"><b>${line}</b><small>avg ${av>=10?av.toFixed(1):av.toFixed(2)}</small></span><span class="prok ${hit/vals.length<.5?'lo':''}">Over ${hit} of ${vals.length}</span><span class="lpgames">${vals.map(x=>`<span class="${x.v>line?'o':''}"><b>${Math.round(x.v*10)/10}</b><small>${esc(x.op)}</small></span>`).join('')}</span></div>`})})});
- /* a starter with no recent games for this team (e.g. a newly signed QB) still gets listed in his category */
- (starters||[]).filter(n=>!(n in names)&&!outs.has(n)).forEach(n=>{const pos=spos[n]||'',k=pos==='QB'?'passingYards':pos==='RB'?'rushingYards':'receivingYards';rows.push({k,av:-1,html:`<div class="prw"><span class="prwho"><span class="lpav" style="background:${col.c};color:${col.t}">${ini(n)}</span><span><b>${esc(n)}</b><small>${esc(tm)}${pos?' · '+esc(pos):''} · starter</small></span></span><span class="prln"><b>—</b></span><span class="prok lo">No games for ${esc(tm)} in their last ${G.length}</span><span></span></div>`})});
+   rows.push({k:d.id,av,html:`<div class="prw">${who(n)}<span class="prln"><b>${line}</b><small>avg ${av>=10?av.toFixed(1):av.toFixed(2)}</small></span><span class="prok ${hit/vals.length<.5?'lo':''}">Over ${hit} of ${vals.length}</span><span class="lpgames">${vals.map(x=>`<span class="${x.v>line?'o':''}"><b>${Math.round(x.v*10)/10}</b><small>${esc(x.op)}</small></span>`).join('')}</span></div>`})})});
+ (starters||[]).filter(n=>!(n in names)&&!outs.has(n)).forEach(n=>{const pos=spos[n]||'',k=pos==='QB'?'py':pos==='RB'?'ry':'recy';rows.push({k,av:-1,html:`<div class="prw">${who(n)}<span class="prln"><b>—</b></span><span class="prok lo">No games for ${esc(tm)} in their last ${G.length}</span><span></span></div>`})});
  return {rows,sk}}
 function propsSection(parts,loading,filtKey,state,note,kind){
  if(loading)return `<div class="lpsec"><h3 class="mph">Player props</h3><div class="empty">Loading each team's last 5 games…</div></div>`;
  const defs=PROPDEF[kind]||[],rows=parts.flatMap(p=>p.rows),sk=parts.flatMap(p=>p.sk);if(!rows.length&&!sk.length)return '';
- const G=[...new Set(defs.filter(d=>rows.some(r=>r.k===d[0])).map(d=>d[2]))],fg=state.lpf&&G.includes(state.lpf)?state.lpf:(G[0]||'All');
- const secs=defs.filter(d=>(fg==='All'||d[2]===fg)).map(([k,lab])=>{const R=rows.filter(r=>r.k===k).sort((a,b)=>b.av-a.av);return R.length?`<div class="prsec"><h4>${esc(lab)} <small>${R.length} player${R.length>1?'s':''}</small></h4>${R.map(r=>r.html).join('')}</div>`:''}).join('');
- return `<div class="lpsec"><h3 class="mph">Player props</h3><p class="lpsrc">${note} Every available player, by category. Each line is our projection from his last 5 games, with how often he went over it (green). Not sportsbook prices.</p>${G.length>1?`<div class="chips" style="margin:0 0 12px">${[...G,'All'].map(g=>`<button class="chip ${g===fg?'on':''}" data-${filtKey}="${g}">${g}</button>`).join('')}</div>`:''}${secs}${parts.some(p=>p.partial)?'<p class="fine">Still loading some games…</p>':''}${sk.length?`<p class="fine" style="margin-top:12px"><b>Not playing:</b> ${sk.map(esc).join(', ')}.</p>`:''}</div>`}
+ const G=[...new Set(defs.filter(d=>rows.some(r=>r.k===d.id)).map(d=>d.g))],fg=state.lpf&&(G.includes(state.lpf)||state.lpf==='All')?state.lpf:(G[0]||'All');
+ const secs=defs.filter(d=>(fg==='All'||d.g===fg)).map(d=>{const k=d.id,lab=d.lab;const R=rows.filter(r=>r.k===k).sort((a,b)=>b.av-a.av);return R.length?`<div class="prsec"><h4>${esc(lab)} <small>${R.length} player${R.length>1?'s':''}</small></h4>${R.map(r=>r.html).join('')}</div>`:''}).join('');
+ return `<div class="lpsec"><h3 class="mph">Player props</h3><p class="lpsrc">${note} Every available player, by category. Each line is our projection from his last 5 games, with how often he went over it or it happened (green). Not sportsbook prices.</p>${G.length>1?`<div class="chips" style="margin:0 0 12px">${[...G,'All'].map(g=>`<button class="chip ${g===fg?'on':''}" data-${filtKey}="${g}">${g}</button>`).join('')}</div>`:''}${secs}${parts.some(p=>p.partial)?'<p class="fine">Still loading some games…</p>':''}${sk.length?`<p class="fine" style="margin-top:12px"><b>Not playing:</b> ${sk.map(esc).join(', ')}.</p>`:''}</div>`}
 /* ---------- game page "Lines & props" tab: sportsbook lines (via ESPN), line move, implied chances vs ESPN's predictor, recent totals vs the line, player projections ---------- */
 function usLinesTab(sp,S,ev,A,H){
  const pc=(S.pickcenter||[])[0]||null,ao=pc&&pc.awayTeamOdds||{},ho=pc&&pc.homeTeamOdds||{},src=pc&&(pc.provider||{}).name;
