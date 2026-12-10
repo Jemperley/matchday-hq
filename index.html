@@ -666,7 +666,7 @@ const tvIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" widt
 const nav=document.getElementById('nav'),tabbar=document.getElementById('tabbar'),view=document.getElementById('view');
 const icons={pickem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12.5 2.6 2.6L16.5 9"/></svg>',home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>',scores:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14M7 10v4M17 10v4"/></svg>',bets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z"/><path d="M10 9h4M10 12h4M10 15h4"/></svg>',standings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>',news:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>'};
 document.getElementById('upd').innerHTML='<span class="lvdot"></span>Live scores · standings and news updated '+esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' CT';document.getElementById('upd').title='Scores update live during games. Tables, lineups and news refresh hourly on match days.';
-const APPV=50;
+const APPV=51;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are US Central. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="appv">Version ${APPV}</span>`);
 
 /* ticker */
@@ -892,7 +892,7 @@ function team(k,sub){
  const gf=S.reduce((a,m)=>a+m.gf,0),ga=S.reduce((a,m)=>a+m.ga,0),ppg=S.length?(S.at(-1).p/S.length).toFixed(2):'–';
  const homeP=S.filter(m=>m.ha==='H').reduce((a,m)=>a+(m.r==='W'?3:m.r==='D'?1:0),0),awayP=S.filter(m=>m.ha==='A').reduce((a,m)=>a+(m.r==='W'?3:m.r==='D'?1:0),0);
  return `${thOpen(c.c,c.c2,c.ct)}<div class="wrap">${badge(c.name,96)}<div><h1>${esc(c.name)}</h1><p>${esc(c.blurb)}</p>${c.manager?`<p style="font-size:14px">Manager ${esc(c.manager)}${c.captain?' · Captain '+esc(c.captain):''}</p>`:''}${c.temp?(myTeams.length<MAXT?`<button class="chip on" data-sfav="${esc(c.name)}" style="margin-top:10px">★ Add to my teams</button>`:'<p style="font-size:14px">My Teams is full (six teams). Remove one to add this club.</p>'):''}</div>
-  <div class="stats"><div class="st"><b>${p?ord(p.pos):'–'}</b><span>${D.tables[c.league].name}</span></div><div class="st"><b>${p?p.pts:'–'}</b><span>Points</span></div><div class="st"><b>${u?ord(u.pos):'–'}</b><span>Champions League</span></div></div></div></div>
+  <div class="stats"><div class="st"><b>${p?ord(p.pos):'–'}</b><span>${D.tables[c.league].name}</span></div><div class="st"><b>${p?p.pts:'–'}</b><span>Points</span></div>${u||c.league==='pl'||c.league==='ll'?`<div class="st"><b>${u?ord(u.pos):'–'}</b><span>Champions League</span></div>`:(()=>{const r=(D.tables[c.league].rows.find(x=>x[0]===c.tableName)||[]);const gd=r[5];return `<div class="st"><b>${gd==null?'–':gd>0?'+'+gd:gd}</b><span>Goal difference</span></div>`})()}</div></div></div>
  ${teamTabs(k,sub)}${sub==='stats'?teamStats(k):`<div class="wrap">
  <section><div class="sh"><h2>Season in points</h2><span style="display:flex;gap:10px;align-items:center;color:var(--soft);font-size:14px">League form ${formChips(c.form)}</span></div>
   <div class="panel"><div class="figs"><div><b>${S.length}</b>Played</div><div><b>${ppg}</b>Points per game</div><div><b>${gf}–${ga}</b>Goals for–against</div><div><b>${homeP} / ${awayP}</b>Points home / away</div></div>
@@ -917,7 +917,9 @@ const M=D.matches||{pl:[],ll:[],ucl:[]},SCH=D.schedule||{pl:[],ll:[],ucl:[]};
 const allRes=()=>Object.entries(M).flatMap(([lg,a])=>a.map(m=>({lg,date:m[0],home:m[1],away:m[2],hs:m[3],as:m[4]})));
 const allSch=()=>Object.entries(SCH).flatMap(([lg,a])=>a.map(m=>({lg,ko:m[0],home:m[1],away:m[2]})));
 const followed=n=>!!clubOf(n);
-function teamGames(lg,team){return (M[lg]||[]).filter(m=>m[1]===team||m[2]===team).sort((a,b)=>a[0]<b[0]?-1:1).map(m=>m[1]===team?[m[0],m[2],'H',m[3],m[4]]:[m[0],m[1],'A',m[4],m[3]])}
+/* MLS playoff games count as results but not as league games */
+const MLSPO=new Set();
+function teamGames(lg,team){return (M[lg]||[]).filter(m=>(m[1]===team||m[2]===team)&&!(lg==='mls'&&MLSPO.has(m[1]+'|'+m[2]+'|'+m[0]))).sort((a,b)=>a[0]<b[0]?-1:1).map(m=>m[1]===team?[m[0],m[2],'H',m[3],m[4]]:[m[0],m[1],'A',m[4],m[3]])}
 const teamsIn=lg=>[...new Set((M[lg]||[]).flatMap(m=>[m[1],m[2]]))].sort();
 const localDay=s=>{const d=parse(s);return d.toLocaleDateString('en-CA',{timeZone:TZ})};
 const todayCT=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ});
@@ -1232,11 +1234,11 @@ function teamStats(k){
   <div class="fx" style="grid-template-columns:minmax(0,1fr) auto"><div class="m">Longest unbeaten run</div><div class="r">${longest(m=>m[3]>=m[4])}</div></div>
   <div class="fx" style="grid-template-columns:minmax(0,1fr) auto"><div class="m">Longest winning run</div><div class="r">${longest(m=>m[3]>m[4])}</div></div>
   <div class="fx" style="grid-template-columns:minmax(0,1fr) auto"><div class="m">Longest run without a win</div><div class="r">${longest(m=>m[3]<=m[4])}</div></div></div></div>
- <div><div class="sh"><h2>Champions League</h2><span class="tag">${U.length} games</span></div><div class="panel list"><div class="figs" style="padding-bottom:12px"><div><b>${uw}-${ud}-${U.length-uw-ud}</b>Won-drawn-lost</div><div><b>${U.reduce((a,m)=>a+m[3],0)}–${U.reduce((a,m)=>a+m[4],0)}</b>Goals</div></div>
+ <div ${U.length||c.uclName?'':'hidden'}><div class="sh"><h2>Champions League</h2><span class="tag">${U.length} games</span></div><div class="panel list"><div class="figs" style="padding-bottom:12px"><div><b>${uw}-${ud}-${U.length-uw-ud}</b>Won-drawn-lost</div><div><b>${U.reduce((a,m)=>a+m[3],0)}–${U.reduce((a,m)=>a+m[4],0)}</b>Goals</div></div>
   ${U.slice().reverse().map(m=>{const r=m[3]>m[4]?'W':m[3]<m[4]?'L':'D';return `<div class="fx" style="grid-template-columns:5em minmax(0,1fr) auto"><div class="d"><b>${fmtDayPlain(m[0])}</b>${m[2]==='H'?'Home':'Away'}</div><div class="m">${teamCell(m[1],18)}</div><div class="r">${m[3]}–${m[4]}<span class="form"><i class="${r}">${r}</i></span></div></div>`}).join('')}</div></div></section>
  <section><div class="sh"><h2>Players</h2><span class="tag">${esc(D.tables[lg].name)} · via ESPN${sqSrc==='live'||sqSrc==='squad'?'':sqSrc==='loading'?' · loading full squad…':' · league leaders only'}</span></div>
   ${sq.length?`<div class="kts" style="margin-bottom:14px">${tile(esc(topG[0]),'Top scorer',`${topG[2]} goals in ${topG[1]} games`)}${tile(esc(topA[0]),'Most assists',`${topA[3]} assists in ${topA[1]} games`)}</div>
-  <div class="panel scroll"><table class="pl"><thead><tr><th>Player</th><th>Apps</th><th>Goals</th><th>Assists</th><th>G+A</th><th class="hide-s">Goals a game</th></tr></thead><tbody>${sq.slice().sort((a,b)=>(b[2]+b[3])-(a[2]+a[3])||b[2]-a[2]||b[1]-a[1]).map(p=>`<tr><td>${esc(p[0])}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td class="pts">${p[2]+p[3]}</td><td class="hide-s">${p[1]?(p[2]/p[1]).toFixed(2):'–'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="panel empty">Player numbers arrive with the next update.</div>'}</section></div>`;
+  <div class="panel scroll"><table class="pl"><thead><tr><th>Player</th><th>Apps</th><th>Goals</th><th>Assists</th><th>G+A</th><th class="hide-s">Goals a game</th></tr></thead><tbody>${sq.slice().sort((a,b)=>(b[2]+b[3])-(a[2]+a[3])||b[2]-a[2]||b[1]-a[1]).map(p=>`<tr><td>${esc(p[0])}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td><td class="pts">${p[2]+p[3]}</td><td class="hide-s">${p[1]?(p[2]/p[1]).toFixed(2):'–'}</td></tr>`).join('')}</tbody></table></div>`:`<div class="panel empty">${lg==='mls'?'Add this club to My Teams to load its full squad and player stats from ESPN.':'Player numbers arrive with the next update.'}</div>`}</section></div>`;
 }
 
 /* ---------- player props ---------- */
@@ -1269,7 +1271,7 @@ function loadTeams(){try{const v=JSON.parse(localStorage.getItem(TKEY)||'null');
 let myTeams=loadTeams()||DEF.slice(),teamsChosen=!!loadTeams();
 function saveTeamsLocal(){try{localStorage.setItem(TKEY,JSON.stringify(myTeams))}catch(e){}cloudDirty()}
 function genClub(n){
- const lg=leagueOf(n),k=K[n]||['#2a3642','#9aa9b5',n.slice(0,3).toUpperCase()],T=D.tables[lg],i=T.rows.findIndex(r=>r[0]===n),row=T.rows[i];
+ const lg=leagueOf(n),k0=kit(n),k=K[n]||[k0.c,k0.c2,k0.code||n.slice(0,3).toUpperCase()],T=D.tables[lg],i=T.rows.findIndex(r=>r[0]===n),row=T.rows[i];
  const season=teamGames(lg,n),form=season.slice(-5).map(m=>m[3]>m[4]?'W':m[3]<m[4]?'L':'D');
  const results=allRes().filter(r=>r.home===n||r.away===n).sort((a,b)=>a.date<b.date?1:-1).slice(0,6).map(r=>({date:r.date,comp:LG[r.lg],home:r.home,away:r.away,hs:r.hs,as:r.as}));
  const inU=D.tables.ucl.rows.findIndex(r=>r[0]===n);
@@ -2243,6 +2245,15 @@ function usRoute(){
 let SOCLIVE={tables:{},at:0};
 function socName(lg,n){const T=D.tables[lg],pool=[...(T?T.rows.map(r=>r[0]):[]),...ALLT];const x=nk(n);return pool.find(p=>nk(p)===x)||pool.find(p=>sameTeam(p,n))||n}
 async function socFetch(u){return getJSON([u,altUrl(u)])}
+/* MLS isn't in data.json, so load its whole season of results once (one request per month, February to now) */
+let MLSS=0;
+async function mlsSeason(){if(MLSS)return false;MLSS=1;const t=todayCT(),y=+t.slice(0,4),mo=+t.slice(5,7),sy=mo>=2?y:y-1,em=sy===y?mo:12,R=M.mls||(M.mls=[]);let ch=false;
+ const months=[];for(let m=2;m<=em;m++)months.push(sy+String(m).padStart(2,'0'));
+ await Promise.all(months.map(async ym=>{try{const j=await socFetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=${ym}&limit=500`);
+  (j.events||[]).forEach(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],H=cs.find(x=>x.homeAway==='home')||{},A=cs.find(x=>x.homeAway==='away')||{},ty=((c.status||{}).type)||{};if(!ty.completed)return;
+   const h=socName('mls',(H.team||{}).displayName||''),a=socName('mls',(A.team||{}).displayName||''),hs=+((H.score&&H.score.displayValue)||H.score),as=+((A.score&&A.score.displayValue)||A.score);if(!h||!a||isNaN(hs)||isNaN(as)||/all-?stars/i.test(h+' '+a))return;
+   const d=localDay(e.date),po=((e.season||{}).slug||'regular-season')!=='regular-season';const ex=R.find(m=>m[1]===h&&m[2]===a&&Math.abs(parse(m[0])-parse(d))<3*864e5);if(po){const k=h+'|'+a+'|'+(ex?ex[0]:d);if(!MLSPO.has(k)){MLSPO.add(k);ch=true}}if(ex)return;R.push([d,h,a,hs,as]);ch=true})}catch(x){}}));
+ R.sort((a,b)=>a[0]<b[0]?-1:1);if(!ch)MLSS=0;return ch}
 async function socLiveRun(){
  const t=todayCT(),ds=d=>d.replace(/-/g,'');let changed=false;
  await Promise.all(Object.entries(SOC_ESPN).map(async([lg,code])=>{
@@ -2260,6 +2271,7 @@ async function socLiveRun(){
    if(up.length){const old=JSON.stringify(SCH[lg]||[]);SCH[lg]=up;if(old!==JSON.stringify(up))changed=true}}catch(e){}
  }));
  SOCLIVE.at=Date.now();
+ if(await mlsSeason())changed=true;
  if(changed){rebuild();if(curSport()==='soccer'){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view input,#view select,.tpo')))keep()}}
  updLabel();
 }
