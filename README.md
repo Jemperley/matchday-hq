@@ -13,7 +13,7 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v55), and set `APPV` in `index.html` to the same number. The version shows in the footer, so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v56), and set `APPV` in `index.html` to the same number. The version shows in the footer, so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
 - **Playoff brackets** share one component (`bracketHTML()`).
   - US Standings pages open with "If the playoffs started today", built from ESPN's `playoffSeed` (`usProjBracket()`). College football uses the CFP rankings or links to the real bracket (`cfbProjBracket()`).
