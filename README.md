@@ -13,7 +13,7 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v45), or visitors keep seeing the old version for a while.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v46), or visitors keep seeing the old version for a while.
 - **Pull before editing.** The scheduled task pushes `data.json` four times a day, so run `git pull` first to avoid push conflicts. Leave `data.json` to the refresh task unless a change needs it.
 - **Team pages share one layout across all sports.** That's a team-colored striped header (`thOpen()`), Overview and Stats tabs, and the same section styles.
   - Soccer favorites are rendered by `team()` and `teamStats()`.

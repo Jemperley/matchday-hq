@@ -2692,7 +2692,7 @@ document.getElementById('sportbtn').onclick=e=>{e.stopPropagation();openSportMen
 rebuild();route();initSync();initCloud();liveTick();socLiveLoop();
 document.getElementById('acct').onclick=openSignIn;
 })();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})});let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true})}
 </script>
 </body>
 </html>
