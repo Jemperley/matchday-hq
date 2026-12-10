@@ -691,7 +691,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=62;
+const APPV=63;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are US Central. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -1821,6 +1821,12 @@ const ukit=t=>usKit({name:t.displayName||t.name||'',abbr:t.abbreviation||t.abbr|
 const ubadge=(t,s)=>badge(t.displayName||t.name||t.abbreviation||'',s,ukit(t));
 function teamColors(sp){tcSync();const m={};Object.entries(TCN).forEach(([k,v])=>{if(k.startsWith(sp+'#'))m[k.slice(sp.length+1)]={color:v.c,alt:v.a}});return m}
 function winPcts(st){const m={};if(st)standGroups(st).forEach(g=>g.entries.forEach(e=>{const t=e.team||{},w=parseFloat(sv(e,'winPercent'));m[t.id]=!isNaN(w)?(w>1?w/100:w):winPct(sv(e,'overall')||'')}));return m}
+/* a leader's stat as a number: ESPN sometimes sends a whole stat line (MLB: "179-567, 42 HR, …") instead of the value */
+function ldVal(c,l){const d=String(l.displayValue??'').trim(),v=+l.value,n=String(c.name||c.abbreviation||'').toLowerCase();
+ if(!isNaN(v)&&/^(avg|onbasepct|slugavg|ops|battingavg|onbaseplusslugging|sluggingpct|savepct|opponentavg)/.test(n))return v<1?v.toFixed(3).replace(/^0/,''):v.toFixed(3);
+ if(!isNaN(v)&&/pct|percent/.test(n)&&v<=1)return (v*100).toFixed(1);
+ if(/^[-+]?[\d.,]+%?$/.test(d))return d;if(isNaN(v))return d.split(',')[0];
+ if(/era|whip|average|pergame/.test(n))return v.toFixed(2);return Number.isInteger(v)?String(v):v.toFixed(1)}
 function leaderCats(sp){const j=want(sp,'v3:leaders?limit=10',30*6e4);if(!j)return null;return ((j.leaders||{}).categories||[]).filter(c=>(c.leaders||[]).length)}
 const MVPF={
  basketball:{pointsPerGame:1,reboundsPerGame:.9,assistsPerGame:1.2,stealsPerGame:1,blocksPerGame:1,_win:28,_show:['pointsPerGame','reboundsPerGame','assistsPerGame']},
@@ -1830,7 +1836,7 @@ const MVPF={
 };
 function mvpRace(sp){
  const cats=leaderCats(sp);if(!cats)return null;const F=MVPF[US[sp].kind],wp=winPcts(want(sp,'v2:standings',10*6e4)),P=new Map();
- cats.forEach(c=>{(c.leaders||[]).forEach(l=>{const a=l.athlete||{},t=l.team||{},k=(a.id||a.displayName)+'|'+(t.id||'');const o=P.get(k)||{a,t,v:{},d:{}};o.v[c.name]=+l.value;o.d[c.name]=[l.displayValue,c.abbreviation||c.shortDisplayName||c.displayName];P.set(k,o)})});
+ cats.forEach(c=>{(c.leaders||[]).forEach(l=>{const a=l.athlete||{},t=l.team||{},k=(a.id||a.displayName)+'|'+(t.id||'');const o=P.get(k)||{a,t,v:{},d:{}};o.v[c.name]=+l.value;o.d[c.name]=[ldVal(c,l),c.abbreviation||c.shortDisplayName||c.displayName];P.set(k,o)})});
  const out=[...P.values()].map(o=>{let s=0;Object.entries(F).forEach(([n,w])=>{if(n[0]!=='_'&&o.v[n]!=null)s+=o.v[n]*w});const w=wp[o.t.id];if(w!=null)s+=(w-.5)*F._win;return {...o,s,w}}).filter(o=>Object.keys(F).some(n=>n[0]!=='_'&&o.v[n]!=null)).sort((a,b)=>b.s-a.s).slice(0,8);
  return {F,list:out};
 }
@@ -1857,7 +1863,7 @@ function usW(sp,L,st){
  leaders:()=>{const cats=leaderCats(sp);const head=`<div class="sh"><h2>Stat leaders</h2><span class="tag">${esc(cf.name)} · season</span></div>`;
   if(!cats)return `<section>${head}${loading(FAIL[sp+'|v3:leaders?limit=10']?'Stat leaders couldn\'t be reached just now.':'Loading stat leaders…')}</section>`;
   if(!cats.length)return `<section>${head}${loading('No stat leaders yet'+(sp==='mlb'?' — back in the spring':'')+'.')}</section>`;
-  return `<section>${head}<div class="uldg">${cats.slice(0,8).map(c=>`<div class="panel rp" style="--lc:var(--acc)"><div class="rh"><b>${esc(c.displayName||c.name)}</b></div>${(c.leaders||[]).slice(0,5).map((l,i)=>`<div class="rr ${isFav(sp,(l.team||{}).id)?'me':''}" style="--c:#${String((l.team||{}).color||'c7f25a').replace('#','')}"><span class="rn">${i+1}</span><span class="tc">${ubadge(l.team||{},16)}<span>${esc((l.athlete||{}).shortName||(l.athlete||{}).displayName||'')}</span></span><b>${esc(l.displayValue)}</b></div>`).join('')}</div>`).join('')}</div></section>`},
+  return `<section>${head}<div class="uldg">${cats.slice(0,8).map(c=>`<div class="panel rp" style="--lc:var(--acc)"><div class="rh"><b>${esc(c.displayName||c.name)}</b></div>${(c.leaders||[]).slice(0,5).map((l,i)=>`<div class="rr ${isFav(sp,(l.team||{}).id)?'me':''}" style="--c:#${String((l.team||{}).color||'c7f25a').replace('#','')}"><span class="rn">${i+1}</span><span class="tc">${ubadge(l.team||{},16)}<span>${esc((l.athlete||{}).shortName||(l.athlete||{}).displayName||'')}</span></span><b>${esc(ldVal(c,l))}</b></div>`).join('')}</div>`).join('')}</div></section>`},
  standings:()=>st?usStandMini(sp,st):`<div class="panel rp"><div class="rh"><b>Standings</b></div><div class="empty">Loading…</div></div>`,
  rankings:()=>{if(!col)return '';const j=want(sp,'rankings',30*6e4);if(!j)return `<div class="panel rp"><div class="rh"><b>Top 25</b></div><div class="empty">Loading…</div></div>`;const R=(j.rankings||[]);const r=R.find(x=>/AP/i.test(x.shortName||x.name))||R[0];if(!r)return '';
   return `<div class="panel rp" style="--lc:var(--acc)"><div class="rh"><b>${esc(r.shortName||r.name)}</b></div>${(r.ranks||[]).slice(0,25).map(x=>{const t=x.team||{},m=isFav(sp,t.id);return `<a class="rr ${m?'me':''}" href="#s/${sp}/team/${t.id}" style="text-decoration:none;--c:#${String(t.color||'c7f25a').replace('#','')}"><span class="rn">${x.current}</span><span class="tc">${badge(t.location||t.name||'',16,usKit({name:t.location||t.name,abbr:t.abbreviation,color:String(t.color||'2a3642'),alt:String(t.alternateColor||'9aa9b5')}))}<span>${esc(t.location||t.nickname||t.name||'')}</span></span><b>${esc(x.recordSummary||'')}</b></a>`}).join('')}</div>`},
