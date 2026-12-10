@@ -679,7 +679,7 @@ const tvIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" widt
 const nav=document.getElementById('nav'),tabbar=document.getElementById('tabbar'),view=document.getElementById('view');
 const icons={pickem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12.5 2.6 2.6L16.5 9"/></svg>',home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>',scores:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M12 5v14M7 10v4M17 10v4"/></svg>',bets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7a2 2 0 0 0 2-2h12a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H6a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z"/><path d="M10 9h4M10 12h4M10 15h4"/></svg>',standings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>',news:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>'};
 document.getElementById('upd').innerHTML='<span class="lvdot"></span>Live';document.getElementById('upd').title='Scores update live during games. Tables, lineups and news refresh hourly on match days.';
-const APPV=58;
+const APPV=59;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are US Central. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="appv">Version ${APPV}</span>`);
 
 /* ticker */
@@ -1352,12 +1352,36 @@ async function liveFetch(){
 }
 function liveApply(){
  FEAT=pickFeat();
- if(FEAT){const g=liveFor(null,FEAT.home,FEAT.away);if(g&&g.state!=='pre'){FEAT={...FEAT,status:g.state==='in'?'live':'ft',score:`${g.hs}–${g.as}`,minute:g.state==='in'?(/HT|half/i.test(g.detail)?'HT':g.clock):null,events:g.events.length?g.events:FEAT.events}}}
+ if(FEAT){const g=liveFor(null,FEAT.home,FEAT.away);if(g&&g.state!=='pre'){FEAT={...FEAT,status:g.state==='in'?'live':'ft',score:`${g.hs}–${g.as}`,minute:g.state==='in'?(/HT|half/i.test(g.detail)?'HT':g.clock):null,events:g.events.length?g.events:FEAT.events}}
+  const lu=g&&FLU[g.id];if(lu&&lu.lineups)FEAT={...FEAT,lineups:lu.lineups}}
+}
+/* confirmed lineups for the featured match, straight from ESPN's match summary once they're announced */
+const FLU={};
+function luOrder(R){
+ const L=(R.roster||[]).filter(p=>p.starter);if(L.length!==11)return null;
+ const depth=a=>a==='G'?0:/^(CD|RB|LB|RWB|LWB|SW)/.test(a)?1:/^DM/.test(a)?2:/^(CM|RM|LM)/.test(a)?3:/^(AM|RW|LW)/.test(a)?4:/^(F|CF|S)/.test(a)?5:3;
+ const lat=a=>/^R/.test(a)?0:/-R$/.test(a)?1:/^L/.test(a)?4:/-L$/.test(a)?3:2;
+ const ab=p=>((p.position||{}).abbreviation||'').toUpperCase();
+ const hasPos=L.every(p=>ab(p));
+ const S=L.slice().sort(hasPos?(x,y)=>depth(ab(x))-depth(ab(y))||lat(ab(x))-lat(ab(y))||(+x.formationPlace||99)-(+y.formationPlace||99):(x,y)=>(+x.formationPlace||99)-(+y.formationPlace||99));
+ return {formation:R.formation||'4-4-2',players:S.map(p=>{const a=p.athlete||{};return a.lastName||a.displayName||''})};
+}
+async function featLU(){
+ if(!FEAT)return;const g=liveFor(null,FEAT.home,FEAT.away);if(!g||!ESPN[g.lg])return;
+ const c=FLU[g.id];if(c&&(c.lineups||Date.now()-c.t<2*6e4))return;
+ if(g.state==='pre'&&parse(g.ko).getTime()-Date.now()>3*36e5)return;
+ FLU[g.id]={t:Date.now(),lineups:c?c.lineups:null};
+ try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${ESPN[g.lg]}/summary?event=${g.id}`,{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  const R=j.rosters||[],h=R.find(x=>x.homeAway==='home'),a=R.find(x=>x.homeAway==='away');if(!h||!a)return;
+  const hl=luOrder(h),al=luOrder(a);if(!hl||!al)return;
+  FLU[g.id].lineups={note:'Confirmed lineups (ESPN).',home:hl,away:al};
+  liveApply();const pg=(location.hash||'#home').slice(1);const busy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#view input,#view select');if(!busy&&(pg===''||pg==='home'))keep();
+ }catch(e){}
 }
 async function liveTick(){
  clearTimeout(liveT);
  if(document.visibilityState==='hidden'){liveT=setTimeout(liveTick,60000);return}
- LIVE=await liveFetch();
+ LIVE=await liveFetch();featLU();
  const sig=JSON.stringify(LIVE.filter(g=>g.state!=='pre').map(g=>[g.home,g.hs,g.as,g.state,g.clock,g.events.length]));
  if(sig!==liveSig){liveSig=sig;liveApply();renderTicker();const pg=(location.hash||'#home').slice(1);const busy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#view input,#view select');if(!busy&&(pg===''||pg==='home'||pg==='scores'))keep()}
  const now=Date.now(),anyIn=LIVE.some(g=>g.state==='in'),soon=LIVE.some(g=>g.state==='pre'&&Math.abs(parse(g.ko)-now)<20*6e4);
