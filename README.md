@@ -13,7 +13,7 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v69), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v70), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
 - **Header:** the theme button, the My teams star and the LIVE badge are hidden with CSS, so the nav has room for full team names. Theme is in Settings, and My Teams is in the sport menu. `fitHeader()` still shortens names (ARS) or shows badges only when space runs out.
 - **Settings** (`#settings` or `#s/<sport>/settings`, the gear button in the header, or Account → Settings on phones) are stored in `PREF`. That's the `mhq-prefs` key in the browser, copied to `USS.prefs` so they sync with the account. They cover:
@@ -34,9 +34,10 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
   - **Scores:** one try a day, saved to `trivia_scores`, ranked by right answers with ties going to the fastest player. Practice rounds (classic questions only) don't count.
   - **Adding questions:** put them in `trivia.json`, correct answer first.
 - **Daily Run** is the default Trivia game (`runPage()`); the multiple-choice Quiz is the other tab.
-  - **Prompts:** 7 a day, drawn at random from every sport and stat (`rnSpecs()`, `rnBuild()`: at most 2 per sport, 1 golf), all built from ESPN's live leader lists (`rnPrompt()`).
-  - **The descent:** one continuous tunnel (`rnTunnel()`) with a door every 100 ft (`RDOORS`: Gate, Concourse, Players' Tunnel, Locker Room, Film Room, Trophy Room, The Vault). On phones the tunnel shows on the end screen only.
-  - **Answers:** typed and matched loosely (`rnMatch()`). An answer sinks you 10–100 ft depending on how far down the list it is.
+  - **Prompts:** Ballium/Krillion-style "Name a…" questions from the hand-written bank in `run.json` (players, teams, stadiums, countries, winners and records across every sport). Each answer has a rarity rating from 1 (obvious) to 5 (deep cut) plus accepted spellings, and each prompt has one hidden 💎 gem. `rnPicks()` gives everyone the same 7 a day (at most 3 soccer, 2 per other sport, 1 college, 1 golf) and nothing repeats within ten days. Add prompts to `run.json`; `open: true` marks lists that may not hold every right answer.
+  - **Scoring:** `rnScore()` starts from the rating (15/35/55/75/90 ft, gem 100) and, once friends have played, pulls toward how few of them gave the same answer; an answer nobody else gave gets +8. Tiers: Bandwagon, Fan, Ball Knower, Deep Cut, Sicko, One in a Million.
+  - **The descent:** a new level every 100 ft, each with its own drawn scene (`rnScene()`): The Pitch, The Stands, The Concourse, Players' Tunnel, Locker Room, Trophy Room, The Vault. A door swings open before every prompt; sounds are made in the browser (`rnSfx()`) and can be muted.
+  - **Answers:** typed and matched loosely (`rnMatch()`): any accepted spelling, a unique surname or nickname, or a near miss.
   - **Storage:** the first player saves the day's prompts to `run_days`, and each player's runs go to `run_scores` (`supabase/run.sql`).
 - **Playoff brackets** share one component (`bracketHTML()`).
   - US Standings pages open with "If the playoffs started today", built from ESPN's `playoffSeed` (`usProjBracket()`). College football uses the CFP rankings or links to the real bracket (`cfbProjBracket()`).
