@@ -25,9 +25,13 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 - **Colour rules:** black and navy teams draw their details (pentagons, grooves, seams, stripes) in their second colour and get their details in that colour. Every ball has a soft highlighted border (`.bbol`) in its second colour (white when that is too dark or too close), so all of them stand out on the dark page (v92). In a game where both teams would look alike, the away team switches to its other colour (`bbVsKit()`; used on game and match page headers, score rows, the game-day banner and My HQ).
 - **My HQ** has a sticky ball picker at the top (`HQ.f`) that switches the whole page. "All": Up next (every team's next game, live ones first), Also this week (their other games), Latest results, Standings, Your games, Injuries, News. One team: their next game with a countdown (or live score), their other games this week, last 5 results, their table and form, injuries, news and a link to the team page. Helpers: `hqTeamUpcoming()`, `hqNextFor()`, `hqNextCard()`, `hqHero()`.
 
+## Live board on each sport's home page (v93)
+
+- When two or more games are live, the top of each sport's home page (soccer and every US sport) shows a **live board** (`liveBoard()`): every live game as a small score tile, your teams first, four across on a computer and two on a phone (a phone shows four, with "+ N more live"). Under it: your teams' games later today, then the next four games up. Nothing else on the home pages changed, and the board disappears when fewer than two games are live.
+
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v92), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v93), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
 - **Header:** the theme button, the My teams star and the LIVE badge are hidden with CSS, so the nav has room for full team names. Theme is in Settings, and My Teams is in the sport menu. `fitHeader()` still shortens names (ARS) or shows badges only when space runs out.
 - **Settings** (`#settings` or `#s/<sport>/settings`, the gear button in the header, or Account → Settings on phones) are stored in `PREF`. That's the `mhq-prefs` key in the browser, copied to `USS.prefs` so they sync with the account. They cover:
