@@ -868,8 +868,9 @@ const BBSP={soccer:'soccer',nfl:'nfl',cfb:'cfb',nba:'nba',cbb:'cbb',mlb:'mlb',nh
 function bbNorm(c,f){c=String(c||'').trim();if(c&&c[0]!=='#')c='#'+c;if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(x=>x+x).join('');return /^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():f}
 function ballBadge(sp,name,k,size){const s=size||22,c=bbNorm(k.c,'#2a3642');let c2=bbNorm(k.c2,'');if(!c2||c2===c)c2=bbNorm(k.ct,'')||(bbLum(c)>.6?'#14202c':'#ffffff');
  const ab=s<=26?'':String(k.code||name||'?').replace(/[^A-Za-z0-9&]/g,'').slice(0,4).toUpperCase();
- const dark=bbLum(c)<.16||bbDist(c,'#141c26')<70,ring=bbLum(c2)>.4?c2:'#ffffff';
- BBA=`class="badge bbb${dark?' bbol':''}"${dark?` style="--r:${ring}"`:''} ${bLabel(name)}`;
+ /* every ball gets the soft highlighted border, in the team's second colour (white when that's too dark or too close to the ball) */
+ const ring=bbLum(c2)>.4&&bbDist(c2,c)>90?c2:(bbLum(c)>.75?'#0a0e13':'#ffffff');
+ BBA=`class="badge bbb bbol" style="--r:${ring}" ${bLabel(name)}`;
  const out=bbBall({sp:BBSP[sp]||'soccer',ab,c:bbLum(c)<.08?bbMix(c,'#ffffff',.1):c,c2,n:name},s);BBA='';return out}
 /* look-alike rule: when two teams in one game would look the same, the away team switches to its other colour (or a lighter shade) */
 function bbVsKit(k,ok){const a=bbNorm(k.c,'#2a3642'),b=bbNorm(ok.c,'#2a3642');if(bbDist(a,b)>=110)return k;const c2=bbNorm(k.c2,'#ffffff');if(c2!==a&&bbDist(c2,b)>=110&&bbDist(c2,'#141c26')>70)return {...k,c:c2,c2:a};return {...k,c:bbMix(a,'#ffffff',.45)}}
@@ -952,7 +953,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=91;
+const APPV=92;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
