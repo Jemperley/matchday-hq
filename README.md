@@ -6,14 +6,14 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 - `index.html` is the whole app (HTML, CSS and JavaScript in one file).
 - Most data loads live from ESPN's public feed (`site.api.espn.com`) in the visitor's browser: scores, standings, schedules, rosters, player stats, team leaders and team news, for every team in every sport.
-- `data.json` holds the hand-curated soccer layer: news, the featured match (lineups, TV, events), club storylines and last XI, and the fixture list for Arsenal, Manchester United and Villarreal, plus player stats, top scorers and squads. The page loads it on every visit.
-- A scheduled Claude task refreshes `data.json` at 6:43 AM, 10:43 AM, 2:43 PM and 6:43 PM Central and commits only that file. It reads ESPN's feed first and falls back to ESPN's web pages. The 6:43 AM run also refreshes players, scorers and squads.
+- `data.json` holds the hand-curated soccer layer: news, the featured match (lineups, TV, events), club storylines, last XI and injuries, and the fixture list for Arsenal, Manchester United and Villarreal. The page loads it on every visit. Its `players`, `scorers` and `squads` keys are only a starting point: the page replaces league goal and assist leaders live from ESPN's `statistics` feed (`socStatsRun()`, at most once an hour per league), and squads come live from ESPN rosters (`liveTeam()`).
+- A scheduled Claude task refreshes `data.json` at 6:43 AM and 4:43 PM Central and commits only that file. It reads ESPN's feed first and falls back to ESPN's web pages. It no longer updates players, scorers or squads.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable ("Add to Home Screen"). `sw.js` caches the app on each device.
 - Sign-in, Pick'em and Trivia use Supabase (`config.js`, `supabase/pickem.sql`, `supabase/trivia.sql`). Favorite teams are saved in the visitor's browser and synced to their account when signed in.
 
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v86), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v87), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
 - **Header:** the theme button, the My teams star and the LIVE badge are hidden with CSS, so the nav has room for full team names. Theme is in Settings, and My Teams is in the sport menu. `fitHeader()` still shortens names (ARS) or shows badges only when space runs out.
 - **Settings** (`#settings` or `#s/<sport>/settings`, the gear button in the header, or Account → Settings on phones) are stored in `PREF`. That's the `mhq-prefs` key in the browser, copied to `USS.prefs` so they sync with the account. They cover:

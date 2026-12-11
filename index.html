@@ -776,7 +776,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=86;
+const APPV=87;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -2632,6 +2632,18 @@ async function mlsSeason(){if(MLSS){if(Date.now()-MLSS<10*6e4)return false;MLSS=
   const sc=G.slice(0,10).map(l=>{const a=l.athlete||{},g=+((String(l.displayValue||'').match(/Goals:\s*(\d+)/)||[])[1]??l.value);return [a.displayName||'',socName('mls',((a.team||{}).displayName)||''),g]}).filter(x=>x[0]&&!isNaN(x[2]));
   if(sc.length){D.scorers=D.scorers||{};if(JSON.stringify(D.scorers.mls)!==JSON.stringify(sc)){D.scorers.mls=sc;ch=true}}}catch(x){}
  if(!ch&&!(M.mls||[]).length)MLSS=0;return ch||MLSPOE.length>0}
+/* league goal and assist leaders (D.players, D.scorers) straight from ESPN's statistics feed, at most once an hour per league; data.json's copy is only the starting point */
+let SOCSTAT={};
+async function socStatsRun(){let ch=false;D.players=D.players||{};D.scorers=D.scorers||{};
+ await Promise.all(Object.entries(SOC_ESPN).filter(([lg])=>lg!=='mls').map(async([lg,code])=>{if(SOCSTAT[lg]&&Date.now()-SOCSTAT[lg]<36e5)return;
+  try{const j=await socFetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/statistics`),L=n=>((j.stats||[]).find(x=>x.name===n)||{}).leaders||[],num=(dv,k)=>{const m=String(dv||'').match(new RegExp(k+':\\s*(\\d+)'));return m?+m[1]:null};
+   const G=L('goalsLeaders'),A=L('assistsLeaders');if(!G.length)return;const rows=[],idx={};
+   G.forEach(l=>{const a=l.athlete||{},n=a.displayName||'',g=num(l.displayValue,'Goals');if(!n||g==null||idx[n]!=null)return;idx[n]=rows.length;rows.push([n,socName(lg,(a.team||{}).displayName||''),num(l.displayValue,'Matches')||0,g,null])});
+   A.forEach(l=>{const a=l.athlete||{},n=a.displayName||'',v=num(l.displayValue,'Assists');if(!n||v==null)return;if(idx[n]!=null){rows[idx[n]][4]=v;return}idx[n]=rows.length;rows.push([n,socName(lg,(a.team||{}).displayName||''),num(l.displayValue,'Matches')||0,null,v])});
+   const sc=rows.filter(r=>r[3]!=null).slice(0,5).map(r=>[r[0],r[1],r[3]]);SOCSTAT[lg]=Date.now();
+   if(JSON.stringify(D.players[lg])!==JSON.stringify(rows)){D.players[lg]=rows;ch=true}
+   if(JSON.stringify(D.scorers[lg])!==JSON.stringify(sc)){D.scorers[lg]=sc;ch=true}}catch(e){}}));
+ return ch}
 async function socLiveRun(){
  const t=todayCT(),ds=d=>d.replace(/-/g,'');let changed=false;
  await Promise.all(Object.entries(SOC_ESPN).map(async([lg,code])=>{
@@ -2648,6 +2660,7 @@ async function socLiveRun(){
    const up=ev.filter(e=>!e.done&&e.state!=='in').map(e=>[e.ko.length===17?e.ko.replace('Z',':00Z'):e.ko,e.home,e.away]).sort((a,b)=>a[0]<b[0]?-1:1);
    if(up.length){const old=JSON.stringify(SCH[lg]||[]);SCH[lg]=up;if(old!==JSON.stringify(up))changed=true}}catch(e){}
  }));
+ if(await socStatsRun())changed=true;
  SOCLIVE.at=Date.now();
  if(await mlsSeason())changed=true;
  if(changed){rebuild();if(curSport()==='soccer'){const a=document.activeElement;if(!(a&&a.closest&&a.closest('#view input,#view select,.tpo')))keep()}}
