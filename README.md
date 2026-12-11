@@ -29,9 +29,11 @@ A personal sports hub. Soccer covers the Premier League, La Liga, Bundesliga, Se
 
 - Whenever a game is live, the big single-game card at the top of a sport's home page (soccer and every US sport) is replaced by a **live board** (`liveBoard()`, swapped in for the `hero` block): every live game as a small score tile, with your teams first. Only live games: everything else on the page (your teams, upcoming games) is unchanged. A phone shows four live tiles with "+ N more live". When nothing is live, the big card comes back. Nothing else on the home pages changed.
 
+- **Ball colours fix (v97):** the same badge HTML is sometimes placed twice on a page (the ticker loops; some home blocks render in two layouts, one hidden). Duplicate gradient IDs made the visible copy point at the hidden one and show grey, which hit the college AP and coaches polls. `bbFixIds()` (run by a MutationObserver after anything is drawn) gives each copy its own IDs.
+
 ## Notes for making changes
 
-- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v96), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
+- **Bump the cache version on every change to `index.html`.** Change `const SHELL='mhq-shell-vNN'` in `sw.js` (current: v97), and set `APPV` in `index.html` to the same number. The footer shows the number on a sports ball (a different ball each update), so anyone can check they have the latest.
 - **ESPN date ranges:** ESPN now rejects `dates=YYYYMMDD-YYYYMMDD`, and college football ignores `limit` above 500. `getJSON()` turns any range into single days (12 days or fewer) or whole months, and merges the results, so code can keep asking for ranges.
 - **Header:** the theme button, the My teams star and the LIVE badge are hidden with CSS, so the nav has room for full team names. Theme is in Settings, and My Teams is in the sport menu. `fitHeader()` still shortens names (ARS) or shows badges only when space runs out.
 - **Settings** (`#settings` or `#s/<sport>/settings`, the gear button in the header, or Account → Settings on phones) are stored in `PREF`. That's the `mhq-prefs` key in the browser, copied to `USS.prefs` so they sync with the account. They cover:
