@@ -350,10 +350,10 @@ a.chip.tvb{flex:none;display:flex;align-items:center;gap:4px;min-height:36px;pad
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--soft);white-space:nowrap}
 /* clubs */
 .clubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
-.cc{display:block;text-decoration:none;padding:18px 20px;border-radius:14px;position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,transparent 100px,color-mix(in srgb,var(--c) 12%,var(--panel)) 101px,var(--panel));box-shadow:0 16px 36px -20px var(--c);transition:transform .2s,box-shadow .2s}.cc:hover{transform:translateY(-2px);box-shadow:0 20px 40px -18px var(--c)}
-.cc::before{content:"";position:absolute;inset:0 0 auto 0;height:100px;background:var(--c)}
+.cc{display:block;text-decoration:none;padding:18px 20px;border-radius:14px;position:relative;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,transparent 100px,color-mix(in srgb,var(--c) 12%,var(--panel)) 101px,var(--panel));box-shadow:0 12px 26px -22px var(--c);transition:transform .2s,box-shadow .2s}.cc:hover{transform:translateY(-2px);box-shadow:0 14px 30px -20px var(--c)}
+.cc::before{content:"";position:absolute;inset:0 0 auto 0;height:100px;background:linear-gradient(100deg,transparent 40%,rgba(0,0,0,var(--hsh,0)) 100%),linear-gradient(100deg,var(--h1,var(--c)) 0%,var(--h1,var(--c)) 18%,var(--h2,var(--c)) 72%,var(--h2,var(--c)) 100%)}
 .cc>*{position:relative}
-.cc .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;color:var(--ct);min-height:64px}
+.cc .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;color:var(--hf,var(--ct));text-shadow:var(--hts,none);min-height:64px}
 .cc h3{font-size:clamp(24px,2.3vw,30px)}
 .cc .pos{font:800 42px/0.9 "Big Shoulders Display",sans-serif;text-align:right}
 .cc .pos small{display:block;font:600 12px Inter,sans-serif;opacity:.85;margin-top:3px}
@@ -971,7 +971,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=100;
+const APPV=101;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -1170,7 +1170,7 @@ function home(){
   <div class="panel centre"><div class="tabs" role="tablist">${[['lineups','Lineups'],['timeline','Timeline'],['stats','Stats'],['preview','Preview']].map(([k,v])=>`<button class="tab ${k===mcTab?'on':''}" role="tab" aria-selected="${k===mcTab}" data-mc="${k}">${v}</button>`).join('')}</div><div class="pane" id="pane">${centrePane()}</div></div>
  </div>`:`<div class="panel empty" style="margin-top:20px">No upcoming games for your teams in the next few weeks.</div>`,
   clubs:()=>`<section><div class="sh"><h2>Your clubs</h2><button class="chip" data-pick="1">Edit teams</button></div><div class="clubs">${Object.entries(C).map(([k,c])=>{const p=posIn(c.league,c.tableName),u=posIn('ucl',c.uclName),nx=upcoming().find(x=>x.club===k||x.home===c.name||x.away===c.name);
-  return `<a class="cc" href="#${k}" style="--c:${c.c};--ct:${c.ct}"><div class="top">${badge(c.name,46)}<h3><span class="ln">${esc(c.generic?short(c.name):c.name)}</span><span class="sn">${esc(short(c.name))}</span></h3><div class="pos">${p?ord(p.pos):'–'}<small>${D.tables[c.league].name}</small></div></div>
+  return `<a class="cc" href="#${k}" style="--c:${c.c};--ct:${c.ct};${tgVars(c.c,c.c2)}"><div class="top">${badge(c.name,46)}<h3><span class="ln">${esc(c.generic?short(c.name):c.name)}</span><span class="sn">${esc(short(c.name))}</span></h3><div class="pos">${p?ord(p.pos):'–'}<small>${D.tables[c.league].name}</small></div></div>
   <div class="row"><span>${p?p.pts+' pts':''}${u?` · UCL ${ord(u.pos)}`:''}</span>${formChips(c.form)}</div>
   <div class="spark"><svg id="sp-${k}" aria-label="Points this season"></svg></div>
   ${nx?`<div class="nx"><span>Next · ${fmtDay(nx.ko)}, ${fmtTime(nx.ko)} ${TZL} · ${esc(tvFor(nx))}</span>${esc(nx.home)} v ${esc(nx.away)}</div>`:''}</a>`}).join('')}</div></section>`,
@@ -2207,7 +2207,7 @@ function usW(sp,L,st){
  return {
  hero:()=>feat?usHero(feat):`<div class="panel empty" style="margin-top:20px">No ${esc(cf.name)} games on the schedule right now${sp==='mlb'?' — the season starts in the spring':''}.</div>`,
  teams:()=>fav.length?`<section><div class="sh"><h2>Your teams</h2><button class="chip" data-uspick="1">Edit teams</button></div><div class="clubs">${fav.map(t=>{const ev=L.find(e=>e.home.id===t.id||e.away.id===t.id),me=ev?(ev.home.id===t.id?ev.home:ev.away):null,sr=standRow(st,t.id);
-  return `<a class="cc" href="#s/${sp}/team/${t.id}" style="--c:#${t.color};--ct:${lum('#'+t.color)>.6?'#0a0e13':'#ffffff'}"><div class="top">${usBadge(t,46)}<h3><span class="ln">${esc(t.name)}</span><span class="sn">${esc(t.abbr)}</span></h3><div class="pos">${esc((me&&me.rec)||(sr&&sr.rec)||'–')}<small>${esc(sr&&sr.grp||cf.short)}</small></div></div>
+  const kk=usKit(t);return `<a class="cc" href="#s/${sp}/team/${t.id}" style="--c:${kk.c};--ct:${lum(kk.c)>.6?'#0a0e13':'#ffffff'};${tgVars(kk.c,kk.c2)}"><div class="top">${usBadge(t,46)}<h3><span class="ln">${esc(t.name)}</span><span class="sn">${esc(t.abbr)}</span></h3><div class="pos">${esc((me&&me.rec)||(sr&&sr.rec)||'–')}<small>${esc(sr&&sr.grp||cf.short)}</small></div></div>
   <div class="row"><span>${sr&&sr.streak?'Streak '+esc(sr.streak):''}</span></div>
   ${nextLine(sp,t.id)}</a>`}).join('')}</div></section>`
   :`<div class="panel intro"><div><b>Make it yours.</b> Pick your ${esc(cf.name)} teams to get their games first, their own pages and highlights across the site.</div><button class="chip on" data-uspick="1">Pick your ${esc(cf.short)} teams</button></div>`,
@@ -2925,7 +2925,7 @@ function nextLine(sp,id,x){const r=x||teamNext(sp,id),n=r.next,l=r.last;const vs
 /* ---------- My HQ team cards: every team you follow, in every sport (the My HQ page itself is further down) ---------- */
 function myTeamsCards(){
  const soc=Object.entries(C).map(([k,c])=>{const p=posIn(c.league,c.tableName),nx=upcoming().find(x=>x.club===k||x.home===c.name||x.away===c.name),last=c.results.filter(r=>isDate(r.date))[0];
-  return `<a class="cc" href="#${k}" style="--c:${c.c};--ct:${c.ct}"><div class="top">${badge(c.name,46)}<h3><span class="ln">${esc(c.generic?short(c.name):c.name)}</span><span class="sn">${esc(short(c.name))}</span></h3><div class="pos">${p?ord(p.pos):'–'}<small>${D.tables[c.league].name}</small></div></div>
+  return `<a class="cc" href="#${k}" style="--c:${c.c};--ct:${c.ct};${tgVars(c.c,c.c2)}"><div class="top">${badge(c.name,46)}<h3><span class="ln">${esc(c.generic?short(c.name):c.name)}</span><span class="sn">${esc(short(c.name))}</span></h3><div class="pos">${p?ord(p.pos):'–'}<small>${D.tables[c.league].name}</small></div></div>
   <div class="row"><span>${p?p.pts+' pts':''}</span>${formChips(c.form)}</div>
   ${last?`<div class="nx"><span>Last · ${fmtDay(last.date)} · ${esc(last.comp||'')}</span>${esc(short(last.home))} ${last.hs}–${last.as} ${esc(short(last.away))}</div>`:''}
   ${nx?`<div class="nx"><span>Next · ${fmtDay(nx.ko)}, ${fmtTime(nx.ko)} ${TZL} · ${esc(tvFor(nx))}</span>${esc(nx.home)} v ${esc(nx.away)}</div>`:''}</a>`}).join('');
@@ -2934,8 +2934,8 @@ function myTeamsCards(){
  const none=[];
  ['nfl','nba','mlb','nhl','cfb','cbb'].forEach(sp=>{const fav=USS.fav[sp]||[];if(!fav.length){none.push(sp);return}
   SPX=sp;try{const L=slate(sp)||[],st=want(sp,'v2:standings',10*6e4);
-   const cards=fav.map(tm=>{const ev=L.find(e=>e.home.id===tm.id||e.away.id===tm.id),me=ev?(ev.home.id===tm.id?ev.home:ev.away):null,sr=standRow(st,tm.id);
-    return `<a class="cc" href="#s/${sp}/team/${tm.id}" style="--c:#${tm.color};--ct:${lum('#'+tm.color)>.6?'#0a0e13':'#ffffff'}"><div class="top">${usBadge(tm,46)}<h3><span class="ln">${esc(tm.name)}</span><span class="sn">${esc(tm.abbr)}</span></h3><div class="pos">${esc((me&&me.rec)||(sr&&sr.rec)||'–')}<small>${esc(sr&&sr.grp||US[sp].short)}</small></div></div>
+   const cards=fav.map(tm=>{const kk=usKit(tm),ev=L.find(e=>e.home.id===tm.id||e.away.id===tm.id),me=ev?(ev.home.id===tm.id?ev.home:ev.away):null,sr=standRow(st,tm.id);
+    return `<a class="cc" href="#s/${sp}/team/${tm.id}" style="--c:${kk.c};--ct:${lum(kk.c)>.6?'#0a0e13':'#ffffff'};${tgVars(kk.c,kk.c2)}"><div class="top">${usBadge(tm,46)}<h3><span class="ln">${esc(tm.name)}</span><span class="sn">${esc(tm.abbr)}</span></h3>${(()=>{const rc=String((me&&me.rec)||(sr&&sr.rec)||'–').split(', ');return `<div class="pos">${esc(rc[0])}<small>${esc((rc[1]?rc[1].toLowerCase()+' · ':'')+(sr&&sr.grp||US[sp].short))}</small>`})()}</div></div>
     <div class="row"><span>${sr&&sr.streak?'Streak '+esc(sr.streak):''}</span></div>
     ${nextLine(sp,tm.id)}</a>`}).join('');
    html+=sec(sp,US[sp].name,spIcon(sp),`<button class="chip" data-mypick="${sp}">Edit ${esc(US[sp].short)} teams</button>`,cards)}finally{SPX=null}});
