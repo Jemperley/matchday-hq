@@ -633,10 +633,10 @@ html.locked header.top nav,html.locked header.top .ticker,html.locked #view,html
 /* ---------- game-day mode ---------- */
 html.gday header.top{box-shadow:inset 0 -3px 0 var(--gd1)}
 html.gday body{background-image:radial-gradient(1100px 420px at 50% -120px,color-mix(in srgb,var(--gd1) 26%,transparent),transparent 72%);background-repeat:no-repeat}
-.gdb{position:relative;overflow:hidden;color:var(--gdf);background:linear-gradient(100deg,var(--gd1) 0%,var(--gd1) 45%,var(--gd2) 140%)}
+.gdb{position:relative;overflow:hidden;color:var(--gdf);background:linear-gradient(100deg,transparent 40%,rgba(0,0,0,var(--gdsh,0)) 100%),linear-gradient(100deg,var(--gd1) 0%,var(--gd1) 18%,var(--gd2) 72%,var(--gd2) 100%);text-shadow:var(--gdts,none)}.gdb .gdr{color:var(--gdfr,inherit);text-shadow:var(--gdtsr,none)}.hqpill,.hqhero2 [class*=pill],.hqhero [class*=pill]{text-shadow:none}
 .gdi{display:flex;gap:10px;align-items:stretch;padding-top:12px;padding-bottom:12px;position:relative}
-.gdc{flex:1;min-width:0;display:flex;align-items:center;gap:14px;border-radius:14px;padding:11px 15px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.2);color:inherit;text-decoration:none;transition:background .2s,border-color .2s,transform .15s}
-.gdc:hover{transform:translateY(-1px);background:rgba(0,0,0,.28)}.gdc.sel{background:rgba(0,0,0,.34);border-color:rgba(255,255,255,.6)}
+.gdc{flex:1;min-width:0;display:flex;align-items:center;gap:14px;border-radius:14px;padding:11px 15px;background:rgba(0,0,0,.08);border:1px solid rgba(255,255,255,.24);color:inherit;text-decoration:none;transition:background .2s,border-color .2s,transform .15s}
+.gdc:hover{transform:translateY(-1px);background:rgba(0,0,0,.14)}.gdc.sel{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.65)}
 .gdc.mini{flex:0 1 210px}.gdm{min-width:0;flex:1}
 .gdl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.9;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gdlv{width:8px;height:8px;border-radius:50%;background:#ff3b3b;flex:0 0 auto;animation:gdpulse 1.4s infinite}
@@ -659,7 +659,7 @@ html.gday body{background-image:radial-gradient(1100px 420px at 50% -120px,color
 .hqg{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
 .hqh{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hqh em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
 .hqp{padding:16px 18px;margin-bottom:16px}
-.hqhero{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 18px;margin-bottom:12px;color:var(--hf);text-decoration:none;background:linear-gradient(100deg,var(--h1) 10%,var(--h2));transition:transform .15s}
+.hqhero{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px 18px;margin-bottom:12px;color:var(--hf);text-decoration:none;background:linear-gradient(100deg,transparent 40%,rgba(0,0,0,var(--hsh,0)) 100%),linear-gradient(100deg,var(--h1) 0%,var(--h1) 18%,var(--h2) 72%,var(--h2) 100%);text-shadow:var(--hts,none);transition:transform .15s}
 .hqhero:hover{transform:translateY(-1px)}.hqhm{min-width:0;flex:1}.hqhm b{display:block;font:900 clamp(19px,2.4vw,27px)/1.1 Arial,sans-serif;margin:4px 0 2px}.hqhm small{opacity:.85}
 .hqpill{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;background:#fff;color:#111;border-radius:6px;padding:2px 8px}
 .hqgo{flex:0 0 auto;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;color:#fff}
@@ -690,10 +690,10 @@ a.hqrow:hover b{color:var(--acc)}
 .hqbar .hqpick{margin:0;gap:6px 4px}.hqbar .hqpick button{padding:3px;border-radius:14px}.hqbar .hqpick .hqtb{opacity:.7;box-shadow:none}.hqbar .hqpick .hqtb.on{opacity:1;background:#c7f25a22;box-shadow:inset 0 0 0 2px var(--acc)}
 .hqbar .hqall{height:46px;min-width:56px;border-radius:23px!important}.hqbar .hqnav{margin:8px 0 0;background:none;border:0;padding:0}.hqbar .hqnav>div{justify-content:flex-start}.hqbar .hqnav b{font:900 20px/1.1 Arial,sans-serif}
 .hqnx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.hqnc{display:flex;gap:12px;align-items:center;border-radius:16px;padding:12px 14px;color:var(--hf);text-decoration:none;background:linear-gradient(110deg,var(--h1) 10%,var(--h2));min-width:0;transition:transform .15s}.hqnc:hover{transform:translateY(-2px)}
+.hqnc{display:flex;gap:12px;align-items:center;border-radius:16px;padding:12px 14px;color:var(--hf);text-decoration:none;background:linear-gradient(100deg,transparent 40%,rgba(0,0,0,var(--hsh,0)) 100%),linear-gradient(100deg,var(--h1) 0%,var(--h1) 18%,var(--h2) 72%,var(--h2) 100%);text-shadow:var(--hts,none);min-width:0;transition:transform .15s}.hqnc:hover{transform:translateY(-2px)}
 .hqnc>div{min-width:0;flex:1}.hqnc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:900 17px/1.15 Arial,sans-serif;overflow:hidden;margin-top:2px}.hqnc small{display:block;opacity:.85;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hqpill.lv{background:#ff3b3b;color:#fff}
-.hqhero2{display:flex;gap:16px;align-items:center;border-radius:18px;padding:18px 20px;color:var(--hf);background:linear-gradient(110deg,var(--h1) 10%,var(--h2));margin-bottom:16px;flex-wrap:wrap}
+.hqhero2{display:flex;gap:16px;align-items:center;border-radius:18px;padding:18px 20px;color:var(--hf);background:linear-gradient(100deg,transparent 40%,rgba(0,0,0,var(--hsh,0)) 100%),linear-gradient(100deg,var(--h1) 0%,var(--h1) 18%,var(--h2) 72%,var(--h2) 100%);text-shadow:var(--hts,none);margin-bottom:16px;flex-wrap:wrap}
 .hqhero2 .m{flex:1;min-width:220px}.hqhero2 .m b{display:block;font:900 clamp(22px,2.8vw,32px)/1.1 Arial,sans-serif;margin:4px 0}.hqhero2 .m small{opacity:.85;display:block}
 .hqhero2 .cd{text-align:right}.hqhero2 .cd small{display:block;opacity:.85;font-size:12px}.hqhero2 .cd b{font:900 28px/1.1 Arial,sans-serif}
 .hqbtn{display:inline-block;margin-top:10px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 16px;font-weight:700;color:#fff;text-decoration:none}
@@ -966,7 +966,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=98;
+const APPV=99;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -3962,6 +3962,14 @@ function gdVisible(){const G=gdGames(),now=Date.now();return G.filter(g=>g.state
 function gdPrimary(G){const s=G.find(g=>g.gid===GD.sel);if(s)return s;const live=G.filter(g=>g.state==='in').sort((a,b)=>a.rank-b.rank)[0];if(live)return live;const pre=G.filter(g=>g.state==='pre').sort((a,b)=>parse(a.ko)-parse(b.ko))[0];return pre||G.slice().reverse()[0]}
 function gdCount(ko){let s=Math.max(0,Math.floor((parse(ko)-Date.now())/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;return h?`${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`:`${m}m ${String(s).padStart(2,'0')}s`}
 const gd2c=(c1,c2)=>{c1=c1||'#2a3642';return c2&&/^#[0-9a-f]{6}$/i.test(c2)&&c2.toLowerCase()!==c1.toLowerCase()&&lum(c2)<.55&&lum(c2)>.04?c2:mixC(c1,'#0a0e13',.55)};
+/* team gradient: primary → secondary (bolder Option B). Light neutral secondaries (white/silver) get a slight tint and shade so text reads. */
+function tgrad(c1,c2){c1=/^#[0-9a-f]{6}$/i.test(c1||'')?c1:'#2a3642';if(!/^#[0-9a-f]{6}$/i.test(c2||'')||c2.toLowerCase()===c1.toLowerCase())c2=mixC(c1,'#0a0e13',.55);
+ const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),[r,g,b]=h(c2),sat=(Math.max(r,g,b)-Math.min(r,g,b))/255,l2=lum(c2);let sh=0;
+ if(l2>.7&&sat<.25){c2=mixC(c2,c1,.22);sh=.22}else if(l2>.6)sh=.1;
+ let fg=lum(c1)>.62?'#0a0e13':'#ffffff';if(fg!=='#ffffff'&&lum(c2)<.45)fg='#ffffff';
+ const fr=lum(c2)*(1-sh)>.6?'#0a0e13':'#ffffff';const T='0 1px 2px rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.25)';
+ return {c1,c2,sh,fg,fr,ts:fg==='#ffffff'?T:'none',tsr:fr==='#ffffff'?T:'none'}}
+const tgVars=(c1,c2)=>{const t=tgrad(c1,c2);return `--h1:${t.c1};--h2:${t.c2};--hsh:${t.sh};--hf:${t.fg};--hts:${t.ts}`};
 const gdBd=(x,s)=>ballBadge(x.sp||'soccer',x.name||x.abbr||'',{c:x.c,c2:x.c2,code:x.abbr},s);
 function gdLab(g){return g.state==='in'?`<span class="gdlv"></span>Live${g.clock?' · '+esc(g.clock):''}`:g.state==='post'?`Final${g.team?' · '+(()=>{const m=g.mine==='h'?g.home:g.away,o=g.mine==='h'?g.away:g.home;return +m.score>+o.score?'Won':+m.score<+o.score?'Lost':'Draw'})():''}`:`Today · ${fmtTime(g.ko)}`}
 function gdRows(g,bs){const pre=g.state==='pre',row=(t,ha)=>`<div class="gdrw">${gdBd(t,bs)}<span class="gnm">${pre&&ha?'<i class="gvs">at</i> ':''}${esc(t.full||t.name)}</span>${pre?'':`<b class="gdsc">${esc(t.score??'')}</b>`}</div>`;return `<div class="gdrows">${row(g.away,0)}${row(g.home,1)}</div>`}
@@ -3971,7 +3979,7 @@ function gdBig(g,sel){const pre=g.state==='pre';
   <small class="gdcomp">${esc(g.comp)}</small></div>
   ${pre?`<div class="gdr"><small>${GDW[g.sp]||'Starts in'}</small><b class="gdcd" data-cd="${esc(g.ko)}">${gdCount(g.ko)}</b></div>`:`<div class="gdr gdo"><small>${sel?(g.state==='in'?'Open Gamecast ›':'Open game ›'):'Tap to follow'}</small></div>`}</a>`}
 function gdMini(g,sel){return `<a class="gdc mini ${sel?'sel':''}" href="${esc(g.href)}" data-gdsel="${esc(g.gid)}"><div class="gdm"><div class="gdl">${gdLab(g)}</div>${gdRows(g,22)}</div></a>`}
-function gdTheme(g){const R=document.documentElement;if(!g){R.classList.remove('gday');return}const m=g.team||{},c1=m.c||(g.mine==='h'?g.home.c:g.away.c),c2=m.c2||c1;R.classList.add('gday');R.style.setProperty('--gd1',c1);R.style.setProperty('--gd2',gd2c(c1,c2));R.style.setProperty('--gdf',lum(c1)>.62?'#0a0e13':'#ffffff')}
+function gdTheme(g){const R=document.documentElement;if(!g){R.classList.remove('gday');return}const m=g.team||{},c1=m.c||(g.mine==='h'?g.home.c:g.away.c),c2=m.c2||(g.mine==='h'?g.home.c2:g.away.c2),t=tgrad(c1,c2);R.classList.add('gday');[['--gd1',t.c1],['--gd2',t.c2],['--gdsh',t.sh],['--gdf',t.fg],['--gdfr',t.fr],['--gdts',t.ts],['--gdtsr',t.tsr]].forEach(([k,v])=>R.style.setProperty(k,v))}
 const GDWORD={soccer:['GOAL!'],nhl:['GOAL!'],nfl:[null,null,'SAFETY!','FIELD GOAL!',null,null,'TOUCHDOWN!','TOUCHDOWN!','TOUCHDOWN!'],cfb:[null,null,'SAFETY!','FIELD GOAL!',null,null,'TOUCHDOWN!','TOUCHDOWN!','TOUCHDOWN!'],mlb:['RUN SCORES!']};
 function gdRender(){let el=document.getElementById('gdb');
  if(!el){el=document.createElement('div');el.id='gdb';const v=document.getElementById('view');v.parentNode.insertBefore(el,v)}
@@ -4041,7 +4049,7 @@ function hqGamesCard(){if(!SB||!SBU)return `<div class="panel hqp"><h3 class="hq
  const cell=(b,s,h)=>`<a class="hqst" href="${h}"><b>${b}</b><small>${s}</small></a>`,g=curSport()==='soccer'?'#':'#s/'+curSport()+'/';
  return `<div class="panel hqp"><h3 class="hqh">Your games</h3><div class="hqsts">${cell(st?(st.n?'🔥 '+st.n:'0'):'–','Vault streak (days)',g+'trivia')}${cell(rr?rr.best:'–','Best Vault run this week (yds)',g+'trivia')}${cell(pm?ord(pr+1):'–',"Pick'em rank this week",g+'pickem')}${cell(pm?pm.c+'/'+pm.g:'–','Picks right this week',g+'pickem')}</div></div>`}
 function hqCard(x,big){const g=x;const pre=g.state==='pre',m=g.team||{};
- return `<a class="hqhero" href="${esc(g.href)}" style="--h1:${m.c||g.home.c};--h2:${gd2c(m.c||g.home.c,m.c2)};--hf:${lum(m.c||g.home.c)>.62?'#0a0e13':'#fff'}">${gdBd(g.mine==='h'?g.home:g.away,46)}<div class="hqhm"><span class="hqpill">${g.state==='in'?'LIVE'+(g.clock?' · '+esc(g.clock):''):g.state==='post'?'FINAL':esc(fmtTime(g.ko))}</span><b>${esc(g.away.name)} ${pre?'at':`${esc(g.away.score??'')}–${esc(g.home.score??'')}`} ${esc(g.home.name)}</b><small>${esc(g.comp)}</small></div><span class="hqgo">${g.state==='in'?'Gamecast':pre?'Preview':'Recap'} ›</span></a>`}
+ return `<a class="hqhero" href="${esc(g.href)}" style="${tgVars(m.c||g.home.c,m.c2)}">${gdBd(g.mine==='h'?g.home:g.away,46)}<div class="hqhm"><span class="hqpill">${g.state==='in'?'LIVE'+(g.clock?' · '+esc(g.clock):''):g.state==='post'?'FINAL':esc(fmtTime(g.ko))}</span><b>${esc(g.away.name)} ${pre?'at':`${esc(g.away.score??'')}–${esc(g.home.score??'')}`} ${esc(g.home.name)}</b><small>${esc(g.comp)}</small></div><span class="hqgo">${g.state==='in'?'Gamecast':pre?'Preview':'Recap'} ›</span></a>`}
 /* games coming up for one team you follow, within some days (live and later-today games included) */
 function hqTeamUpcoming(m,days){const now=Date.now(),end=now+days*864e5,out=[];
  if(m.sp==='soccer'){upcoming().filter(f=>f.ko.length>10&&(f.club===m.key||sameTeam(f.home,m.club.tableName||m.name)||sameTeam(f.away,m.club.tableName||m.name))).forEach(f=>{const t=parse(f.ko).getTime();if(t>now-3*36e5&&t<end&&!out.some(x=>x.ko===f.ko)){const home=sameTeam(f.home,m.club.tableName||m.name)||sameTeam(f.home,m.name),op=home?f.away:f.home;out.push({sp:'soccer',ko:f.ko,m,ha:home?'vs':'at',op:short(op),opFull:ours(op),opK:kit(op),comp:f.comp||LG[f.lg||m.lg]||'',tv:tvFor(f),href:matchHref(f.lg||m.lg,f.home,f.away,localDay(f.ko))})}})}
@@ -4051,11 +4059,11 @@ function hqTeamUpcoming(m,days){const now=Date.now(),end=now+days*864e5,out=[];
 function hqNextFor(m,G){const g=G.find(x=>x.team&&x.team.key===m.key&&x.state!=='post');if(g)return {live:g};const U=hqTeamUpcoming(m,60);return U[0]?{up:U[0]}:null}
 function hqMatchTitle(m,x){return `${m.name} ${x.ha} ${x.opFull||x.op}`}
 function hqNextCard(m,n){if(n.live){const g=n.live,me=g.mine==='h'?g.home:g.away,op=g.mine==='h'?g.away:g.home,inn=g.state==='in';
-  return `<a class="hqnc" href="${esc(g.href)}" style="--h1:${m.c};--h2:${gd2c(m.c,m.c2)};--hf:${lum(m.c)>.62?'#0a0e13':'#fff'}">${gdBd(m,42)}<div><span class="hqpill ${inn?'lv':''}">${inn?'LIVE'+(g.clock?' · '+esc(g.clock):''):'TODAY · '+esc(fmtTime(g.ko))}</span><b>${inn?`${esc(m.name)} ${esc(me.score??'')}–${esc(op.score??'')} ${esc(op.full||op.name)}`:`${esc(m.name)} ${g.mine==='h'?'vs':'at'} ${esc(op.full||op.name)}`}</b><small>${esc(g.comp)}</small></div></a>`}
+  return `<a class="hqnc" href="${esc(g.href)}" style="${tgVars(m.c,m.c2)}">${gdBd(m,42)}<div><span class="hqpill ${inn?'lv':''}">${inn?'LIVE'+(g.clock?' · '+esc(g.clock):''):'TODAY · '+esc(fmtTime(g.ko))}</span><b>${inn?`${esc(m.name)} ${esc(me.score??'')}–${esc(op.score??'')} ${esc(op.full||op.name)}`:`${esc(m.name)} ${g.mine==='h'?'vs':'at'} ${esc(op.full||op.name)}`}</b><small>${esc(g.comp)}</small></div></a>`}
  const x=n.up,today=localDay(x.ko)===todayCT(),tm=localDay(x.ko)===addDay(todayCT(),1);
- return `<a class="hqnc" href="${esc(x.href)}" style="--h1:${m.c};--h2:${gd2c(m.c,m.c2)};--hf:${lum(m.c)>.62?'#0a0e13':'#fff'}">${gdBd(m,42)}<div><span class="hqpill">${today?'TODAY':tm?'TOMORROW':esc(fmtDay(x.ko)).toUpperCase()} · ${esc(fmtTime(x.ko))}</span><b>${esc(hqMatchTitle(m,x))}</b><small>${esc(x.comp)}${x.tv?' · '+esc(x.tv):''}</small></div></a>`}
+ return `<a class="hqnc" href="${esc(x.href)}" style="${tgVars(m.c,m.c2)}">${gdBd(m,42)}<div><span class="hqpill">${today?'TODAY':tm?'TOMORROW':esc(fmtDay(x.ko)).toUpperCase()} · ${esc(fmtTime(x.ko))}</span><b>${esc(hqMatchTitle(m,x))}</b><small>${esc(x.comp)}${x.tv?' · '+esc(x.tv):''}</small></div></a>`}
 const hqCount=ko=>{let s=Math.max(0,Math.floor((parse(ko)-Date.now())/1000));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60);return d?`${d}d ${h}h ${mm}m`:h?`${h}h ${mm}m`:`${mm}m`};
-function hqHero(m,n){const st={style:`--h1:${m.c};--h2:${gd2c(m.c,m.c2)};--hf:${lum(m.c)>.62?'#0a0e13':'#fff'}`};
+function hqHero(m,n){const st={style:tgVars(m.c,m.c2)};
  if(!n)return `<div class="panel empty">No games scheduled for ${esc(m.short)} in the next two months.</div>`;
  if(n.live){const g=n.live,me=g.mine==='h'?g.home:g.away,op=g.mine==='h'?g.away:g.home,inn=g.state==='in';
   return `<div class="hqhero2" style="${st.style}">${gdBd(m,66)}<div class="m"><span class="hqpill ${inn?'lv':''}">${inn?'LIVE'+(g.clock?' · '+esc(g.clock):''):'UP NEXT · TODAY · '+esc(fmtTime(g.ko))}</span><b>${inn?`${esc(m.name)} ${esc(me.score??'')}–${esc(op.score??'')} ${esc(op.full||op.name)}`:`${esc(m.name)} ${g.mine==='h'?'vs':'at'} ${esc(op.full||op.name)}`}</b><small>${esc(g.comp)}</small><a class="hqbtn" href="${esc(g.href)}">${inn?'Open Gamecast':'Game preview'} ›</a></div>${inn?'':`<div class="cd"><small>Starts in</small><b data-hqcd="${esc(g.ko)}">${hqCount(g.ko)}</b></div>`}</div>`}
