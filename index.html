@@ -962,7 +962,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=95;
+const APPV=96;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -1129,7 +1129,7 @@ function renderWidgets(focusSel){
  if(focusSel){const f=el.querySelector(focusSel);if(f)f.focus()}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wOpen)closeWidgets()});
-/* ---------- live board: replaces the single big game card on a sport's home page whenever a game is live: every live game (yours first), then your teams' other games today, then what's up next ---------- */
+/* ---------- live board: replaces the single big game card on a sport's home page whenever a game is live: every live game (yours first), only the live games ---------- */
 let LB={open:{}};
 function lbTile(g){const w=(a,b)=>g.state==='post'&&+a<+b;
  return `<a class="lbt ${g.mine?'mine':''} ${g.state==='in'?'in':''}" href="${esc(g.href)}"><div class="lbtop"><span>${g.state==='in'?esc(g.clock||'Live'):g.state==='post'?'Final':esc(fmtTime(g.ko))}</span><i>${g.mine?'★':''}</i></div>
@@ -1144,8 +1144,7 @@ function liveBoard(sp){let G;try{G=lbGames(sp)}catch(e){return ''}const live=G.f
  const sc=sp==='soccer'?'#scores':'#s/'+sp+'/scores';
  return `<section class="lb"><div class="lbh"><span class="lbdot"></span><h3>Live now</h3><span class="lbn">${live.length}</span><a class="lbr" href="${sc}">All scores ›</a></div>
   <div class="lbg">${shown.map(lbTile).join('')}${more>0?`<button class="lbmore" data-lbmore="${sp}">+ ${more} more live</button>`:open&&live.length>cap?`<button class="lbmore" data-lbmore="${sp}">Show fewer</button>`:''}</div>
-  ${myUp.length?`<div class="lbh sm"><h3>Your teams</h3><span class="lbr2">later today</span></div><div class="lbg">${myUp.map(lbTile).join('')}</div>`:''}
-  ${up.length?`<div class="lbh sm"><h3>Up next</h3><span class="lbr2">other games today</span></div><div class="lbg">${up.map(lbTile).join('')}</div>`:''}</section>`}
+</section>`}
 function home(){
  const f=FEAT||{},hc=FEAT?side('home'):null,ac=FEAT?side('away'):null;
  const latest=Object.entries(C).flatMap(([k,c])=>c.results.filter(r=>isDate(r.date)).map(r=>({r,k}))).sort((a,b)=>parse(b.r.date)-parse(a.r.date)).slice(0,6);
