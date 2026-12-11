@@ -674,6 +674,11 @@ a.hqrow:hover b{color:var(--acc)}
 .srcard>div{min-width:0;flex:1}.srk{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--acc);text-transform:uppercase}.srcard b{display:block;font:900 22px/1.15 Arial,sans-serif;margin:4px 0 2px}.srcard small{color:var(--soft)}
 .srgo{flex:0 0 auto;background:var(--acc);color:#0a0e13;border-radius:999px;padding:9px 18px;font-weight:800}
 @media(max-width:820px){.hqg{grid-template-columns:1fr}.hqgo{display:none}.srgo{padding:8px 12px}}
+.hqchips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin:0 0 12px;scrollbar-width:thin}.hqchips .chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}.hqchips .hqdot{box-shadow:none;width:9px;height:9px}
+.hqsth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.hqsth b{font:900 20px/1.1 Arial,sans-serif}.hqsth small{color:var(--soft);font-size:13px;text-align:right}
+.hqtbl{width:100%;border-collapse:collapse;font-size:14px}.hqtbl th{color:var(--soft);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}.hqtbl th:last-child,.hqtbl td:last-child{text-align:right}
+.hqtbl td{padding:8px 6px;border-bottom:1px solid var(--line)}.hqtbl td:first-child{color:var(--soft);width:28px}.hqtbl tr.me td{background:color-mix(in srgb,var(--acc) 12%,transparent);font-weight:800}.hqtbl tr.me td:first-child{color:var(--acc)}
+.hqmore{display:inline-block;margin-top:10px;color:var(--acc);font-weight:700;font-size:14px;text-decoration:none}
 /* ---------- Scouting Report story ---------- */
 .srov{position:fixed;inset:0;z-index:300;background:rgba(3,5,8,.84);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px}
 .srst{width:min(420px,100%);height:min(740px,92vh);border-radius:26px;position:relative;overflow:hidden;box-shadow:0 30px 80px #000a;border:1px solid #ffffff22;color:#fff}
@@ -861,7 +866,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=88;
+const APPV=89;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -2691,6 +2696,7 @@ function usRoute(){
  view.querySelectorAll('[data-ugt]').forEach(b=>b.onclick=()=>{UG.tab=b.dataset.ugt;keep()});
  view.querySelectorAll('[data-hqedit]').forEach(b=>b.onclick=()=>{const t=document.getElementById('hqteams');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
  view.querySelectorAll('[data-sropen]').forEach(b=>b.onclick=srOpen);
+ view.querySelectorAll('[data-hqf]').forEach(b=>b.onclick=()=>{HQ.f=b.dataset.hqf;keep()});
  view.querySelectorAll('[data-gcs]').forEach(b=>b.onclick=()=>{UG.gcs=b.dataset.gcs;keep()});
  view.querySelectorAll('[data-gca]').forEach(b=>b.onclick=()=>{UG.gca=b.dataset.gca==='1';keep()});
  view.querySelectorAll('[data-lpf]').forEach(b=>b.onclick=()=>{UG.lpf=b.dataset.lpf;keep()});
@@ -3884,10 +3890,16 @@ function hqResults(from,to){const T=hqTeams(),out=[];
   else{const E=hqUsEvents(m.sp,m.id);if(!E)return;E.filter(e=>e.done||e.state==='post').forEach(e=>{const d=localDay(e.ko);if(d<from||d>=to)return;const home=e.home.id===m.id,me=home?e.home:e.away,op=home?e.away:e.home,a=+me.score,b=+op.score;if(isNaN(a)||isNaN(b))return;out.push({sp:m.sp,m,day:d,me:a,op:b,res:a>b?'W':a<b?'L':'D',title:`${m.short} ${a}–${b} ${home?'vs':'at'} ${op.short||op.name}`,opn:op.short||op.name,sub:US[m.sp].name,href:`#s/${m.sp}/game/${e.id}`})})}});
  return out.sort((a,b)=>a.day<b.day?1:-1)}
 function hqLastResults(){const R=hqResults(addDay(todayCT(),-60),addDay(todayCT(),1)),out=[];hqTeams().forEach(m=>{const r=R.find(x=>x.m.key===m.key);if(r)out.push(r)});return out.sort((a,b)=>a.day<b.day?1:-1)}
-function hqStand(m){if(m.sp==='soccer'){const p=posIn(m.lg,m.club.tableName||m.name);return p?{pos:ord(p.pos),grp:D.tables[m.lg].name,rec:p.pts+' pts'}:null}
- SPX=m.sp;try{const st=want(m.sp,'v2:standings',10*6e4);if(!st)return null;const r=standRow(st,m.id),si=usStandInfo(st,m.id);if(!r)return null;return {pos:si?ord(si.i+1):'',grp:r.grp,rec:r.rec}}finally{SPX=null}}
+const HQDIV=new Set(['nfl','nba','nhl','mlb']);
+const hqGrpName=n=>String(n||'').replace(/\s+Division$/,'').replace(/^American Football Conference$/,'AFC').replace(/^National Football Conference$/,'NFC').replace(/^Eastern Conference$/,'East').replace(/^Western Conference$/,'West').replace(/^American League$/,'AL').replace(/^National League$/,'NL').replace(/^American League /,'AL ').replace(/^National League /,'NL ').replace(/\s+Conference$/,'');
+/* where a team stands: soccer league position; pro sports division AND conference; college conference */
+function hqStand(m){if(m.sp==='soccer'){const T=D.tables[m.lg];if(!T)return null;const i=T.rows.findIndex(r=>r[0]===(m.club.tableName||m.name));if(i<0)return null;return {pos:ord(i+1),grp:'in '+T.name,rec:T.rows[i].at(-1)+' pts',rows:T.rows.map(r=>({n:short(r[0]),me:r[0]===(m.club.tableName||m.name),v:r.at(-1)+' pts'})),idx:i,title:T.name}}
+ SPX=m.sp;try{const st=want(m.sp,'v2:standings',10*6e4);if(!st)return null;const r=standRow(st,m.id);if(!r)return null;const ci=usStandInfo(st,m.id);
+  let dv=null;if(HQDIV.has(m.sp)){const d=want(m.sp,'v2:standings?level=3',10*6e4);if(d)for(const g of standGroups(d)){const i=g.entries.findIndex(e=>(e.team||{}).id===m.id);if(i>=0){dv={g,i};break}}}
+  const conf=ci?hqGrpName(ci.g.name||ci.g.abbr):hqGrpName(r.grp),G=dv||ci,rec=e=>sv(e,'overall')||[sv(e,'wins'),sv(e,'losses')].filter(x=>x!=null).join('-');
+  return {pos:G?ord(G.i+1):'',grp:dv?'in '+hqGrpName(dv.g.name||dv.g.abbr):'in '+conf,rec:r.rec+(dv&&ci?` · ${ord(ci.i+1)} in ${conf}`:''),rows:G?G.g.entries.map(e=>({n:(e.team||{}).shortDisplayName||(e.team||{}).displayName||'',me:(e.team||{}).id===m.id,v:rec(e)})):null,idx:G?G.i:0,title:hqGrpName(G?G.g.name||G.g.abbr:'')}}finally{SPX=null}}
 function hqInjuries(){const T=hqTeams(),out=[];
- T.forEach(m=>{if(m.sp==='soccer'){(Array.isArray(m.club.injuries)?m.club.injuries:[]).forEach(x=>out.push({m,n:x[0],st:x[1]||'',why:[x[2],x[3]?'back '+x[3]:''].filter(Boolean).join(' · ')}))}
+ T.forEach(m=>{if(m.sp==='soccer'){(Array.isArray(m.club.injuries)?m.club.injuries:[]).forEach(x=>out.push({m,n:x[0],st:x[1]||'',why:[x[2],x[3]?(/^(back|in |out|possibl|unknown|season|doubt|no |tbc|tbd)|training/i.test(x[3])?x[3]:'back '+x[3]):''].filter(Boolean).join(' · ')}))}
   else{const j=want(m.sp,'injuries',30*6e4);if(!j)return;(((j.injuries||[]).find(x=>x.id===m.id)||{}).injuries||[]).filter(x=>!/^active$|probable/i.test(x.status||'')).forEach(x=>{const a=x.athlete||{},d=x.details||{};out.push({m,n:a.displayName||'',st:x.status||'',why:[(a.position||{}).abbreviation,d.type,d.returnDate?'back '+fmtDay(d.returnDate):''].filter(Boolean).join(' · ')})})}});
  const w=s=>/out|ir|suspend|ruled/i.test(s)?0:/doubt/i.test(s)?1:2;return out.sort((a,b)=>w(a.st)-w(b.st))}
 function hqNews(){const T=hqTeams(),out=[],seen=new Set();
@@ -3895,7 +3907,7 @@ function hqNews(){const T=hqTeams(),out=[],seen=new Set();
   else{const j=want(m.sp,`news?team=${m.id}&limit=10`,15*6e4);aboutTeams(((j||{}).articles)||[],[m.id]).filter(a=>a.headline&&a.links&&a.links.web).slice(0,4).forEach(a=>out.push({m,h:a.headline,u:a.links.web.href,src:'ESPN',d:a.published||''}))}});
  return out.filter(x=>!seen.has(x.h)&&seen.add(x.h)).sort((a,b)=>Date.parse(b.d||0)-Date.parse(a.d||0))}
 const hqDot=m=>`<span class="hqdot" style="background:${m.c}"></span>`;
-let HQL={at:0};
+let HQL={at:0},HQ={f:'all'};
 function hqLoadGames(){if(!SB||!SBU||Date.now()-HQL.at<5*6e4)return;HQL.at=Date.now();Promise.all([RN.at?null:rnLoad(),PK.at?null:pkLoad(),rnBankLoad()]).then(()=>{if(/^#(mine|s\/[a-z]+\/mine)$/.test(location.hash||''))keep();srMaybe()}).catch(()=>{})}
 function hqWeekRows(from,to){/* Pick'em and Vault tallies for a range of days (from inclusive, to exclusive) */
  const a=Date.parse(from+'T06:00:00Z'),b=Date.parse(to+'T06:00:00Z'),pk={},rn={};
@@ -3917,10 +3929,15 @@ function myTeamsPage(){
  const left=`<h3 class="hqh">${today.length?'Today':'Up next'}</h3>${today.length?today.map(g=>hqCard(g)).join(''):next?`<a class="hqhero" href="${esc(next.href)}" style="--h1:${next.m.c};--h2:${gd2c(next.m.c,next.m.c2)};--hf:${lum(next.m.c)>.62?'#0a0e13':'#fff'}">${gdBd({abbr:next.m.abbr,c:next.m.c,fg:next.m.fg},46)}<div class="hqhm"><span class="hqpill">${esc(fmtDay(next.ko))} · ${esc(fmtTime(next.ko))}</span><b>${esc(next.title)}</b><small>${esc(next.sub)}</small></div><span class="hqgo">Preview ›</span></a>`:`<div class="panel empty">${T.some(m=>m.sp!=='soccer')&&!up.length?'Looking up your teams\' schedules…':'No games for your teams in the next week.'}</div>`}
   <div class="panel hqp"><h3 class="hqh">This week</h3>${week.length?week.map(x=>`<a class="hqrow" href="${esc(x.href)}">${hqDot(x.m)}<div><b>${esc(x.title)}</b><small>${esc(x.sub)}${x.sub?' · ':''}${esc(fmtDay(x.ko))} · ${esc(fmtTime(x.ko))}</small></div></a>`).join(''):'<p class="fine" style="margin:0">Nothing else this week.</p>'}</div>
   <div class="panel hqp"><h3 class="hqh">Latest results</h3>${L.length?L.map(r=>`<a class="hqrow" href="${esc(r.href)}">${hqDot(r.m)}<div><b>${esc(r.title)}</b><small>${esc(r.sub)} · ${esc(fmtDay(r.day))}</small></div><span class="hqres ${r.res}">${r.res}</span></a>`).join(''):'<p class="fine" style="margin:0">Loading results…</p>'}</div>`;
- const right=`<div class="panel hqp"><h3 class="hqh">Standings</h3>${T.map(m=>{const s=hqStand(m);return `<a class="hqrow" href="${esc(m.href)}">${hqDot(m)}<div><b>${esc(m.short)}</b><small>${esc(s?s.grp:hqSpName(m.sp))}</small></div><span class="hqpos">${s?`${esc(s.pos)}<small>${esc(s.rec)}</small>`:'–'}</span></a>`}).join('')}</div>
-  ${hqGamesCard()}
-  <div class="panel hqp"><h3 class="hqh">Injuries</h3>${INJ.length?INJ.slice(0,7).map(x=>`<div class="hqrow">${hqDot(x.m)}<div><b>${esc(x.n)}</b><small>${esc(x.m.short)}${x.why?' · '+esc(x.why):''}</small></div><span class="hqinj ${/out|ir|suspend|ruled/i.test(x.st)?'o':''}">${esc(x.st)}</span></div>`).join(''):'<p class="fine" style="margin:0">No injuries listed for your teams.</p>'}</div>
-  <div class="panel hqp"><h3 class="hqh">News</h3>${NEWS.length?NEWS.slice(0,6).map(x=>`<a class="hqrow" href="${esc(x.u)}" target="_blank" rel="noopener">${hqDot(x.m)}<div><b>${esc(x.h)}</b><small>${esc(x.src)}${x.d?' · '+esc(fmtDay(x.d)):''}</small></div></a>`).join(''):'<p class="fine" style="margin:0">Loading news…</p>'}</div>`;
+ const F=T.find(m=>m.key===HQ.f)||null,TF=F?[F]:T;
+ const chips=T.length>1?`<div class="chips hqchips">${[['all','All teams',null],...T.map(m=>[m.key,m.short,m])].map(([k,l,m])=>`<button class="chip ${(F?F.key:'all')===k?'on':''}" data-hqf="${esc(k)}">${m?hqDot(m):''}${esc(l)}</button>`).join('')}</div>`:'';
+ let standH;if(F){const st=hqStand(F);if(st&&st.rows){const a=Math.max(0,Math.min(st.idx-3,st.rows.length-(F.sp==='soccer'?7:st.rows.length))),R=F.sp==='soccer'?st.rows.slice(a,a+7):st.rows;standH=`<div class="hqsth"><b>${esc(st.pos)} ${esc(st.grp)}</b><small>${esc(st.rec)}</small></div><table class="hqtbl"><tr><th>#</th><th>${esc(st.title)}</th><th>${F.sp==='soccer'?'Pts':'Record'}</th></tr>${R.map((r,j)=>`<tr class="${r.me?'me':''}"><td>${(F.sp==='soccer'?a:0)+j+1}</td><td>${esc(r.n)}</td><td>${esc(r.v)}</td></tr>`).join('')}</table><a class="hqmore" href="${esc(F.sp==='soccer'?'#standings':'#s/'+F.sp+'/standings')}">Full standings ›</a>`}else standH='<p class="fine" style="margin:0">Loading standings…</p>'}
+ else standH=T.map(m=>{const s=hqStand(m);return `<a class="hqrow" href="${esc(m.href)}">${hqDot(m)}<div><b>${esc(m.short)}</b><small>${esc(s?s.rec:hqSpName(m.sp))}</small></div><span class="hqpos">${s?`${esc(s.pos)}<small>${esc(s.grp)}</small>`:'–'}</span></a>`}).join('');
+ const INJF=INJ.filter(x=>!F||x.m.key===F.key),NEWSF=NEWS.filter(x=>!F||x.m.key===F.key);
+ const right=`${chips}<div class="panel hqp"><h3 class="hqh">Standings${F?` <em>${esc(F.short)}</em>`:''}</h3>${standH}</div>
+  ${F?'':hqGamesCard()}
+  <div class="panel hqp"><h3 class="hqh">Injuries${F?` <em>${esc(F.short)}</em>`:''}</h3>${INJF.length?INJF.slice(0,F?20:7).map(x=>`<div class="hqrow">${hqDot(x.m)}<div><b>${esc(x.n)}</b><small>${F?'':esc(x.m.short)+(x.why?' · ':'')}${esc(x.why)}</small></div><span class="hqinj ${/out|ir|suspend|ruled/i.test(x.st)?'o':''}">${esc(x.st)}</span></div>`).join('')+(!F&&INJ.length>7?`<p class="fine" style="margin:8px 0 0">${INJ.length-7} more. Pick a team above to see all of theirs.</p>`:''):`<p class="fine" style="margin:0">No injuries listed${F?' for '+esc(F.short):' for your teams'}.</p>`}</div>
+  <div class="panel hqp"><h3 class="hqh">News${F?` <em>${esc(F.short)}</em>`:''}</h3>${NEWSF.length?NEWSF.slice(0,F?10:6).map(x=>`<a class="hqrow" href="${esc(x.u)}" target="_blank" rel="noopener">${hqDot(x.m)}<div><b>${esc(x.h)}</b><small>${esc(x.src)}${x.d?' · '+esc(fmtDay(x.d)):''}</small></div></a>`).join(''):`<p class="fine" style="margin:0">${F?'No recent news for '+esc(F.short)+'.':'Loading news…'}</p>`}</div>${F?hqGamesCard():''}`;
  const sr=srCard();
  return `<div class="wrap"><section><div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">My HQ</h2><span class="tag">${T.length+(USS.fav.golf||[]).length} teams · every sport</span><button class="chip" data-hqedit="1" style="margin-left:auto">Edit teams</button></div>
   ${sr}<div class="hqg"><div>${left}</div><div>${right}</div></div></section>
@@ -4128,6 +4145,7 @@ function route(){
  view.querySelectorAll('[data-mypick]').forEach(b=>b.onclick=()=>openUSPicker(b.dataset.mypick));
  view.querySelectorAll('[data-hqedit]').forEach(b=>b.onclick=()=>{const t=document.getElementById('hqteams');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
  view.querySelectorAll('[data-sropen]').forEach(b=>b.onclick=srOpen);
+ view.querySelectorAll('[data-hqf]').forEach(b=>b.onclick=()=>{HQ.f=b.dataset.hqf;keep()});
  view.querySelectorAll('[data-mgcs]').forEach(b=>b.onclick=()=>{MP.gcs=b.dataset.mgcs;keep()});
  pkBind();applyTeamAcc();tvBind();rnBind();settingsBind();{const g=document.getElementById('gear');if(g){g.setAttribute('href',setHref());g.classList.toggle('on',/settings$/.test(location.hash))}}
  renderSync();
