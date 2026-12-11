@@ -1426,7 +1426,7 @@ function pickFeat(){
 function rebuild(){
  try{const cs=myTeams.map(n=>(K[n]||[])[0]).filter(c=>c&&lum(c)<.92);['--t1','--t2','--t3'].forEach((v,i)=>document.documentElement.style.setProperty(v,cs[i]||cs[0]||'#c7f25a'))}catch(e){}
  C={};myTeams.forEach(n=>{const ck=Object.keys(CUR).find(k=>CUR[k].tableName===n);if(ck)C[ck]=CUR[ck];else C[slug(n)]=genClub(n)});
- pages=[["home","Home"],["mine","My Teams"],...Object.entries(C).map(([k,c])=>[k,navLabel(k,c)]),["scores","Scores"],["standings","Standings"],["pickem","Pick'em"],["trivia","Trivia"],["news","News"]];
+ pages=[["home","Home"],["mine","My Teams"],...Object.entries(C).map(([k,c])=>[k,navLabel(k,c)]),["scores","Scores"],["standings","Standings"],["pickem","Pick'em"],["trivia","Games"],["news","News"]];
  liveApply();renderTicker();
 }
 
@@ -1874,7 +1874,7 @@ let usLiveT=null;
 function usLiveLoop(){clearTimeout(usLiveT);const sp=curSport();if(sp==='soccer')return;const live=liveAny(sp);usLiveT=setTimeout(()=>{if(curSport()===sp&&document.visibilityState!=='hidden'){want(sp,sbPath(sp),1);}usLiveLoop()},live?30000:120000)}
 
 /* ---------- pages ---------- */
-function usPages(sp){const P=postEvents(sp);return [['','Home'],['mine','My Teams'],...(USS.fav[sp]||[]).map(t=>['team/'+t.id,t.abbr,t]),['scores','Scores'],...(P&&P.length?[['post',POSTN[sp]]]:[]),['standings','Standings'],['pickem',"Pick'em"],['trivia','Trivia'],['news','News']]}
+function usPages(sp){const P=postEvents(sp);return [['','Home'],['mine','My Teams'],...(USS.fav[sp]||[]).map(t=>['team/'+t.id,t.abbr,t]),['scores','Scores'],...(P&&P.length?[['post',POSTN[sp]]]:[]),['standings','Standings'],['pickem',"Pick'em"],['trivia','Games'],['news','News']]}
 /* playoff picture: who's in, play-in / bubble, and who's chasing, from live standings or rankings */
 const PO={nfl:{in:7,bub:3,lab:['In','In the hunt'],note:'7 teams per conference make it; the top seed gets a bye.'},nba:{in:6,play:4,bub:0,lab:['Playoffs','Play-in'],note:'Seeds 1–6 go straight in; 7–10 play in for the last two spots.'},nhl:{in:8,bub:2,lab:['In','Chasing'],note:'8 teams per conference; divisional seeding applies in the real bracket.'},mlb:{in:6,bub:2,lab:['In','Chasing'],note:'6 teams per league; top two seeds get a bye.'}};
 function usPlayoffs(sp){
@@ -2995,7 +2995,7 @@ function golfTicker(){const tk=document.getElementById('ticker');if(!tk)return;c
  if(!ev||ev.none||!ev.players.length){tk.innerHTML=`<span class="tk">${!ev?'Loading the PGA Tour…':'No PGA Tour event this week'}</span>`;return}
  const items=ev.players.filter(p=>PREF.ticker!=='mine'||gIsFav(p.id)).slice(0,15).map(p=>`<a class="tk ${gIsFav(p.id)?'mine':''}" href="#s/golf/leaderboard"><span class="cp">${esc(p.pos||'')}</span>${esc(p.short)} <b>${gTP(p.score)}</b>${p.thru?` <small>${p.thru==='F'?'F':'thru '+esc(p.thru)}</small>`:''}</a>`).join('');tk.innerHTML=items+items;tk.style.setProperty('--tkd','70s')}
 /* ---------- router ---------- */
-const GPAGES=[['','Home'],['mine','My Players'],['leaderboard','Leaderboard'],['schedule','Schedule'],['standings','Standings'],['pickem',"Pick'em"],['trivia','Trivia'],['news','News']];
+const GPAGES=[['','Home'],['mine','My Players'],['leaderboard','Leaderboard'],['schedule','Schedule'],['standings','Standings'],['pickem',"Pick'em"],['trivia','Games'],['news','News']];
 const GICON={leaderboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',schedule:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',mine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'};
 let gLiveT=null;
 function golfRoute(){
@@ -3039,7 +3039,7 @@ function settingsPage(){
  ${card('Time zone','Game times show in this zone. The page reloads when you change it.',`<select class="sel" data-setsel="tz" style="min-width:240px">${TZOPT.map(([v,l])=>`<option value="${v}" ${(PREF.tz||'')===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`)}
  ${card('Scores ticker','The scrolling scores bar under the header.',seg('ticker',[['all','All games'],['mine','My teams only'],['off','Off']],PREF.ticker||'all'))}
  ${card('Game lines','Spreads, over/unders and moneylines on scores, game pages and Pick\'em.',seg('lines',[['on','Show'],['off','Hide']],linesOn()?'on':'off'))}
- ${card('Leaderboard name','What your friends see on the Pick\'em and Trivia leaderboards.',me?`<form id="setname" style="display:flex;gap:8px;flex-wrap:wrap"><input class="sel" id="setnm" maxlength="24" required value="${esc(nm)}" placeholder="Your name" style="min-height:44px"><button class="chip on" type="submit">Save name</button></form>`:'<p class="fine">Sign in to set your name.</p>')}
+ ${card('Leaderboard name','What your friends see on the Pick\'em and Games leaderboards.',me?`<form id="setname" style="display:flex;gap:8px;flex-wrap:wrap"><input class="sel" id="setnm" maxlength="24" required value="${esc(nm)}" placeholder="Your name" style="min-height:44px"><button class="chip on" type="submit">Save name</button></form>`:'<p class="fine">Sign in to set your name.</p>')}
  ${card('Your favorites','Edit the teams and golfers you follow.',`<div class="chips" style="margin:0">${favL.map(([k,h,l])=>`<a class="chip" href="${h}" style="text-decoration:none">${spIcon(k)} ${esc(l)}</a>`).join('')}</div>`)}
  ${card('Home pages','Each sport\'s home page has a "Customize home" button for its widgets.',`<div class="chips" style="margin:0">${all.map(k=>`<a class="chip" href="${k==='soccer'?'#home':'#s/'+k}" style="text-decoration:none">${spIcon(k)} ${esc(SP_NAME[k])}</a>`).join('')}</div>`)}
  <div><button class="chip" data-setreset="1">Reset these settings</button></div>
@@ -3131,7 +3131,7 @@ function tvBoard(){const me=SBU&&SBU.id,t=todayCT(),ws=weekStart(),rows={};
 function quizPage(){
  if((TV.err==='signin'||TV.err==='off')&&SB&&SBU){TV.err='';TV.at=0}
  if(!TV.at&&!TV.loading&&!TV.err)setTimeout(tvLoad,0);
- const me=SBU&&SBU.id,t=todayCT(),head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Trivia</h2><span class="tag">Quiz · ${TVN} questions · every sport</span></div>${trvSwitch()}`;
+ const me=SBU&&SBU.id,t=todayCT(),head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Games</h2><span class="tag">Quiz · ${TVN} questions · every sport</span></div>${trvSwitch()}`;
  if(TV.err==='off'||TV.err==='signin')return `<div class="wrap"><section>${head}<div class="panel empty">Sign in to play the Daily Challenge with everyone on the site.</div></section></div>`;
  if(TV.err==='setup')return `<div class="wrap"><section>${head}<div class="panel empty">Trivia needs a one-time setup in Supabase. Run the <b>supabase/trivia.sql</b> script from the GitHub repo in the Supabase SQL Editor, then refresh.</div></section></div>`;
  const R=TV.run;
@@ -3384,7 +3384,7 @@ function rnPlay(R){const P=R.prompts[R.i],a=R.ans[R.i],before=R.dist-(a?a.p:0),z
 function runPage(){
  if((RN.err==='signin'||RN.err==='off')&&SB&&SBU){RN.err='';RN.at=0}
  if(!RN.at&&!RN.loading&&!RN.err)setTimeout(rnLoad,0);if(!TV.at&&!TV.loading&&!TV.err)setTimeout(tvLoad,0);
- const me=SBU&&SBU.id,t=todayCT(),head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Trivia</h2><span class="tag">The Vault · rarer answers go deeper</span></div>${trvSwitch()}`;
+ const me=SBU&&SBU.id,t=todayCT(),head=`<div class="sh"><h2 style="font-size:clamp(36px,4.4vw,52px)">Games</h2><span class="tag">The Vault · rarer answers go deeper</span></div>${trvSwitch()}`;
  if(RN.err==='off'||RN.err==='signin')return `<div class="wrap"><section>${head}<div class="panel empty">Sign in to play The Vault with everyone on the site.</div></section></div>`;
  if(RN.err==='setup')return `<div class="wrap"><section>${head}<div class="panel empty">The Vault needs a one-time setup in Supabase. Run the <b>supabase/run.sql</b> script from the GitHub repo in the Supabase SQL Editor, then refresh.</div></section></div>`;
  const R=RN.run;
