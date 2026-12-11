@@ -675,6 +675,11 @@ a.hqrow:hover b{color:var(--acc)}
 .srgo{flex:0 0 auto;background:var(--acc);color:#0a0e13;border-radius:999px;padding:9px 18px;font-weight:800}
 @media(max-width:820px){.hqg{grid-template-columns:1fr}.hqgo{display:none}.srgo{padding:8px 12px}}
 .hqchips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin:0 0 12px;scrollbar-width:thin}.hqchips .chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}.hqchips .hqdot{box-shadow:none;width:9px;height:9px}
+.hqpick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.hqpick button{background:none;border:0;padding:0;cursor:pointer;border-radius:50%;line-height:0;transition:transform .12s}
+.hqpick .hqtb{opacity:.55;box-shadow:0 0 0 2px transparent}.hqpick .hqtb:hover{opacity:.9;transform:translateY(-1px)}.hqpick .hqtb.on{opacity:1;box-shadow:0 0 0 3px var(--acc)}.hqpick .hqtb .gdbd{border-color:rgba(255,255,255,.5)}
+.hqall{height:36px;min-width:46px;border-radius:18px!important;background:var(--panel2)!important;border:1px solid var(--line)!important;color:var(--ink);font:700 13px/1 Inter,sans-serif!important;padding:0 12px!important}.hqall.on{background:var(--acc)!important;color:#0a0e13;border-color:var(--acc)!important}
+.hqnav{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;margin:0 0 12px}.hqnav>div{flex:1;min-width:0;display:flex;align-items:center;gap:8px;justify-content:center}.hqnav b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hqnav small{color:var(--soft);white-space:nowrap}
+.hqnav button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;flex:0 0 auto}.hqnav button:hover{border-color:var(--acc);color:var(--acc)}
 .hqsth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.hqsth b{font:900 20px/1.1 Arial,sans-serif}.hqsth small{color:var(--soft);font-size:13px;text-align:right}
 .hqtbl{width:100%;border-collapse:collapse;font-size:14px}.hqtbl th{color:var(--soft);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}.hqtbl th:last-child,.hqtbl td:last-child{text-align:right}
 .hqtbl td{padding:8px 6px;border-bottom:1px solid var(--line)}.hqtbl td:first-child{color:var(--soft);width:28px}.hqtbl tr.me td{background:color-mix(in srgb,var(--acc) 12%,transparent);font-weight:800}.hqtbl tr.me td:first-child{color:var(--acc)}
@@ -866,7 +871,7 @@ const BALLS=[
 const BALLN=['soccer ball','basketball','football','baseball','hockey puck'];
 function ballNum(n,y,fill,stroke,fs){return `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="${fs||(String(n).length>2?11:13)}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" paint-order="stroke">${n}</text>`}
 const ballSvg=(n,size)=>{const i=((n%BALLS.length)+BALLS.length)%BALLS.length;return `<svg class="appball" width="${size}" height="${size}" viewBox="0 0 40 40" role="img" aria-label="Update ${n} (${BALLN[i]})"><title>Update ${n}</title>${BALLS[i](n)}</svg>`};
-const APPV=89;
+const APPV=90;
 document.getElementById('foot').innerHTML='Matchday HQ is a personal hub, with live scores during games and fuller updates hourly on match days. Times are '+TZN+'. TV channels are the usual US home for each competition; check listings before kick-off. Club badges are original designs in each club\'s colours, not official crests.';document.getElementById('foot').insertAdjacentHTML('beforeend',` <span class="fupd">News and club info updated ${esc(new Date(D.updated).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))} ${TZL}.</span> <span class="appv">${ballSvg(APPV,36)}</span>`);
 
 /* ticker */
@@ -2697,6 +2702,7 @@ function usRoute(){
  view.querySelectorAll('[data-hqedit]').forEach(b=>b.onclick=()=>{const t=document.getElementById('hqteams');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
  view.querySelectorAll('[data-sropen]').forEach(b=>b.onclick=srOpen);
  view.querySelectorAll('[data-hqf]').forEach(b=>b.onclick=()=>{HQ.f=b.dataset.hqf;keep()});
+ view.querySelectorAll('[data-hqstep]').forEach(b=>b.onclick=()=>{const T=hqTeams();if(!T.length)return;let i=T.findIndex(m=>m.key===HQ.f);i=i<0?0:(i+(+b.dataset.hqstep)+T.length)%T.length;HQ.f=T[i].key;keep()});
  view.querySelectorAll('[data-gcs]').forEach(b=>b.onclick=()=>{UG.gcs=b.dataset.gcs;keep()});
  view.querySelectorAll('[data-gca]').forEach(b=>b.onclick=()=>{UG.gca=b.dataset.gca==='1';keep()});
  view.querySelectorAll('[data-lpf]').forEach(b=>b.onclick=()=>{UG.lpf=b.dataset.lpf;keep()});
@@ -3930,7 +3936,8 @@ function myTeamsPage(){
   <div class="panel hqp"><h3 class="hqh">This week</h3>${week.length?week.map(x=>`<a class="hqrow" href="${esc(x.href)}">${hqDot(x.m)}<div><b>${esc(x.title)}</b><small>${esc(x.sub)}${x.sub?' · ':''}${esc(fmtDay(x.ko))} · ${esc(fmtTime(x.ko))}</small></div></a>`).join(''):'<p class="fine" style="margin:0">Nothing else this week.</p>'}</div>
   <div class="panel hqp"><h3 class="hqh">Latest results</h3>${L.length?L.map(r=>`<a class="hqrow" href="${esc(r.href)}">${hqDot(r.m)}<div><b>${esc(r.title)}</b><small>${esc(r.sub)} · ${esc(fmtDay(r.day))}</small></div><span class="hqres ${r.res}">${r.res}</span></a>`).join(''):'<p class="fine" style="margin:0">Loading results…</p>'}</div>`;
  const F=T.find(m=>m.key===HQ.f)||null,TF=F?[F]:T;
- const chips=T.length>1?`<div class="chips hqchips">${[['all','All teams',null],...T.map(m=>[m.key,m.short,m])].map(([k,l,m])=>`<button class="chip ${(F?F.key:'all')===k?'on':''}" data-hqf="${esc(k)}">${m?hqDot(m):''}${esc(l)}</button>`).join('')}</div>`:'';
+ const fi=F?T.indexOf(F):-1;
+ const chips=T.length>1?`<div class="hqpick" role="tablist" aria-label="Pick a team"><button class="hqall ${F?'':'on'}" data-hqf="all" role="tab" aria-selected="${!F}">All</button>${T.map(m=>`<button class="hqtb ${F&&F.key===m.key?'on':''}" data-hqf="${esc(m.key)}" role="tab" aria-selected="${!!(F&&F.key===m.key)}" title="${esc(m.name)}" aria-label="${esc(m.name)}">${gdBd({abbr:m.abbr,c:m.c,fg:m.fg},36)}</button>`).join('')}</div>${F?`<div class="hqnav"><button data-hqstep="-1" aria-label="Previous team">‹</button><div>${hqDot(F)}<b>${esc(F.name)}</b><small>${fi+1} of ${T.length}</small></div><button data-hqstep="1" aria-label="Next team">›</button></div>`:''}`:'';
  let standH;if(F){const st=hqStand(F);if(st&&st.rows){const a=Math.max(0,Math.min(st.idx-3,st.rows.length-(F.sp==='soccer'?7:st.rows.length))),R=F.sp==='soccer'?st.rows.slice(a,a+7):st.rows;standH=`<div class="hqsth"><b>${esc(st.pos)} ${esc(st.grp)}</b><small>${esc(st.rec)}</small></div><table class="hqtbl"><tr><th>#</th><th>${esc(st.title)}</th><th>${F.sp==='soccer'?'Pts':'Record'}</th></tr>${R.map((r,j)=>`<tr class="${r.me?'me':''}"><td>${(F.sp==='soccer'?a:0)+j+1}</td><td>${esc(r.n)}</td><td>${esc(r.v)}</td></tr>`).join('')}</table><a class="hqmore" href="${esc(F.sp==='soccer'?'#standings':'#s/'+F.sp+'/standings')}">Full standings ›</a>`}else standH='<p class="fine" style="margin:0">Loading standings…</p>'}
  else standH=T.map(m=>{const s=hqStand(m);return `<a class="hqrow" href="${esc(m.href)}">${hqDot(m)}<div><b>${esc(m.short)}</b><small>${esc(s?s.rec:hqSpName(m.sp))}</small></div><span class="hqpos">${s?`${esc(s.pos)}<small>${esc(s.grp)}</small>`:'–'}</span></a>`}).join('');
  const INJF=INJ.filter(x=>!F||x.m.key===F.key),NEWSF=NEWS.filter(x=>!F||x.m.key===F.key);
@@ -4146,6 +4153,7 @@ function route(){
  view.querySelectorAll('[data-hqedit]').forEach(b=>b.onclick=()=>{const t=document.getElementById('hqteams');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
  view.querySelectorAll('[data-sropen]').forEach(b=>b.onclick=srOpen);
  view.querySelectorAll('[data-hqf]').forEach(b=>b.onclick=()=>{HQ.f=b.dataset.hqf;keep()});
+ view.querySelectorAll('[data-hqstep]').forEach(b=>b.onclick=()=>{const T=hqTeams();if(!T.length)return;let i=T.findIndex(m=>m.key===HQ.f);i=i<0?0:(i+(+b.dataset.hqstep)+T.length)%T.length;HQ.f=T[i].key;keep()});
  view.querySelectorAll('[data-mgcs]').forEach(b=>b.onclick=()=>{MP.gcs=b.dataset.mgcs;keep()});
  pkBind();applyTeamAcc();tvBind();rnBind();settingsBind();{const g=document.getElementById('gear');if(g){g.setAttribute('href',setHref());g.classList.toggle('on',/settings$/.test(location.hash))}}
  renderSync();
